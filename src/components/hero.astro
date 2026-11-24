@@ -37,10 +37,10 @@ const now = clock.format(new Date());
       </div>
       <div class="pop"><img class="photo" src={cutout} alt="" width="400" height="400" data-cutout /></div>
     </div>
-    <p class="bigname" aria-hidden="true">
+    <p class="bigname" aria-hidden="true" data-name>
       {lines.filter(Boolean).map((line) => <span>{line}</span>)}
     </p>
-    <div class="info">
+    <div class="info" data-info>
       <h1 class="role"><span class="sr-only">{hero.name}, </span>{hero.title[lang]}</h1>
       <p class="pitch">{hero.pitch[lang]}</p>
       <p class="loc">
@@ -68,6 +68,22 @@ const now = clock.format(new Date());
   </div>
 </section>
 
+<script is:inline>
+  // The card's height follows the text block (name + info) and its width comes from 4:5. CSS can't derive a column
+  // width from a row height, so this sets --card-h; inline so it lands before first paint. Without JS the CSS
+  // fallback caps the card to the viewport instead.
+  {
+    const hero = document.querySelector('[data-hero]');
+    const name = hero.querySelector('[data-name]');
+    const info = hero.querySelector('[data-info]');
+    const fit = () => hero.style.setProperty('--card-h', `${name.offsetHeight + info.offsetHeight}px`);
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(name);
+    observer.observe(info);
+  }
+</script>
+
 <script>
   // One entrance: the name rises, the card lands, then the head grows out of the frame.
   // Without JS or under prefers-reduced-motion the static layout (head already out) is the final state.
@@ -91,9 +107,10 @@ const now = clock.format(new Date());
 </script>
 
 <style>
-  /* Version A: photo card left, every text line on one left edge to its right. The card's height is capped so the
-     hero (head included) fits the first screen; the name's cap height starts at the card's top and the last text
-     line ends on its bottom. Sizes come from .hero's width (cqi) so the name can be fitted to the text column. */
+  /* Version A: photo card left, every text line on one left edge to its right. The card's height follows the text
+     block (--card-h, set by the inline script; the fallback here caps it to the viewport), so the name's cap height
+     starts at the card's top and the last text line ends on its bottom. Sizes come from .hero's width (cqi) so the
+     name can be fitted to the text column. */
   .hero {
     --edge: 10px;
     --gap: clamp(24px, 3vw, 56px);
@@ -190,7 +207,7 @@ const now = clock.format(new Date());
     grid-column: 2;
     grid-row: 2;
     align-self: end;
-    padding-top: 24px;
+    padding-top: 36px;
   }
   .role {
     margin: 0;
@@ -338,6 +355,7 @@ const now = clock.format(new Date());
     }
     .info {
       grid-column: 1 / -1;
+      padding-top: 24px;
     }
     .cta {
       flex-direction: column;
