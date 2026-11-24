@@ -43,30 +43,28 @@ const hasAside = about.education.length > 0 || about.languages.length > 0;
     display: grid;
     grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
     gap: clamp(28px, 5vw, 96px);
-    align-items: end;
+    align-items: start;
   }
   p {
     margin: 0;
   }
   .text {
-    max-width: 40ch;
-    font-weight: 500;
-    font-size: clamp(1.45rem, 2.5vw, 2.3rem);
-    line-height: 1.24;
-    letter-spacing: -0.015em;
-    font-variation-settings: "opsz" 48;
+    max-width: 65ch;
+    font-size: var(--text-lg);
+    line-height: 1.65;
     text-wrap: pretty;
   }
   aside {
     padding: 26px 28px;
     border-radius: 28px;
     background: var(--color-paper-2);
-    font-size: 15px;
+    font-size: var(--text-base);
+    line-height: 1.5;
   }
   h3 {
     margin: 0 0 12px;
     color: var(--color-ink-2);
-    font-size: 14px;
+    font-size: var(--text-sm);
     font-weight: 600;
   }
   ul {
@@ -81,10 +79,10 @@ const hasAside = about.education.length > 0 || about.languages.length > 0;
   }
   .school {
     margin-bottom: 4px;
-    font-weight: 800;
-    font-size: 1.5rem;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    font-size: var(--text-xl);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
   }
   .soft {
     color: var(--color-ink-2);

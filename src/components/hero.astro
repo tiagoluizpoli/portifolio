@@ -214,15 +214,18 @@ const now = clock.format(new Date());
     inset: 0;
   }
 
-  /* Display name: two balanced lines, sized so the longer one fits the width (Bricolage at wdth 78 ≈ .41em/char). */
+  /* Display name: two balanced lines. The second (the surname) starts past the card so the head never covers it;
+     the size makes the longer line fit what is left (Bricolage at wdth 78 ≈ .33em/char). */
   .bigname {
+    --indent: calc(4.4vw + clamp(260px, 27vw, 470px) + 24px);
     position: absolute;
     top: 12%;
     left: 1.6vw;
     right: 0;
     margin: 0;
+    font-family: var(--font-display);
     font-weight: 800;
-    font-size: min(19.6vw, calc(220vw / var(--chars)));
+    font-size: min(19.6vw, calc((94.9vw - 20px - var(--indent)) / (0.33 * var(--chars))));
     line-height: 0.82;
     letter-spacing: -0.035em;
     font-stretch: 78%;
@@ -232,6 +235,9 @@ const now = clock.format(new Date());
   }
   .bigname span {
     display: block;
+  }
+  .bigname span + span {
+    padding-left: var(--indent);
   }
 
   .cardwrap {
@@ -321,18 +327,17 @@ const now = clock.format(new Date());
   }
   .role {
     margin: 0;
-    font-weight: 700;
-    font-size: clamp(1.6rem, 2.3vw, 2.2rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    font-variation-settings: "opsz" 48;
+    font-weight: 600;
+    font-size: var(--text-2xl);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   .pitch {
     margin: 14px 0 0;
     max-width: 38ch;
-    font-size: clamp(1.05rem, 1.35vw, 1.25rem);
-    line-height: 1.45;
+    font-size: var(--text-lg);
+    line-height: 1.55;
     text-wrap: pretty;
   }
   .loc {
@@ -340,7 +345,7 @@ const now = clock.format(new Date());
     flex-wrap: wrap;
     gap: 4px 14px;
     margin: 12px 0 0;
-    font-size: 15px;
+    font-size: var(--text-sm);
     font-weight: 500;
   }
   .time {
@@ -368,7 +373,7 @@ const now = clock.format(new Date());
     color: inherit;
     text-decoration: none;
     font-weight: 600;
-    font-size: 16px;
+    font-size: var(--text-base);
     transition: transform 0.4s var(--ease-out-expo), background-color 0.2s, color 0.2s;
   }
   .btn svg {
@@ -404,7 +409,7 @@ const now = clock.format(new Date());
     padding-top: 16px;
     border-top: 1.5px solid var(--color-line);
     max-width: 46ch;
-    font-size: 15px;
+    font-size: var(--text-sm);
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
   }
@@ -448,21 +453,30 @@ const now = clock.format(new Date());
       flex-direction: column;
       border-radius: 28px;
     }
+    /* Stacked: the name, then the card, spaced so the lifted head stops at the surname's baseline. 84px clears the header. */
     .stage {
       position: relative;
-      /* Tracks the name and card, which both scale with the viewport width, so the head keeps overlapping the name. */
-      /* +52px clears the fixed header that sits over the field's top. */
-      height: calc(min(96vw, 520px) + 52px);
+      display: grid;
+      justify-items: center;
+      padding-top: 84px;
     }
     .bigname {
-      top: 84px;
-      left: 18px;
+      position: relative;
+      top: auto;
+      left: auto;
+      justify-self: stretch;
+      padding-left: 18px;
+      font-size: min(19.6vw, calc(220vw / var(--chars)));
       line-height: 0.86;
     }
+    .bigname span + span {
+      padding-left: 0;
+    }
     .cardwrap {
-      left: 50%;
-      bottom: 2%;
-      translate: -50% 0;
+      position: relative;
+      left: auto;
+      bottom: auto;
+      margin-top: calc(min(44vw, 220px) * 0.26);
     }
     .card {
       --w: min(44vw, 220px);
@@ -477,9 +491,6 @@ const now = clock.format(new Date());
       bottom: auto;
       width: auto;
       padding: 22px 20px 28px;
-    }
-    .role {
-      font-size: 1.7rem;
     }
     .btn {
       height: 52px;

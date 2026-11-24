@@ -1,7 +1,8 @@
 // Seeds the Development content table from the approved draft (docs/content/v2-draft.md, #25).
 // Applies migrations first, so it works on an empty database. Run from the repo root:
 //   DATABASE_URL=postgres://... node scripts/seed-dev-content.mjs
-// Re-running overwrites every Section row. Absent until the owner supplies them: whatsappUrl, email, cv, Church images.
+// Re-running overwrites every Section row. Placeholders until the owner supplies them: whatsappUrl, email, cv (the PDFs
+// are not in the bucket). Still absent: Church images.
 import { readFile } from 'node:fs/promises';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';

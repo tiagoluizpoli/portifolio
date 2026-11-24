@@ -64,7 +64,7 @@ const t = ui[lang];
     display: flex;
     align-items: center;
     gap: 9px;
-    font-size: 14px;
+    font-size: var(--text-sm);
     font-weight: 600;
   }
   .dot {
@@ -77,12 +77,13 @@ const t = ui[lang];
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ok) 22%, transparent);
   }
   .coming-soon .dot {
-    background: var(--color-wait);
+    background: var(--color-ink-2);
   }
   .title {
     margin: 12px 0 0;
+    font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(2rem, 3vw, 2.8rem);
+    font-size: var(--text-3xl);
     line-height: 0.95;
     letter-spacing: -0.035em;
     font-stretch: 85%;
@@ -90,14 +91,14 @@ const t = ui[lang];
   }
   .summary {
     margin-top: 10px;
-    max-width: 56ch;
-    font-size: 1.05rem;
-    line-height: 1.45;
+    max-width: 60ch;
+    font-size: var(--text-md);
+    line-height: 1.6;
     text-wrap: pretty;
   }
   .now {
-    margin-top: 10px;
-    font-size: 0.95rem;
+    margin-top: 12px;
+    font-size: var(--text-base);
   }
   .now b {
     margin-right: 4px;
@@ -105,14 +106,14 @@ const t = ui[lang];
     border-radius: 99px;
     background: var(--color-accent);
     color: var(--color-on-ink);
-    font-size: 0.82em;
-    font-weight: 700;
+    font-size: var(--text-sm);
+    font-weight: 600;
   }
   .meta {
     margin-top: 12px;
     max-width: 64ch;
     color: var(--color-ink-2);
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
   .more {
     display: inline-flex;
@@ -120,7 +121,7 @@ const t = ui[lang];
     gap: 6px;
     margin-top: 16px;
     color: inherit;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
     text-decoration-thickness: 2px;

@@ -54,7 +54,7 @@ test('the approved-draft seed satisfies every schema and renders typed', async (
   const c = store.read();
   expect(c.showcase.projects[0]).toMatchObject({ name: 'Church', status: 'coming-soon' });
   expect(c.experience.roles).toHaveLength(5);
-  expect(c.skills.groups[0].name.pt).toBe('Linguagens');
+  expect(c.skills.groups[0].name.pt).toBe('Linguagens e plataformas');
   expect(c.about.languages).toHaveLength(2);
   expect(c.contact.githubUrl).toContain('github.com');
 });
@@ -87,11 +87,7 @@ test('every Section schema rejects an invalid edit with the exact path', async (
       'experience.roles.0.highlights',
     ],
     ['experience', { roles: [{ ...seed.experience.roles[0], start: 'March 2026' }] }, 'experience.roles.0.start'],
-    [
-      'skills',
-      { groups: [{ name: { en: 'x', pt: 'x' }, items: [{ name: 'X', icon: 'logos:not-a-real-icon' }] }] },
-      'skills.groups.0.items.0.icon',
-    ],
+    ['skills', { groups: [{ name: { en: 'x', pt: 'x' }, items: [] }] }, 'skills.groups.0.items'],
     [
       'about',
       { ...seed.about, languages: [{ name: { en: 'English' }, level: { en: 'a', pt: 'a' } }] },

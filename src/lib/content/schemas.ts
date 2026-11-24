@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { isKnownIcon } from '../icons';
 
 const text = z.string().min(1);
 // Translatable field: both locales required. Wrap in .optional() so an optional field is absent as a whole.
@@ -61,7 +60,8 @@ export const skills = z.object({
       z.object({
         name: localized,
         items: z
-          .array(z.object({ name: text, icon: text.refine(isKnownIcon, 'unknown Iconify icon').optional() }))
+          // Plain name for proper nouns; localized when the label itself translates.
+          .array(z.object({ name: z.union([text, localized]) }))
           .min(1),
       }),
     )

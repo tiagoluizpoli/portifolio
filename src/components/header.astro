@@ -11,17 +11,16 @@ const { lang } = Astro.props;
 const { name } = contentStore.read().hero;
 const { nav, menu, languageLabel, skipToContent } = ui[lang];
 const links = (Object.keys(nav) as (keyof typeof nav)[]).map((id) => ({ href: `#${id}`, label: nav[id] }));
-// Phones show first and last name only; the full name stays the link's accessible name.
+// First and last name only ("Tiago Poli"); the full name stays the link's accessible name.
 const words = name.split(' ');
-const [first, last] = [words[0], words.length > 1 ? words.at(-1) : ''];
-const middle = words.slice(1, -1).join(' ');
+const short = words.length > 1 ? `${words[0]} ${words.at(-1)}` : name;
 const htmlLang = (l: Locale) => (l === 'pt' ? 'pt-BR' : 'en');
 ---
 <a class="skip" href="#main">{skipToContent}</a>
 <!-- Sticky (fixed) on purpose: one long page, so the Section links, PT/EN switch and the route to Contact stay one tap
      away. It is a transparent 60px strip over the Hero and only gains a surface once the page scrolls. -->
 <header class="hdr" data-hdr data-top>
-  <a class="name" href={paths[lang]} aria-label={name}>{first}{middle && <span class="mid"> {middle}</span>} {last}</a>
+  <a class="name" href={paths[lang]} aria-label={name}>{short}</a>
   <nav class="wide" aria-label={menu}>
     <ul>{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
   </nav>
@@ -126,8 +125,9 @@ const htmlLang = (l: Locale) => (l === 'pt' ? 'pt-BR' : 'en');
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-family: var(--font-display);
     font-weight: 700;
-    font-size: 18px;
+    font-size: var(--text-md);
     letter-spacing: -0.01em;
   }
   .wide ul {
@@ -138,7 +138,7 @@ const htmlLang = (l: Locale) => (l === 'pt' ? 'pt-BR' : 'en');
     display: block;
     padding: 8px 14px;
     border-radius: 99px;
-    font-size: 15px;
+    font-size: var(--text-sm);
     font-weight: 500;
     transition: background-color 0.2s;
   }
@@ -157,7 +157,7 @@ const htmlLang = (l: Locale) => (l === 'pt' ? 'pt-BR' : 'en');
     display: block;
     padding: 6px 11px;
     border-radius: 99px;
-    font-size: 13px;
+    font-size: var(--text-xs);
     font-weight: 600;
   }
   .lang a:hover {
@@ -217,8 +217,8 @@ const htmlLang = (l: Locale) => (l === 'pt' ? 'pt-BR' : 'en');
     display: block;
     padding: 12px 16px;
     border-radius: 18px;
-    font-size: 22px;
-    font-weight: 700;
+    font-size: var(--text-xl);
+    font-weight: 600;
     letter-spacing: -0.01em;
   }
   .narrow a:hover {
@@ -238,12 +238,6 @@ const htmlLang = (l: Locale) => (l === 'pt' ? 'pt-BR' : 'en');
       --inset: 12px;
       gap: 10px;
       padding: 0 8px 0 18px;
-    }
-    .name {
-      font-size: 16px;
-    }
-    .mid {
-      display: none;
     }
   }
 </style>

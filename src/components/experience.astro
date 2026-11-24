@@ -66,8 +66,9 @@ const fmt = (ym: string) => month.format(new Date(`${ym}-01T00:00:00Z`));
   }
   h3 {
     margin: 0;
+    font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(1.9rem, 3.2vw, 3rem);
+    font-size: var(--text-3xl);
     line-height: 0.95;
     letter-spacing: -0.035em;
     font-stretch: 88%;
@@ -75,13 +76,13 @@ const fmt = (ym: string) => month.format(new Date(`${ym}-01T00:00:00Z`));
   }
   .role {
     margin-top: 8px;
-    font-size: 16px;
+    font-size: var(--text-base);
     font-weight: 500;
   }
   .when {
     margin-top: 2px;
     color: var(--color-ink-2);
-    font-size: 16px;
+    font-size: var(--text-base);
     font-variant-numeric: tabular-nums;
   }
   .what {
@@ -91,8 +92,8 @@ const fmt = (ym: string) => month.format(new Date(`${ym}-01T00:00:00Z`));
     position: relative;
     max-width: 62ch;
     padding-left: 26px;
-    font-size: 1.12rem;
-    line-height: 1.5;
+    font-size: var(--text-md);
+    line-height: 1.6;
     text-wrap: pretty;
   }
   .what li + li {
@@ -118,9 +119,6 @@ const fmt = (ym: string) => month.format(new Date(`${ym}-01T00:00:00Z`));
     .row + .row::before {
       left: 4px;
       right: 4px;
-    }
-    .what li {
-      font-size: 1.02rem;
     }
   }
 </style>

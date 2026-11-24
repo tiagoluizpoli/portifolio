@@ -6,7 +6,9 @@
       "en": "I build cloud-native backends and SaaS platforms in Node.js, TypeScript and .NET, from AI document pipelines to zero-downtime migrations.",
       "pt": "Construo backends cloud-native e plataformas SaaS em Node.js, TypeScript e .NET, de pipelines de documentos com IA a migrações sem downtime."
     },
-    "location": { "en": "São Paulo, Brazil · Remote", "pt": "São Paulo, Brasil · Remoto" }
+    "location": { "en": "São Paulo, Brazil · Remote", "pt": "São Paulo, Brasil · Remoto" },
+    "whatsappUrl": "https://wa.me/5511900000000",
+    "cv": { "en": "cv/tiago-poli-cv-en.pdf", "pt": "cv/tiago-poli-cv-pt.pdf" }
   },
   "showcase": {
     "projects": [
@@ -17,7 +19,18 @@
           "pt": "Escalas de voluntários para igrejas: os ministérios planejam seus eventos, os voluntários informam a disponibilidade e os líderes montam escalas sem conflitos. Multi-tenant, só por convite, pensado para o celular."
         },
         "role": { "en": "Creator and sole engineer", "pt": "Criador e único engenheiro" },
-        "stack": ["TypeScript", "React", "TanStack Router", "Fastify", "tRPC", "Bun", "Drizzle", "PostgreSQL", "Better Auth", "PWA"],
+        "stack": [
+          "TypeScript",
+          "React",
+          "TanStack Router",
+          "Fastify",
+          "tRPC",
+          "Bun",
+          "Drizzle",
+          "PostgreSQL",
+          "Better Auth",
+          "PWA"
+        ],
         "status": "coming-soon",
         "now": {
           "en": "Building the schedule builder and event planning.",
@@ -119,61 +132,33 @@
   "skills": {
     "groups": [
       {
-        "name": { "en": "Languages", "pt": "Linguagens" },
-        "items": [
-          { "name": "TypeScript", "icon": "logos:typescript-icon" },
-          { "name": "JavaScript", "icon": "logos:javascript" },
-          { "name": "C#", "icon": "logos:c-sharp" }
-        ]
-      },
-      {
-        "name": { "en": "Backend", "pt": "Backend" },
-        "items": [
-          { "name": "Node.js", "icon": "logos:nodejs-icon" },
-          { "name": ".NET", "icon": "logos:dotnet" },
-          { "name": "REST APIs", "icon": "logos:rest" },
-          { "name": "Fastify", "icon": "logos:fastify-icon" },
-          { "name": "tRPC", "icon": "logos:trpc" }
-        ]
+        "name": { "en": "Languages & platforms", "pt": "Linguagens e plataformas" },
+        "items": [{ "name": "TypeScript" }, { "name": "C#" }, { "name": "Node.js" }, { "name": ".NET" }]
       },
       {
         "name": { "en": "Frontend", "pt": "Frontend" },
+        "items": [{ "name": "React" }, { "name": "Next.js" }, { "name": "Astro" }]
+      },
+      {
+        "name": { "en": "Cloud & infrastructure", "pt": "Cloud e infraestrutura" },
         "items": [
-          { "name": "React", "icon": "logos:react" },
-          { "name": "Tailwind CSS", "icon": "logos:tailwindcss-icon" }
+          { "name": "AWS (Lambda, SQS)" },
+          { "name": "Azure" },
+          { "name": "Docker" },
+          { "name": "Terraform" },
+          { "name": "Serverless" },
+          { "name": "Linux VPS + Dokploy" },
+          { "name": { "en": "CI/CD with GitHub Actions", "pt": "CI/CD com GitHub Actions" } }
         ]
       },
       {
-        "name": { "en": "Cloud & DevOps", "pt": "Cloud & DevOps" },
+        "name": { "en": "Data & AI", "pt": "Dados e IA" },
         "items": [
-          { "name": "AWS", "icon": "logos:aws" },
-          { "name": "Azure", "icon": "logos:microsoft-azure" },
-          { "name": "Docker", "icon": "logos:docker-icon" },
-          { "name": "Terraform", "icon": "logos:terraform-icon" },
-          { "name": "Serverless", "icon": "logos:serverless" },
-          { "name": "CI/CD" }
-        ]
-      },
-      {
-        "name": { "en": "Data", "pt": "Dados" },
-        "items": [
-          { "name": "PostgreSQL", "icon": "logos:postgresql" },
+          { "name": "PostgreSQL" },
           { "name": "SQL Server" },
-          { "name": "MySQL", "icon": "logos:mysql" },
-          { "name": "MongoDB", "icon": "logos:mongodb-icon" },
-          { "name": "DynamoDB", "icon": "logos:aws-dynamodb" }
-        ]
-      },
-      {
-        "name": { "en": "AI", "pt": "IA" },
-        "items": [
-          { "name": "OpenAI", "icon": "logos:openai-icon" },
-          { "name": "Azure OpenAI", "icon": "logos:microsoft-azure" },
-          { "name": "Anthropic Claude", "icon": "logos:claude-icon" },
-          { "name": "Agentic AI development" },
-          { "name": "AWS Textract", "icon": "logos:aws" },
-          { "name": "AWS Rekognition", "icon": "logos:aws" },
-          { "name": "Azure Document Intelligence", "icon": "logos:microsoft-azure" }
+          { "name": "MySQL" },
+          { "name": "OpenAI / Azure OpenAI" },
+          { "name": "AWS Textract & Rekognition" }
         ]
       },
       {
@@ -182,8 +167,7 @@
           { "name": "Clean Architecture" },
           { "name": "CQRS" },
           { "name": "Microservices" },
-          { "name": "Distributed Systems" },
-          { "name": "Feature Flags" }
+          { "name": "Feature flags" }
         ]
       }
     ]
@@ -205,11 +189,17 @@
     ],
     "languages": [
       { "name": { "en": "Portuguese", "pt": "Português" }, "level": { "en": "native", "pt": "nativo" } },
-      { "name": { "en": "English", "pt": "Inglês" }, "level": { "en": "full professional", "pt": "profissional pleno" } }
+      {
+        "name": { "en": "English", "pt": "Inglês" },
+        "level": { "en": "full professional", "pt": "profissional pleno" }
+      }
     ]
   },
   "contact": {
+    "whatsappUrl": "https://wa.me/5511900000000",
     "linkedinUrl": "https://www.linkedin.com/in/tiago-seuaciuc",
-    "githubUrl": "https://github.com/tiagoluizpoli"
+    "email": "tiago@example.com",
+    "githubUrl": "https://github.com/tiagoluizpoli",
+    "cv": { "en": "cv/tiago-poli-cv-en.pdf", "pt": "cv/tiago-poli-cv-pt.pdf" }
   }
 }
