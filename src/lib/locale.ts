@@ -34,7 +34,7 @@ export const ui: Record<Locale, Dictionary> = {
   pt: {
     whatsapp: 'Conversar no WhatsApp',
     downloadCv: 'Baixar CV',
-    localTime: 'em São Paulo',
+    localTime: 'horário local',
     photoAlt: 'Retrato de Tiago',
     languageName: 'Português',
     languageLabel: 'Idioma',
