@@ -3,7 +3,7 @@ import { robots, seo, siteUrl, sitemap } from './seo';
 
 const content = {
   hero: {
-    name: 'Tiago Poli',
+    name: 'Tiago Luiz Seuaciuc de Poli',
     title: { en: 'Engineer', pt: 'Engenheiro' },
     pitch: { en: 'Builds things.', pt: 'Constrói coisas.' },
     location: { en: 'Brazil', pt: 'Brasil' },
@@ -15,6 +15,7 @@ const site = 'https://example.com';
 describe('seo', () => {
   it('builds per-locale head data with hreflang, canonical and image', () => {
     const pt = seo('pt', content, site);
+    expect(pt.title).toBe('Tiago Poli · Engenheiro');
     expect(pt.canonical).toBe('https://example.com/pt/');
     expect(pt.description).toBe('Constrói coisas.');
     expect(pt.alternates).toEqual([
@@ -28,7 +29,8 @@ describe('seo', () => {
   it('emits Person JSON-LD with sameAs from contact', () => {
     expect(seo('en', content, site).jsonLd).toMatchObject({
       '@type': 'Person',
-      name: 'Tiago Poli',
+      name: 'Tiago Luiz Seuaciuc de Poli',
+      alternateName: 'Tiago Poli',
       jobTitle: 'Engineer',
       sameAs: ['https://github.com/x', 'https://linkedin.com/in/x'],
     });

@@ -10,28 +10,35 @@ const t = ui[lang];
 <section class="sec" id="projects" aria-labelledby="projects-h">
   <h2 class="sec-h" id="projects-h">{t.nav.projects}</h2>
   <div class="list">
-    {projects.map((p) => (
-      <article class="proj" data-images={p.images.length}>
-        <div class="info">
-          <p class={`status ${p.status}`}><span class="dot" aria-hidden="true"></span>{t.status[p.status]}</p>
-          <h3 class="title">{p.name}</h3>
-          <p class="summary">{p.summary[lang]}</p>
-          {p.now && <p class="now"><b>{t.now}</b> {p.now[lang]}</p>}
-          <p class="meta">{p.role[lang]} · {p.stack.join(', ')}</p>
-          {p.learnMoreUrl && (
-            <a class="more" href={p.learnMoreUrl}>
-              {t.learnMore}<span class="sr-only">: {p.name}</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg>
-            </a>
-          )}
-        </div>
-        {p.images.length > 0 && (
-          <div class="strip">
-            {p.images.map((img) => <img src={assetUrl(img.path)} alt={img.alt[lang]} loading="lazy" decoding="async" />)}
+    {projects.map((p) => {
+      const name = typeof p.name === 'string' ? p.name : p.name[lang];
+      return (
+        <article class="proj" data-images={p.images.length}>
+          <div class="info">
+            <p class={`status ${p.status}`}><span class="dot" aria-hidden="true"></span>{t.status[p.status]}</p>
+            <h3 class="title">{name}</h3>
+            <p class="summary">{p.summary[lang]}</p>
+            {p.now && <p class="now"><b>{t.now}</b> {p.now[lang]}</p>}
           </div>
-        )}
-      </article>
-    ))}
+          <div class="facts">
+            <p class="role">{p.role[lang]}</p>
+            <ul class="stack">{p.stack.map((s) => <li>{s}</li>)}</ul>
+            {p.proof && <p class="proof">{p.proof[lang]}</p>}
+            {p.learnMoreUrl && (
+              <a class="more" href={p.learnMoreUrl}>
+                {p.learnMoreLabel?.[lang] ?? t.learnMore}<span class="sr-only">: {name}</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg>
+              </a>
+            )}
+          </div>
+          {p.images.length > 0 && (
+            <div class="strip">
+              {p.images.map((img) => <img src={assetUrl(img.path)} alt={img.alt[lang]} loading="lazy" decoding="async" />)}
+            </div>
+          )}
+        </article>
+      );
+    })}
   </div>
 </section>
 
@@ -40,22 +47,39 @@ const t = ui[lang];
     display: grid;
     gap: 12px;
   }
+  /* With images: story and facts stacked left, the strip right. Text-only: story left, facts right, so no half
+     of the card is left empty. */
   .proj {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(20px, 3vw, 48px);
-    align-items: center;
+    grid-template-areas: "info strip" "facts strip";
+    column-gap: clamp(20px, 3vw, 48px);
+    align-content: center;
     min-height: 270px;
     padding: clamp(16px, 1.6vw, 24px);
     border-radius: var(--radius-card);
     background: var(--color-paper-2);
   }
-  /* No images yet: the text takes the row instead of leaving an empty strip. */
   .proj[data-images="0"] {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: "info facts";
+    align-items: start;
+    min-height: 0;
+  }
+  .info,
+  .facts {
+    padding: 8px clamp(4px, 1vw, 16px);
   }
   .info {
-    padding: 8px clamp(4px, 1vw, 16px);
+    grid-area: info;
+  }
+  .facts {
+    grid-area: facts;
+    padding-bottom: 8px;
+  }
+  .proj[data-images="0"] .facts {
+    padding: 18px 0 18px clamp(20px, 3vw, 48px);
+    border-left: 1px solid var(--color-line);
   }
   p {
     margin: 0;
@@ -109,11 +133,29 @@ const t = ui[lang];
     font-size: var(--text-sm);
     font-weight: 600;
   }
-  .meta {
-    margin-top: 12px;
-    max-width: 64ch;
+  .role {
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stack li {
+    padding: 3px 11px;
+    border-radius: 99px;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    font-size: var(--text-sm);
+  }
+  .proof {
+    margin-top: 14px;
     color: var(--color-ink-2);
     font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
   }
   .more {
     display: inline-flex;
@@ -141,6 +183,7 @@ const t = ui[lang];
     translate: 2px -2px;
   }
   .strip {
+    grid-area: strip;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -156,9 +199,17 @@ const t = ui[lang];
   }
 
   @media (max-width: 820px) {
-    .proj {
+    .proj,
+    .proj[data-images="0"] {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "info" "facts" "strip";
       min-height: 0;
+    }
+    .proj[data-images="0"] .facts {
+      margin: 8px clamp(4px, 1vw, 16px) 0;
+      padding: 16px 0 8px;
+      border-left: 0;
+      border-top: 1px solid var(--color-line);
     }
     .strip {
       grid-auto-columns: 72%;

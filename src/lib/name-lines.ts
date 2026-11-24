@@ -8,3 +8,9 @@ export function nameLines(name: string): [string, string] {
   }
   return best;
 }
+
+/** First and last word only ("Tiago Poli"): the one short name used by the header and the page title. */
+export function shortName(name: string): string {
+  const words = name.trim().split(/\s+/);
+  return words.length > 1 ? `${words[0]} ${words.at(-1)}` : name;
+}

@@ -52,7 +52,11 @@ test('the approved-draft seed satisfies every schema and renders typed', async (
   await putAll();
   const store = await createContentStore({ db });
   const c = store.read();
-  expect(c.showcase.projects[0]).toMatchObject({ name: 'Church', status: 'coming-soon' });
+  expect(c.showcase.projects[0]).toMatchObject({
+    status: 'production',
+    proof: { en: expect.stringContaining('Lighthouse') },
+  });
+  expect(c.showcase.projects[1]).toMatchObject({ name: 'Church', status: 'coming-soon' });
   expect(c.experience.roles).toHaveLength(5);
   expect(c.skills.groups[0].name.pt).toBe('Linguagens e plataformas');
   expect(c.about.languages).toHaveLength(2);

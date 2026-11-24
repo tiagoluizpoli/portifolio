@@ -13,6 +13,23 @@
   "showcase": {
     "projects": [
       {
+        "name": { "en": "This portfolio", "pt": "Este portfólio" },
+        "summary": {
+          "en": "The bilingual page you are reading, built and run end to end: Astro SSR on Node with content in PostgreSQL, deployed to my own VPS with Dokploy through GitHub Actions CI/CD.",
+          "pt": "A página bilíngue que você está lendo, construída e operada de ponta a ponta: Astro SSR em Node com conteúdo no PostgreSQL, publicada no meu próprio VPS com Dokploy via CI/CD no GitHub Actions."
+        },
+        "role": { "en": "Creator and sole engineer", "pt": "Criador e único engenheiro" },
+        "stack": ["Astro", "TypeScript", "PostgreSQL", "Drizzle", "Docker", "Dokploy", "GitHub Actions"],
+        "status": "production",
+        "proof": {
+          "en": "Lighthouse mobile: 99 performance · 100 accessibility · 100 best practices · 100 SEO",
+          "pt": "Lighthouse mobile: 99 desempenho · 100 acessibilidade · 100 boas práticas · 100 SEO"
+        },
+        "images": [],
+        "learnMoreUrl": "https://github.com/tiagoluizpoli/portifolio",
+        "learnMoreLabel": { "en": "Source on GitHub", "pt": "Código no GitHub" }
+      },
+      {
         "name": "Church",
         "summary": {
           "en": "Volunteer scheduling for churches: ministries plan their events, volunteers mark availability, and leaders build conflict-free schedules. Multi-tenant, invite-only, mobile-first.",
@@ -78,7 +95,7 @@
       {
         "company": "Kronus Tecnologia",
         "title": { "en": "Software Engineer", "pt": "Engenheiro de Software" },
-        "kind": { "en": "Freelance", "pt": "Freelance" },
+        "kind": { "en": "Freelance · alongside full-time roles", "pt": "Freelance · em paralelo aos empregos CLT" },
         "location": { "en": "Remote", "pt": "Remoto" },
         "start": "2022-01",
         "end": "2025-09",

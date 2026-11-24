@@ -1,5 +1,6 @@
 import type { Content } from './content/schemas';
 import { type Locale, locales } from './locale';
+import { shortName } from './name-lines';
 
 export const DEFAULT_SITE_URL = 'https://tiagoluizpoli.lunalabs.com.br';
 /** Placeholder asset; the owner replaces public/og.png with the real 1200x630 image. */
@@ -15,7 +16,7 @@ export function siteUrl(env: string | undefined = process.env.SITE_URL): string 
 
 export function seo(lang: Locale, { hero, contact }: Pick<Content, 'hero' | 'contact'>, site = siteUrl()) {
   const abs = (path: string) => site + path;
-  const title = `${hero.name} · ${hero.title[lang]}`;
+  const title = `${shortName(hero.name)} · ${hero.title[lang]}`;
   const description = hero.pitch[lang];
   const image = abs(OG_IMAGE_PATH);
   return {
@@ -32,6 +33,7 @@ export function seo(lang: Locale, { hero, contact }: Pick<Content, 'hero' | 'con
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: hero.name,
+      alternateName: shortName(hero.name),
       jobTitle: hero.title[lang],
       url: abs(paths[lang]),
       image,

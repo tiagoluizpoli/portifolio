@@ -1,6 +1,7 @@
 ---
 import { contentStore } from '../lib/content/instance';
 import { type Locale, locales, ui } from '../lib/locale';
+import { shortName } from '../lib/name-lines';
 import { paths } from '../lib/seo';
 
 interface Props {
@@ -11,9 +12,8 @@ const { lang } = Astro.props;
 const { name } = contentStore.read().hero;
 const { nav, menu, languageLabel, skipToContent } = ui[lang];
 const links = (Object.keys(nav) as (keyof typeof nav)[]).map((id) => ({ href: `#${id}`, label: nav[id] }));
-// First and last name only ("Tiago Poli"); the full name stays the link's accessible name.
-const words = name.split(' ');
-const short = words.length > 1 ? `${words[0]} ${words.at(-1)}` : name;
+// The full name stays the link's accessible name.
+const short = shortName(name);
 const htmlLang = (l: Locale) => (l === 'pt' ? 'pt-BR' : 'en');
 ---
 <a class="skip" href="#main">{skipToContent}</a>

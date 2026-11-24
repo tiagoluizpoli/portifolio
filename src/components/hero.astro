@@ -29,10 +29,10 @@ const TIME_ZONE = 'America/Sao_Paulo';
 const clock = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
 const now = clock.format(new Date());
 ---
-<section class="hero" data-hero>
+<section class="hero" style={`--chars: ${longestLine}`} data-hero>
   <div class="field">
     <div class="stage">
-      <p class="bigname" style={`--chars: ${longestLine}`} data-name aria-hidden="true">
+      <p class="bigname" data-name aria-hidden="true">
         {lines.filter(Boolean).map((line) => <span>{line}</span>)}
       </p>
       <div class="cardwrap">
@@ -195,9 +195,16 @@ const now = clock.format(new Date());
 </script>
 
 <style>
+  /* Display name: two balanced lines. The second (the surname) starts past the card so the head never covers it.
+     The size is 80% of what would make the longer line fill what is left (Bricolage at wdth 78 ≈ .33em/char), which
+     leaves room for the role and CTAs to sit right under the name. */
   .hero {
     --gut: clamp(16px, 3.5vw, 56px);
     --edge: 10px;
+    --indent: calc(4.4vw + clamp(260px, 27vw, 470px) + 24px);
+    --name-top: 12%;
+    --name-size: calc(0.8 * min(19.6vw, calc((94.9vw - 20px - var(--indent)) / (0.33 * var(--chars)))));
+    --name-lh: 0.82;
     padding: var(--edge);
   }
   .field {
@@ -214,19 +221,16 @@ const now = clock.format(new Date());
     inset: 0;
   }
 
-  /* Display name: two balanced lines. The second (the surname) starts past the card so the head never covers it;
-     the size makes the longer line fit what is left (Bricolage at wdth 78 ≈ .33em/char). */
   .bigname {
-    --indent: calc(4.4vw + clamp(260px, 27vw, 470px) + 24px);
     position: absolute;
-    top: 12%;
+    top: var(--name-top);
     left: 1.6vw;
     right: 0;
     margin: 0;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: min(19.6vw, calc((94.9vw - 20px - var(--indent)) / (0.33 * var(--chars))));
-    line-height: 0.82;
+    font-size: var(--name-size);
+    line-height: var(--name-lh);
     letter-spacing: -0.035em;
     font-stretch: 78%;
     font-variation-settings: "opsz" 96;
@@ -318,11 +322,12 @@ const now = clock.format(new Date());
     transform: translateX(var(--shx, 0px)) scale(var(--shs, 1));
   }
 
+  /* Under the surname, not pinned to the bottom: no dead zone between the name and the CTAs. */
   .text {
     position: absolute;
     z-index: 2;
-    right: var(--gut);
-    bottom: clamp(28px, 6%, 64px);
+    top: calc(var(--name-top) + 2 * var(--name-lh) * var(--name-size) + clamp(24px, 3vh, 40px));
+    left: calc(1.6vw + var(--indent));
     width: min(540px, 36vw);
   }
   .role {
@@ -487,8 +492,8 @@ const now = clock.format(new Date());
     }
     .text {
       position: relative;
-      right: auto;
-      bottom: auto;
+      top: auto;
+      left: auto;
       width: auto;
       padding: 22px 20px 28px;
     }

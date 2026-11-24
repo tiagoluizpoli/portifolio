@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { nameLines } from './name-lines';
+import { nameLines, shortName } from './name-lines';
 
 test('balances a long name over two lines', () => {
   expect(nameLines('Tiago Luiz Seuaciuc de Poli')).toEqual(['Tiago Luiz', 'Seuaciuc de Poli']);
@@ -8,4 +8,9 @@ test('balances a long name over two lines', () => {
 
 test('keeps a single word on one line', () => {
   expect(nameLines('Tiago')).toEqual(['Tiago', '']);
+});
+
+test('shortens a full name to first and last word', () => {
+  expect(shortName('Tiago Luiz Seuaciuc de Poli')).toBe('Tiago Poli');
+  expect(shortName('Tiago')).toBe('Tiago');
 });

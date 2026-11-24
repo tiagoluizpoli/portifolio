@@ -24,7 +24,8 @@ export const showcase = z.object({
   projects: z
     .array(
       z.object({
-        name: text,
+        // Plain name for proper nouns; localized when the title itself translates.
+        name: z.union([text, localized]),
         summary: localized,
         role: localized,
         stack: z.array(text).min(1),
@@ -33,6 +34,10 @@ export const showcase = z.object({
         // 1-3 once screenshots exist; the approved draft has none yet for Church.
         images: z.array(z.object({ path: assetPath, alt: localized })).max(3),
         learnMoreUrl: z.url().optional(),
+        // Link text when "Learn more" does not fit the target (e.g. a source repo).
+        learnMoreLabel: localized.optional(),
+        // One measured fact backing the project, e.g. a Lighthouse score.
+        proof: localized.optional(),
       }),
     )
     .min(1),
