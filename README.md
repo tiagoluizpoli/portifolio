@@ -10,8 +10,8 @@ Requires Node 24 (`mise exec node@24 -- …`), pnpm and Docker.
 pnpm install
 docker run -d --name portfolio-local-pg -e POSTGRES_PASSWORD=portfolio -e POSTGRES_DB=portfolio \
   -p 127.0.0.1:54320:5432 postgres:17-alpine
-export DATABASE_URL=postgres://postgres:portfolio@127.0.0.1:54320/portfolio
-node scripts/seed-dev-content.mjs   # applies migrations, then writes every Section row
+echo DATABASE_URL=postgres://postgres:portfolio@127.0.0.1:54320/portfolio > .env   # pnpm dev and the seed read it
+node --env-file=.env scripts/seed-dev-content.mjs   # applies migrations, then writes every Section row
 pnpm dev                            # boot fails without valid content in every Section
 ```
 
