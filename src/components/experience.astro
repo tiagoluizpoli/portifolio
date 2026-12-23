@@ -45,10 +45,14 @@ const factTitle = 'mb-3.5 text-[18px] text-ink';
 <section id="experience" class="band-charcoal px-gutter py-room">
   <h2 class="mb-room-title">{heading}</h2>
   {/* Without JavaScript, or with reduced motion, the bars are drawn; RevealOnView hides them until they come into view. */}
-  <div data-reveal class="group/career">
+  <div data-reveal class="group/career relative">
     <div aria-hidden="true" class="relative h-7 w-[44%] text-sm text-dim tabular-nums max-desk:w-full">
-      {axis.map(({ year, style }) => <span class="absolute max-desk:even:hidden" style={style}>{year}</span>)}
+      {axis.map(({ year, style }) => <span class="absolute max-xl:even:hidden" style={style}>{year}</span>)}
       <span class="absolute right-0">{now}</span>
+    </div>
+    {/* Year lines behind the lanes, so a bar's start and end read against the axis; on phones text sits between lanes. */}
+    <div aria-hidden="true" class="pointer-events-none absolute top-7 bottom-0 left-0 w-[44%] max-desk:hidden">
+      {axis.map(({ style }) => <span class="absolute inset-y-0 w-px bg-soft max-xl:even:hidden" style={style} />)}
     </div>
     {
       rows.map(({ company, role, dates, text, bar }) => (
@@ -68,12 +72,11 @@ const factTitle = 'mb-3.5 text-[18px] text-ink';
               style={bar}
             />
           </div>
-          <div class:list={[!text && 'col-span-2 flex flex-wrap items-baseline gap-x-4 max-desk:col-span-1']}>
+          <div class:list={[!text && 'col-span-2 flex flex-wrap items-baseline gap-x-4 max-desk:col-span-1 max-desk:block']}>
             <h3 class:list={[!text && 'text-[17px]']}>{company}</h3>
             <p class="text-[15px] text-dim [word-spacing:.02em]">
-              {role}
-              {text ? <br /> : ' · '}
-              {dates}
+              {/* The dot stays with the role and the dates stay whole, so a wrapped line never starts with either half. */}
+              {role}{text ? <br /> : '\u00a0· '}<span class="whitespace-nowrap">{dates}</span>
             </p>
           </div>
           {text && <p class="text-[16px] text-body">{text}</p>}
@@ -81,15 +84,15 @@ const factTitle = 'mb-3.5 text-[18px] text-ink';
       ))
     }
   </div>
-  <div class="mt-[clamp(36px,3.4vw,54px)] grid grid-cols-[3fr_2fr] gap-[clamp(28px,5vw,90px)] text-[16px] text-body max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-7">
-    <div>
+  <div class="mt-[clamp(36px,3.4vw,54px)] grid grid-cols-[44%_1fr_1.7fr] gap-x-[clamp(20px,3vw,48px)] text-[16px] text-body max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-7">
+    <div class="col-span-2 max-desk:col-span-1">
       <h3 class={factTitle}>{skills.heading}</h3>
-      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5">
+      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 max-sm:grid-cols-1 max-sm:gap-y-0">
         {
           skills.lines.map(([area, list]) => (
             <>
               <dt class="text-dim">{area}</dt>
-              <dd>{list}</dd>
+              <dd class="max-sm:not-last:mb-3">{list}</dd>
             </>
           ))
         }
