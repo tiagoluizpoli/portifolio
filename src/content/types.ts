@@ -34,6 +34,25 @@ export interface ContactContent {
   apps: [{ app: ContactApp; label: string }, { app: ContactApp; label: string }];
 }
 
+export type WorkProjectId = 'church' | 'csti' | 'graziago';
+
+export interface WorkProject {
+  id: WorkProjectId;
+  name: string;
+  /** Short status facts, one per line. */
+  meta: string[];
+  paragraphs: string[];
+  imageAlt: string;
+  note?: string;
+  link?: { href: string; label: string };
+}
+
+export interface WorkContent {
+  heading: string;
+  /** In page order; the first starts open. */
+  projects: WorkProject[];
+}
+
 // What a search result and a shared link show; the title is the Hero's name and title.
 export interface SeoContent {
   description: string;
@@ -66,6 +85,23 @@ export interface OffersContent {
   };
 }
 
+// "How I work": the bold line, three paragraphs, and the labels of the Church example, where two leaders open the
+// same new schedule at once, before and after the fix.
+export interface HowContent {
+  heading: string;
+  paragraphs: [string, string, string];
+  example: {
+    leaders: [string, string];
+    schedule: string;
+    same: string;
+    before: string;
+    after: string;
+    opening: string;
+    opens: string;
+    error: string;
+  };
+}
+
 // One row of the timeline. Only the roles told in full (Coforge, TIVIT) have `text`; the others are one line.
 export interface JobContent {
   company: string;
@@ -89,7 +125,9 @@ export interface Content {
   seo: SeoContent;
   notFound: NotFoundContent;
   hero: HeroContent;
+  work: WorkContent;
   offers: OffersContent;
+  how: HowContent;
   experience: ExperienceContent;
   contact: ContactContent;
 }

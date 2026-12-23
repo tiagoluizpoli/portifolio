@@ -50,7 +50,9 @@ for (const { path, heading, offers, firstText, card, name, filled, madeUp } of p
       await expect(offersBand.getByRole('heading', { level: 3 })).toHaveText(offers);
       await expect(offersBand.getByText(firstText, { exact: true })).toBeVisible();
       const order = await page.$$eval('main h2', (h2s) => h2s.map((h) => h.textContent));
-      expect(order.indexOf(heading)).toBe(order.length - 2);
+      // Later sections (How I work, Experience) sit between it and Contact, the last h2.
+      expect(order.indexOf(heading)).toBeGreaterThan(-1);
+      expect(order.indexOf(heading)).toBeLessThan(order.length - 1);
       for (const img of await offersBand.getByRole('img').all()) await expect(img).toHaveAttribute('alt', /\S/);
     });
 

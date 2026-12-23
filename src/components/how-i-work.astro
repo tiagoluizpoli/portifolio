@@ -1,0 +1,95 @@
+---
+import type { HowContent } from '../content/types';
+
+interface Props {
+  content: HowContent;
+}
+
+const { heading, paragraphs, example } = Astro.props.content;
+const { leaders, schedule, same, before, after, opening, opens, error } = example;
+// What screen readers hear once the example settles on each choice.
+const said = (second: string) => `${leaders[0]}: ${opens}. ${leaders[1]}: ${second}.`;
+
+// The radios drive the look (the `fixed` and `failed` variants in global.css), so the finished state shows
+// without JavaScript; the script below only plays the dots (`running`) and announces the outcome.
+const choice =
+  'cursor-pointer rounded-[9px] px-4 py-2 text-[15px] font-semibold text-dim transition-colors duration-250 has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-mark';
+const wire = 'relative h-0.5 rounded-xs bg-soft max-desk:hidden';
+const dot = 'absolute -top-[5px] size-3 rounded-full bg-mark opacity-0';
+const waiting = 'hidden text-dim running:inline';
+---
+
+<section class="grid grid-cols-[minmax(0,1fr)] items-center gap-10 bg-bg px-gutter py-room desk:grid-cols-[5fr_7fr] desk:gap-[clamp(36px,6vw,110px)]">
+  <div>
+    <h2 class="mb-6 max-w-[15em]">{heading}</h2>
+    <div class="max-w-[56ch] space-y-[1em] text-[16px] text-body">
+      {paragraphs.map((text) => <p>{text}</p>)}
+    </div>
+  </div>
+  <div data-clash>
+    <div role="radiogroup" aria-label={same} class="inline-flex rounded-xl bg-soft p-1">
+      <label class={choice}><input type="radio" name="clash" value="before" class="sr-only" checked />{before}</label>
+      <label class={choice}><input type="radio" name="clash" value="after" class="sr-only" />{after}</label>
+    </div>
+    <div
+      class="mt-[34px] grid grid-cols-2 items-center gap-5 desk:grid-cols-[minmax(96px,auto)_1fr_minmax(120px,190px)_1fr_minmax(96px,auto)] desk:gap-3.5"
+    >
+      <div class="grid gap-1 text-[16px]">
+        <b class="font-semibold">{leaders[0]}</b>
+        <span class="min-h-[1.6em] text-[15px]"><span class={waiting}>{opening}</span><span class="running:hidden">{opens}</span></span>
+      </div>
+      <i class={wire}><i class={`${dot} left-0 running:animate-wire-l fixed:left-[calc(100%-12px)] fixed:opacity-100 failed:left-[calc(100%-12px)] failed:opacity-100`}></i></i>
+      <div class="col-span-full row-start-1 rounded-[14px] bg-soft p-4 text-[15px] desk:col-auto desk:row-auto">
+        <b class="font-semibold">{schedule}</b>
+        <span class="mt-3 grid grid-cols-5 gap-[5px]" aria-hidden="true">
+          {Array.from({ length: 20 }, () => <i class="h-[11px] rounded-[4px] bg-ink/16 fixed:nth-[3n+1]:bg-mark failed:nth-[3n+1]:bg-mark"></i>)}
+        </span>
+      </div>
+      <i
+        class={`${wire} failed:bg-[repeating-linear-gradient(90deg,var(--color-bad)_0_6px,transparent_6px_12px)]`}
+      ><i class={`${dot} right-0 running:animate-wire-r fixed:right-[calc(100%-12px)] fixed:opacity-100 failed:right-[45%] failed:bg-bad failed:opacity-100`}></i></i>
+      <div class="grid gap-1 text-right text-[16px]">
+        <b class="font-semibold">{leaders[1]}</b>
+        <span class="min-h-[1.6em] text-[15px]"
+          ><span class={waiting}>{opening}</span><span class="hidden fixed:inline">{opens}</span><span class="hidden font-semibold text-bad failed:inline">{error}</span></span
+        >
+      </div>
+    </div>
+    <p class="mt-3.5 text-sm text-dim">{same}</p>
+    <p role="status" class="sr-only" data-said data-before={said(error)} data-after={said(opens)}></p>
+  </div>
+</section>
+
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const clash of document.querySelectorAll<HTMLElement>('[data-clash]')) {
+    const status = clash.querySelector<HTMLElement>('[data-said]');
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // A replay must not swallow the announcement of a change that is still playing.
+    let owed = false;
+    const settle = () => {
+      delete clash.dataset.run;
+      const mode = clash.querySelector<HTMLInputElement>('input:checked')?.value;
+      if (owed && status && mode) status.textContent = status.dataset[mode] ?? '';
+      owed = false;
+    };
+    const play = (announce: boolean) => {
+      owed ||= announce;
+      clearTimeout(timer);
+      if (calm) return settle();
+      delete clash.dataset.run;
+      void clash.offsetWidth; // restart the dots' animation
+      clash.dataset.run = '';
+      timer = setTimeout(settle, 1300);
+    };
+    clash.addEventListener('change', () => play(true));
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        play(false);
+      },
+      { threshold: 0.6 },
+    ).observe(clash);
+  }
+</script>

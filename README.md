@@ -29,6 +29,20 @@ deployed build can only use the real values. CI uses stand-ins on pull requests 
 repository secrets `CONTACT_EMAIL` and `WHATSAPP_NUMBER` on pushes to `develop-next`. Tests compare the links with
 these settings without printing them.
 
+### GitHub counters
+
+The Hero shows all-time GitHub contributions and the days active in the last year (`src/counters.ts`). The build
+asks GitHub with `COUNTERS_GITHUB_TOKEN` and writes the numbers into the page; without a token, or when GitHub
+fails, it uses `src/content/counters.json`, so a build never depends on GitHub. Update that file by hand now and then.
+
+In the browser, a script asks `/api/counters` (a Worker function) for fresh numbers and keeps the ones on the page on
+any failure. The function keeps a good answer in Cloudflare's cache for an hour per location and never caches a
+failure. It reads the token as a Worker secret, so the token stays on the server. Without one it answers with an
+error, which the page ignores.
+
+Locally, `yarn preview` has no token, so the function fails and the page shows the build's numbers. The tests point the
+function at a fake GitHub with a header that only a local server honours; a deployed Worker always asks GitHub.
+
 ### Address
 
 Build without `SITE_ENV` for the test address. `SITE_ENV=production yarn build` builds for `https://tiagopoli.dev`.
@@ -63,5 +77,10 @@ request. On a push to `develop-next` it then deploys that same build to `https:/
 Cloudflare `cf` CLI (`cloudflare.config.ts`). It needs the repository secrets `CLOUDFLARE_API_TOKEN`,
 `CLOUDFLARE_ACCOUNT_ID`, `CONTACT_EMAIL` and `WHATSAPP_NUMBER`. A failed check stops the deploy and leaves the
 current site up.
+
+The optional secret `COUNTERS_GITHUB_TOKEN` goes to the build and, with the deploy, to the Worker as a secret of the
+same name, never printed. While it is absent the build uses the saved numbers and the deploy keeps the Worker's
+current secret, if it has one. Removing it from GitHub doesn't remove it from the Worker: that needs the Cloudflare
+dashboard.
 
 To check a deploy without uploading anything: `yarn build && yarn cf deploy --prebuilt --dry-run --no-provision`.
