@@ -28,7 +28,7 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
 
 <section
   id="top"
-  class="relative overflow-hidden bg-bg desk:flex desk:min-h-[calc(var(--spacing-screenful)+var(--spacing-bar))] desk:flex-col desk:justify-end desk:pt-20"
+  class="relative overflow-hidden bg-bg desk:flex desk:min-h-[calc(var(--spacing-screenful)+var(--spacing-bar))] desk:flex-col desk:pt-20"
 >
   <div
     class="absolute inset-0 after:absolute after:inset-x-0 after:top-[60%] after:bottom-0 after:bg-linear-to-b after:from-transparent after:to-bg after:content-[''] max-desk:relative max-desk:h-[56svh] max-desk:min-h-[340px] max-desk:after:top-[55%] max-desk:after:-bottom-px"
@@ -45,9 +45,9 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
     />
   </div>
   <div
-    class="relative grid gap-y-[clamp(28px,6svh,72px)] px-gutter pb-[clamp(32px,6svh,72px)] max-desk:-mt-24 max-desk:gap-y-10 max-desk:pb-14 desk:grid-cols-[calc(56.5vw-var(--spacing-gutter))_1fr] desk:[@media(max-aspect-ratio:3/2)]:grid-cols-[calc(58vw-var(--spacing-gutter))_1fr]"
+    class="relative px-gutter max-desk:-mt-24 max-desk:pb-12 desk:my-auto desk:ml-[56.5vw] desk:not-short:py-8 desk:pl-0 short:py-2 desk:[@media(max-aspect-ratio:3/2)]:ml-[58vw]"
   >
-    <div class="max-w-[570px] desk:col-start-2 min-[2200px]:max-w-[700px]">
+    <div class="max-w-[570px] min-[2200px]:max-w-[720px]">
       <p class="mb-[18px] text-base text-skin">{title}</p>
       <h1 class="text-[clamp(30px,2.9vw,46px)] max-[359px]:text-[26px] min-[2200px]:text-[56px] leading-[1.16] font-medium tracking-[-0.018em]">{headline}</h1>
       <p class="mt-[22px] max-w-[46ch] text-lg text-balance text-body">{lead}</p>
@@ -59,12 +59,14 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
           </p>
         )
       }
+      <div class="mt-[clamp(28px,5svh,52px)] border-t border-ink/15 pt-[clamp(20px,3svh,30px)] short:mt-5 short:pt-4">
+        <p class="max-w-[58ch] text-[16px] leading-[1.55] text-body">{intro}</p>
+        <ul class="mt-4 flex flex-wrap gap-x-7 gap-y-1 text-[15px] text-dim tabular-nums short:mt-2.5">
+          <li>{since}</li>
+          {counted.map(({ name, before, after, count }) => <li>{before}<span data-counter={name}>{count}</span>{after}</li>)}
+        </ul>
+      </div>
     </div>
-    <p class="max-w-[58ch] text-[16px] text-body desk:col-start-1 desk:pr-10">{intro}</p>
-    <ul class="text-[15px] leading-[1.9] text-dim tabular-nums">
-      <li>{since}</li>
-      {counted.map(({ name, before, after, count }) => <li>{before}<span data-counter={name}>{count}</span>{after}</li>)}
-    </ul>
   </div>
 </section>
 
