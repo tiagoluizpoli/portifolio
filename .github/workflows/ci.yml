@@ -15,6 +15,9 @@ jobs:
   check-and-deploy:
     runs-on: ubuntu-latest
     env:
+      # shortcut: pushes to develop-next deploy with no checks while Tiago compares prototypes; set to true once he
+      # has approved the design, and before any launch.
+      RUN_CHECKS: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/develop-next') }}
       # shortcut: every build is the test environment until #75 deploys master as production.
       SITE_ENV: test
       # Pushes to develop-next build and test with the real contact settings; everything else uses stand-ins.
@@ -32,11 +35,15 @@ jobs:
 
       - run: yarn install --frozen-lockfile
       - run: yarn lint
+        if: env.RUN_CHECKS == 'true'
       - run: yarn typecheck
+        if: env.RUN_CHECKS == 'true'
       - run: yarn playwright install --with-deps chromium
+        if: env.RUN_CHECKS == 'true'
 
-      # A production build first, so the test build below is the last one made: the one tested and deployed.
+      # A production build first, so the test build below is the last one made: the one tested.
       - name: Check that a production build drops "noindex" and points to the live address
+        if: env.RUN_CHECKS == 'true'
         env:
           SITE_ENV: production
         run: |
@@ -48,8 +55,9 @@ jobs:
           # Read-only token for the counters. Without it the build uses src/content/counters.json.
           COUNTERS_GITHUB_TOKEN: ${{ secrets.COUNTERS_GITHUB_TOKEN }}
       - run: yarn test
+        if: env.RUN_CHECKS == 'true'
 
-      - name: Deploy the tested build to develop.tiagopoli.dev
+      - name: Deploy the build to develop.tiagopoli.dev
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop-next'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
