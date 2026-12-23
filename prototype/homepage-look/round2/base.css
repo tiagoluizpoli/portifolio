@@ -1,0 +1,17 @@
+/* Reset and switcher only: each variant owns its whole look. */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p,ul,dl,dd,dt,figure{margin:0;padding:0;font-weight:inherit}
+ul{list-style:none}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.proto{position:fixed;z-index:99;left:50%;bottom:14px;translate:-50% 0;display:flex;align-items:center;gap:4px;padding:4px;border-radius:12px;background:#ffdf5d;color:#111;font:600 13px/1 system-ui,sans-serif;box-shadow:0 8px 24px -8px #0008;white-space:nowrap}
+.proto button{all:unset;cursor:pointer;min-width:36px;height:36px;display:grid;place-items:center;border-radius:8px}
+.proto button:hover{background:#0002}
+.proto button:focus-visible{outline:2px solid #111}
+.proto span{padding:0 6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}

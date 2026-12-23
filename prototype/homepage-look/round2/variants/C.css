@@ -1,0 +1,22 @@
+/* C · Sheets: each section slides over the one before it; projects stack inside Work. */
+.pin{position:sticky;top:var(--top,0)}.first{z-index:0}main{position:relative;z-index:1}
+.at{display:block;position:relative;height:0}
+main>section{border-radius:clamp(26px,3vw,48px) clamp(26px,3vw,48px) 0 0;padding:clamp(60px,6.4vw,104px) var(--g) clamp(110px,10vw,170px);margin-bottom:calc(clamp(26px,3vw,48px)*-1);box-shadow:0 -24px 60px -30px #000b}
+main>section:last-child{margin-bottom:0}
+main>section>h2{margin-bottom:clamp(30px,3.2vw,48px)}
+.work{display:grid;grid-template-columns:minmax(170px,2.4fr) 9.6fr;gap:clamp(24px,3vw,56px)}
+.side{position:sticky;top:12svh;align-self:start}ol{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:6px}.side button{all:unset;cursor:pointer;color:var(--dim);padding:4px 0;transition:color .3s,translate .5s var(--ease)}.side button:hover{color:var(--ink)}.side [data-on]{color:var(--mark);font-weight:600;translate:8px}.side button:focus-visible{outline:2px solid var(--mark);outline-offset:4px;border-radius:6px}
+.deck{display:grid;gap:32px}.deck article{position:sticky;top:calc(6svh + var(--i)*16px);background:#343029;border-radius:22px;overflow:hidden;box-shadow:0 -18px 40px -24px #000c;transform-origin:50% 0;transition:scale .6s var(--ease),filter .6s}.deck [data-back]{scale:.965;filter:brightness(.55)}
+.deck .pic{height:46svh;min-height:240px;overflow:hidden}.deck img{width:100%;height:100%;object-fit:cover;object-position:0 0}.deck [data-p=csti] img{object-position:0 30%}
+.in{display:grid;grid-template-columns:1fr 2.9fr;gap:clamp(20px,2.6vw,44px);padding:clamp(20px,2vw,32px);min-height:230px}.in .txt{font-size:16px;line-height:1.55;columns:2;column-gap:clamp(20px,2.6vw,44px)}.in .txt p{break-inside:avoid}.in .txt p+p{margin-top:0;padding-top:.8em}.deck .txt p:nth-child(2){break-before:column;padding-top:0}
+.rows3{display:grid;gap:clamp(44px,5vw,80px)}.rows3 article{display:grid;grid-template-columns:3fr 4fr 5fr;gap:clamp(24px,4vw,72px);align-items:center}.rows3 article>p{color:var(--body)}.vis{height:clamp(200px,18vw,300px);border-radius:16px;overflow:hidden}.vis img{width:100%;height:100%;object-fit:cover;object-position:0 0}.pos img{object-position:80% 40%}
+.how .three{display:grid;grid-template-columns:4fr 6fr 3fr;gap:clamp(24px,4vw,72px);margin-top:56px;font-size:16px}.three p+p{margin:0}.how h2{max-width:17em}
+.ab .intro{padding:0 0 clamp(56px,6vw,96px)}.ab .intro ul{margin-left:0}
+.contact{display:grid;grid-template-columns:56.5% 1fr;padding-bottom:84px!important;min-height:62svh;align-content:space-between}.contact footer{grid-column:1/-1;margin-top:70px}
+@media (max-height:680px) and (min-width:821px){.deck article{position:static}.deck [data-back]{scale:1;filter:none}}
+@media (max-width:820px){
+ .work,.rows3 article,.how .three,.contact{grid-template-columns:1fr;gap:18px}.side{position:static}.side ol{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px}.side [data-on]{translate:0}
+ .deck article{position:static;filter:none!important;scale:1!important}.deck .pic{height:54vw;min-height:0}.in{grid-template-columns:1fr;min-height:0}.in .txt{columns:1}.deck .txt p:nth-child(2){padding-top:.8em}
+}
+.deck{gap:96px}
+@media (max-width:820px){.deck{gap:28px}.deck .txt p:nth-child(2){break-before:auto}.first .hero{padding-bottom:64px}}
