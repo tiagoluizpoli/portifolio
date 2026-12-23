@@ -1,5 +1,6 @@
 ---
 import type { OffersContent } from '../content/types';
+import ChurchBoard from './church-board.astro';
 import IdCard from './id-card.astro';
 import MotionButton from './motion-button.astro';
 import OfferVideo from './offer-video.astro';
@@ -16,18 +17,18 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
 ---
 
 <section id="offers" class="band-stone px-gutter py-room desk:min-h-screenful desk:flex desk:flex-col desk:justify-center">
-  <!-- On wide screens the upright identity card stands between the two whole, horizontal recordings. -->
+  <!-- On wide screens the upright identity card stands between the two whole, horizontal pictures. -->
   <div class="grid gap-x-[clamp(28px,4vw,80px)] gap-y-12 max-desk:grid-cols-[minmax(0,1fr)] desk:max-wide:grid-cols-2 wide:grid-cols-[minmax(0,1fr)_clamp(338px,26vw,420px)_minmax(0,1fr)] wide:grid-rows-[auto_1fr] wide:gap-y-0">
     <h2 class="max-wide:col-span-full max-wide:-mb-6 wide:mb-room-title">{heading}</h2>
     <article class={`${offer} wide:col-start-1`}>
       <div class="relative aspect-[1.6]">
-        <OfferVideo name="church" alt={alts.board} labels={video} class="absolute top-0 left-0 w-[93%]" button="left-2" />
+        <ChurchBoard alt={alts.board} labels={motion} class="absolute top-0 left-0 w-[93%]" />
         <img src="/images/church-phone.webp" width="780" height="1688" alt={alts.phone} loading="lazy" decoding="async" class="absolute right-0 bottom-0 w-[20%] rounded-[10px] shadow-[0_0_0_4px_var(--color-bg)]" />
       </div>
       <div><h3 class={offerTitle}>{product.title}</h3><p class={offerText}>{product.text}</p></div>
     </article>
     <article class={`${offer} wide:col-start-3`}>
-      <OfferVideo name="csti" alt={alts.csti} labels={video} class="relative" button="right-2" />
+      <OfferVideo alt={alts.csti} labels={video} />
       <div><h3 class={offerTitle}>{website.title}</h3><p class={offerText}>{website.text}</p></div>
     </article>
     <article class="max-wide:col-span-full desk:max-wide:grid desk:max-wide:grid-cols-2 desk:max-wide:items-center desk:max-wide:gap-10 wide:col-start-2 wide:row-span-2 wide:row-start-1 wide:self-center">
@@ -60,8 +61,8 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
 </section>
 
 <script>
-  // The three pictures share one 12 s rhythm: rest 1 s, go 2.5 s, hold 5 s, come back 2.5 s, rest 1 s. The recordings
-  // are cut to it; the identity card plays half of it and then the same half backwards.
+  // The three pictures share one 12 s rhythm: rest 1 s, go 2.5 s, hold 5 s, come back 2.5 s, rest 1 s. The CSTI
+  // recording is cut to it; the other two play half of it and then the same half backwards.
   const HALF = 6000;
   const GO = 1000;
   // Side by side, each starts a little after its neighbour, left to right.
@@ -93,29 +94,90 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
     };
   }
 
+  type Frames = [time: number, style: Keyframe][];
+
+  /** Plays keyframes, written as [time in ms, style] within the first half, there and back without end. */
+  function boomerang(root: HTMLElement, frames: () => [HTMLElement, Frames][]): Player {
+    let animations: Animation[] = [];
+    let running = false;
+
+    const build = () => {
+      const time = animations[0]?.currentTime ?? 0;
+      // Out of the way first: some frames are measured.
+      for (const animation of animations) animation.cancel();
+      animations = frames().map(([element, steps]) => {
+        const all: Frames = [[0, steps[0][1]], ...steps, [HALF, steps[steps.length - 1][1]]];
+        const animation = element.animate(
+          all.map(([at, style]) => ({ ...style, offset: at / HALF })),
+          { duration: HALF, iterations: Number.POSITIVE_INFINITY, direction: 'alternate' },
+        );
+        animation.currentTime = time;
+        if (!running) animation.pause();
+        return animation;
+      });
+    };
+
+    return {
+      // Built again whenever the picture changes size, for the measured frames.
+      load: () => new ResizeObserver(build).observe(root),
+      play() {
+        running = true;
+        build();
+      },
+      pause() {
+        running = false;
+        for (const animation of animations) animation.pause();
+      },
+    };
+  }
+
+  // The camera moves in on the schedule while a light crosses it, leaving the days filled. Only transforms and
+  // opacity, so it runs at the screen's own frame rate.
+  function boardPlayer(root: HTMLElement): Player {
+    const $ = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+    const smooth = 'cubic-bezier(.65,0,.35,1)';
+    const FROM = GO + 300;
+    const TO = GO + 2600;
+    return boomerang(root, () => [
+      [
+        $('[data-camera]'),
+        [
+          [GO, { transform: 'scale(1) translate(0, 0)', easing: smooth }],
+          [GO + 2500, { transform: 'scale(1.45) translate(-20.5%, -26.5%)' }],
+        ],
+      ],
+      [
+        $('[data-empty]'),
+        [
+          [FROM, { translate: '0', easing: smooth }],
+          [TO, { translate: '100%' }],
+        ],
+      ],
+      [
+        $('[data-counter]'),
+        [
+          [FROM, { translate: '0', easing: smooth }],
+          [TO, { translate: '-100%' }],
+        ],
+      ],
+      [
+        $('[data-light]'),
+        [
+          [FROM, { opacity: 0 }],
+          [FROM + 400, { opacity: 1 }],
+          [TO, { opacity: 1 }],
+        ],
+      ],
+    ]);
+  }
+
   // The light passes over the card; each field is read as it gets there, and its value flies to the form.
   function cardPlayer(root: HTMLElement): Player {
     const $ = (selector: string) => root.querySelector<HTMLElement>(selector)!;
     const card = $('[data-card]');
-    let animations: Animation[] = [];
-    let running = false;
-
-    // Keyframes are written as [time in ms, style], within the half that plays forwards.
-    const add = (element: HTMLElement, frames: [number, Keyframe][]) => {
-      const last = frames[frames.length - 1][1];
-      const keyframes = [[0, frames[0][1]] as const, ...frames, [HALF, last] as const];
-      animations.push(
-        element.animate(
-          keyframes.map(([time, style]) => ({ ...style, offset: time / HALF })),
-          { duration: HALF, iterations: Number.POSITIVE_INFINITY, direction: 'alternate' },
-        ),
-      );
-    };
-
-    const build = () => {
-      const time = animations[0]?.currentTime ?? 0;
-      for (const animation of animations) animation.cancel();
-      animations = [];
+    return boomerang(root, () => {
+      const frames: [HTMLElement, Frames][] = [];
+      const add = (element: HTMLElement, steps: Frames) => frames.push([element, steps]);
       const box = card.getBoundingClientRect();
       const SWEEP = 1900;
       add($('[data-beam]'), [
@@ -160,31 +222,15 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
         [3450, { strokeDashoffset: 1 }],
         [3850, { strokeDashoffset: 0 }],
       ]);
-      for (const animation of animations) {
-        animation.currentTime = time;
-        if (!running) animation.pause();
-      }
-    };
-
-    return {
-      // The flights are measured, so they are built again whenever the picture changes size.
-      load: () => new ResizeObserver(build).observe(root),
-      play() {
-        running = true;
-        build();
-      },
-      pause() {
-        running = false;
-        for (const animation of animations) animation.pause();
-      },
-    };
+      return frames;
+    });
   }
 
   const pictures = [...document.querySelectorAll<HTMLElement>('#offers [data-motion]')].sort(
     (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left,
   );
   pictures.forEach((root, place) => {
-    const player = root.matches('[data-reader]') ? cardPlayer(root) : videoPlayer(root);
+    const player = (root.matches('[data-reader]') ? cardPlayer : root.matches('[data-board]') ? boardPlayer : videoPlayer)(root);
     const button = root.querySelector('button')!;
     // Once the visitor pauses it, it stays paused; under reduced motion it starts that way.
     let held = calm;

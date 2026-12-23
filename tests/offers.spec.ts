@@ -59,8 +59,9 @@ for (const { path, heading, offers, firstText, card, name, filled, madeUp, pause
       // Later sections (How I work, Experience) sit between it and Contact, the last h2.
       expect(order.indexOf(heading)).toBeGreaterThan(-1);
       expect(order.indexOf(heading)).toBeLessThan(order.length - 1);
-      // Every picture, so an empty alt (which drops it from the img role) still fails.
-      const images = offersBand.locator('img');
+      // Every picture, so an empty alt (which drops it from the img role) still fails. The empty schedule is
+      // a hidden copy that only the animation uses.
+      const images = offersBand.locator('img:not([aria-hidden] img)');
       await expect(images).not.toHaveCount(0);
       for (const img of await images.all()) await expect(img).toHaveAttribute('alt', /\S/);
     });
@@ -119,6 +120,24 @@ test.describe('without JavaScript', () => {
   }
 });
 
+test('fills the Church schedule, empties it, and stops when paused', async ({ page }) => {
+  await page.goto('/');
+  const board = page.locator('[data-board]');
+  await board.scrollIntoViewIfNeeded();
+  // How much of the full schedule the empty one still hides, from 1 to 0.
+  const hidden = () =>
+    board.locator('[data-empty]').evaluate((el) => 1 - Number.parseFloat(getComputedStyle(el).translate) / 100);
+  await expect.poll(hidden).toBe(1);
+  await expect.poll(hidden, { timeout: 8000 }).toBe(0);
+  await expect.poll(hidden, { timeout: 12_000 }).toBe(1);
+  await board.getByRole('button', { name: 'Pause animation' }).press('Enter');
+  await expect(board.getByRole('button', { name: 'Play animation' })).toBeVisible();
+  const states = await board
+    .locator('[data-camera], [data-empty]')
+    .evaluateAll((all) => all.map((el) => el.getAnimations()[0].playState));
+  expect(states).toEqual(['paused', 'paused']);
+});
+
 test('puts the three offers side by side on desktop, with the card in the middle, and stacks them on phones', async ({
   page,
 }) => {
@@ -138,7 +157,7 @@ test('puts the three offers side by side on desktop, with the card in the middle
 });
 
 for (const { path, heading } of pages) {
-  test(`${path} fits the offers on one laptop screen, with both recordings whole`, async ({ page }) => {
+  test(`${path} fits the offers on one laptop screen, with both pictures whole`, async ({ page }) => {
     await page.setViewportSize({ width: 1290, height: 700 });
     await page.goto(path);
     const offers = section(page, heading);
@@ -146,9 +165,9 @@ for (const { path, heading } of pages) {
     const box = await offers.boundingBox();
     // It starts under the menu bar, which stays on screen, and ends by the bottom of the window.
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(701);
-    for (const clip of await offers.locator('[data-clip]').all()) {
+    for (const clip of await offers.locator('[data-clip], [data-board]').all()) {
       const picture = await clip.boundingBox();
-      // The recordings are 1280 x 800.
+      // Both are 1280 x 800.
       expect((picture?.width ?? 0) / (picture?.height ?? 1)).toBeCloseTo(1.6, 1);
     }
   });

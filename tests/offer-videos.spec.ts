@@ -1,13 +1,11 @@
 import { type Page, expect, test } from '@playwright/test';
 
-const VIDEO_PATHS = ['/videos/church.mp4', '/videos/csti.mp4'];
+const VIDEO_PATH = '/videos/csti.mp4';
 const CSTI = 'CSTI home page with the 3D office';
 const en = { path: '/', pause: 'Pause video', play: 'Play video' };
 const pt = { path: '/pt/', pause: 'Pausar vídeo', play: 'Reproduzir vídeo' };
 const pages = [
-  { ...en, alt: 'Church: building the February 2027 schedule' },
   { ...en, alt: CSTI },
-  { ...pt, alt: 'Church: montagem da escala de fevereiro de 2027' },
   { ...pt, alt: 'Página inicial da CSTI com o escritório 3D' },
 ];
 
@@ -15,7 +13,7 @@ const videoRequests = (page: Page) => {
   const seen: string[] = [];
   page.on('request', (request) => {
     const { pathname } = new URL(request.url());
-    if (VIDEO_PATHS.includes(pathname) && !seen.includes(pathname)) seen.push(pathname);
+    if (pathname === VIDEO_PATH) seen.push(pathname);
   });
   return seen;
 };
@@ -37,14 +35,14 @@ const scrollAway = async (page: Page, alt = CSTI) => {
   await expect(clip(page, alt)).not.toBeInViewport();
 };
 
-test('the videos are not requested on load, and are once the visitor gets near it', async ({ page }) => {
+test('the video is not requested on load, and is once the visitor gets near it', async ({ page }) => {
   const seen = videoRequests(page);
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   expect(seen).toHaveLength(0);
 
   await clip(page).scrollIntoViewIfNeeded();
-  await expect.poll(() => seen.length).toBe(VIDEO_PATHS.length);
+  await expect.poll(() => seen.length).toBeGreaterThan(0);
 });
 
 for (const { path, alt, pause, play } of pages) {

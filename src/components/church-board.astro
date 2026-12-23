@@ -1,0 +1,25 @@
+---
+// The Church offer's picture: the February schedule filling up, from two screenshots of the real app. The empty one lies
+// over the full one and slides away; offers.astro moves it. Without JavaScript or motion, the full schedule shows.
+import MotionButton from './motion-button.astro';
+
+interface Props {
+  alt: string;
+  labels: { pause: string; play: string };
+  class?: string;
+}
+
+const { alt, labels, class: extra } = Astro.props;
+const shot = { width: 1280, height: 800, loading: 'lazy', decoding: 'async', class: 'size-full' } as const;
+---
+
+<div data-motion data-board class:list={['group/motion aspect-[1.6] overflow-hidden rounded-xl bg-[#0d131a]', extra]}>
+  <div data-camera class="absolute inset-0 origin-top-left">
+    <img src="/images/church-full.webp" alt={alt} {...shot} />
+    <div data-empty aria-hidden="true" class="absolute inset-0 translate-x-full overflow-hidden">
+      <div data-counter class="absolute inset-0 -translate-x-full"><img src="/images/church-empty.webp" alt="" {...shot} /></div>
+      <div data-light class="absolute inset-y-0 left-0 w-1/5 border-l-2 border-[#7cc4e8] bg-linear-to-r from-[#7cc4e866] to-transparent opacity-0"></div>
+    </div>
+  </div>
+  <MotionButton labels={labels} class="absolute bottom-2 left-2 bg-[#000a] text-white focus-visible:outline-white" />
+</div>
