@@ -17,9 +17,9 @@
   /* A section band: `px-gutter py-room`, with `mb-room-title` under its h2. */
   --spacing-room: clamp(56px, 5.4vw, 88px);
   --spacing-room-title: clamp(24px, 2.4vw, 36px);
-  /* `desk:` is the prototype's desktop layout; `max-desk:` its phone layout. `menu:` fits the menu in a row. */
+  /* `desk:` is the prototype's desktop layout; `max-desk:` its phone layout. `menu:` fits the menu in a row (the prototype keeps it at 390). */
   --breakpoint-desk: 821px;
-  --breakpoint-menu: 480px;
+  --breakpoint-menu: 390px;
   /* The portrait's short zoom-out on load; use it as `motion-safe:animate-settle`. */
   --animate-settle: settle 1.8s var(--ease-settle);
   @keyframes settle {

@@ -4,7 +4,7 @@ export default {
   shell: {
     skip: 'Pular para o conteúdo',
     menu: 'Menu',
-    links: [],
+    links: [{ href: '#contact', label: 'Contato' }],
     otherLanguage: { label: 'EN', name: 'English' },
   },
   hero: {
@@ -13,6 +13,7 @@ export default {
     headline: 'Ajudo empresas a funcionar melhor com tecnologia e me importo de verdade com o resultado.',
     lead: 'Às vezes, isso significa criar algo novo. Às vezes, a ferramenta certa já existe, e eu ajudo a colocá-la em uso.',
     portraitAlt: 'Retrato de Tiago Poli',
+    getInTouch: 'Fale comigo',
     intro:
       'Trabalho no backend, no frontend e na infraestrutura, então você fala com a mesma pessoa da primeira ideia ao sistema funcionando. Uso agentes de IA todos os dias, com especificações claras, testes automatizados e revisão antes de qualquer entrega. Quem responde pelo resultado sou eu.',
     counters: {
@@ -20,5 +21,13 @@ export default {
       allTimeContributions: (count) => `${count} contribuições no GitHub`,
       activeDaysLastYear: (count) => `${count} dias ativos no GitHub no último ano`,
     },
+  },
+  contact: {
+    heading: 'Me conte o que você precisa.',
+    text: 'Está contratando para o seu time ou procurando alguém para assumir um projeto? Os dois são bons motivos para me escrever.',
+    apps: [
+      { app: 'whatsapp', label: 'Chamar no WhatsApp' },
+      { app: 'email', label: 'Enviar email' },
+    ],
   },
 } satisfies Content;

@@ -17,6 +17,11 @@ jobs:
     env:
       # shortcut: every build is the test environment until #75 deploys master as production.
       SITE_ENV: test
+      # Pushes to develop-next build and test with the real contact settings; everything else uses stand-ins.
+      # Stand-ins are refused unless allowed, so a deployed build fails if a secret is missing.
+      CONTACT_EMAIL: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop-next' && secrets.CONTACT_EMAIL || 'someone@example.com' }}
+      WHATSAPP_NUMBER: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop-next' && secrets.WHATSAPP_NUMBER || '+00 00 00000-0000' }}
+      CONTACT_STAND_INS: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop-next' && 'refuse' || 'allow' }}
     steps:
       - uses: actions/checkout@v7
 

@@ -6,6 +6,7 @@ export interface HeroContent {
   headline: string;
   lead: string;
   portraitAlt: string;
+  getInTouch: string;
   intro: string;
   counters: {
     since: string;
@@ -24,7 +25,17 @@ export interface ShellContent {
   otherLanguage: { label: string; name: string };
 }
 
+export type ContactApp = 'email' | 'whatsapp';
+
+export interface ContactContent {
+  heading: string;
+  text: string;
+  /** Labels in the order the buttons appear: the first is the language's preferred app. */
+  apps: [{ app: ContactApp; label: string }, { app: ContactApp; label: string }];
+}
+
 export interface Content {
   shell: ShellContent;
   hero: HeroContent;
+  contact: ContactContent;
 }

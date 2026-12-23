@@ -13,7 +13,25 @@ yarn build          # type check, then build into .cloudflare/output
 yarn preview        # serve that build in Cloudflare's local runtime (workerd)
 ```
 
-Build without settings for the test address. `SITE_ENV=production yarn build` builds for `https://tiagopoli.dev`.
+### Contact settings
+
+The email address and WhatsApp number are never written in this repo. Every build, `yarn dev` and `yarn test`
+need them as environment variables, and a missing or malformed one stops the build with a message naming it:
+
+```sh
+export CONTACT_EMAIL='someone@example.com'
+export WHATSAPP_NUMBER='+00 00 00000-0000'   # +, spaces, dashes and brackets are fine; the link uses the digits
+export CONTACT_STAND_INS=allow               # only with the stand-ins above
+```
+
+Stand-ins (an `@example.com` address or an all-zero number) are refused unless `CONTACT_STAND_INS=allow`, so the
+deployed build can only use the real values. CI uses stand-ins on pull requests and other branches, and the
+repository secrets `CONTACT_EMAIL` and `WHATSAPP_NUMBER` on pushes to `develop-next`. Tests compare the links with
+these settings without printing them.
+
+### Address
+
+Build without `SITE_ENV` for the test address. `SITE_ENV=production yarn build` builds for `https://tiagopoli.dev`.
 Addresses live in `src/site.ts`; every build except production sends `X-Robots-Tag: noindex` on every response.
 
 ## Text
@@ -37,7 +55,8 @@ The tests run on the built site, so build first.
 
 Nobody deploys by hand. `.github/workflows/ci.yml` runs lint, type check, build and tests on every push and pull
 request. On a push to `develop-next` it then deploys that same build to `https://develop.tiagopoli.dev` with the
-Cloudflare `cf` CLI (`cloudflare.config.ts`). It needs the repository secrets `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID`. A failed check stops the deploy and leaves the current site up.
+Cloudflare `cf` CLI (`cloudflare.config.ts`). It needs the repository secrets `CLOUDFLARE_API_TOKEN`,
+`CLOUDFLARE_ACCOUNT_ID`, `CONTACT_EMAIL` and `WHATSAPP_NUMBER`. A failed check stops the deploy and leaves the
+current site up.
 
 To check a deploy without uploading anything: `yarn build && yarn cf deploy --prebuilt --dry-run --no-provision`.

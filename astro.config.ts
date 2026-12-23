@@ -2,9 +2,12 @@ import { appendFile } from 'node:fs/promises';
 import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { readContactSettings } from './src/contact';
 import { NOINDEX_HEADER, isNoindex, siteFor } from './src/site';
 
 const site = siteFor(process.env.SITE_ENV);
+// Fails the build here, before any page renders, when a contact setting is missing or malformed.
+const contact = readContactSettings(process.env);
 
 export default defineConfig({
   site,
@@ -12,7 +15,7 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'passthrough' }),
   // No session storage, so the adapter provisions no KV namespace.
   session: false,
-  vite: { plugins: [tailwindcss()] },
+  vite: { plugins: [tailwindcss()], define: { __CONTACT__: JSON.stringify(contact) } },
   integrations: [
     {
       name: 'noindex-headers',

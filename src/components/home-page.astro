@@ -1,5 +1,7 @@
 ---
 import { type Lang, languages } from '../content';
+import Contact from './contact.astro';
+import Footer from './footer.astro';
 import Hero from './hero.astro';
 import Layout from './layout.astro';
 import SiteHeader from './site-header.astro';
@@ -9,12 +11,20 @@ interface Props {
 }
 
 const { htmlLang, content } = languages[Astro.props.lang];
-const { hero } = content;
+const { hero, contact } = content;
 ---
 
 <Layout htmlLang={htmlLang} title={`${hero.name} · ${hero.title}`}>
   <SiteHeader lang={Astro.props.lang} />
   <main id="main">
-    <Hero content={hero} htmlLang={htmlLang} />
+    <Hero content={hero} htmlLang={htmlLang}>
+      <a
+        slot="actions"
+        class="inline-flex min-h-[46px] items-center rounded-[10px] bg-ink px-[22px] text-base font-semibold text-bg no-underline transition-colors hover:bg-mark"
+        href="#contact">{hero.getInTouch}</a
+      >
+    </Hero>
+    <Contact content={contact} />
   </main>
+  <Footer name={hero.name} />
 </Layout>

@@ -23,6 +23,18 @@ const pages = [
 
 const PHONE_WIDTH = 320;
 
+for (const { path, action } of [
+  { path: '/', action: 'Get in touch' },
+  { path: '/pt/', action: 'Fale comigo' },
+]) {
+  test(`${path} offers "${action}", leading to Contact, from the Hero and the menu`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole('main').getByRole('link', { name: action })).toHaveAttribute('href', '#contact');
+    await page.getByRole('main').getByRole('link', { name: action }).click();
+    await expect(page.locator('#contact')).toBeInViewport();
+  });
+}
+
 for (const { path, other, counters } of pages) {
   test.describe(path, () => {
     test('shows the three counters in its language', async ({ page }) => {
@@ -83,8 +95,7 @@ test('the skip link is the first stop and leads to the main content', async ({ p
 });
 
 test.describe('menu', () => {
-  test('shows its links in a row where there is room', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'desktop only');
+  test('shows its links in a row where there is room', async ({ page }) => {
     await page.goto('/');
     const nav = page.getByRole('navigation');
     await expect(nav.getByRole('link', { name: /PT/ })).toBeVisible();
@@ -92,7 +103,7 @@ test.describe('menu', () => {
   });
 
   test.describe('on a narrow phone', () => {
-    test.use({ viewport: { width: 390, height: 844 } });
+    test.use({ viewport: { width: 360, height: 780 } });
 
     const open = async (page: import('@playwright/test').Page) => {
       await page.goto('/');
@@ -128,7 +139,7 @@ test.describe('menu', () => {
   });
 
   test('keeps its links reachable without JavaScript', async ({ browser }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } });
     const page = await context.newPage();
     await page.goto(`${test.info().project.use.baseURL}/`);
     await page.locator('summary').click();
