@@ -1,5 +1,6 @@
 ---
 import { type Lang, languages } from '../content';
+import { BUTTON, LINK } from './classes';
 import Contact from './contact.astro';
 import Experience from './experience.astro';
 import Footer from './footer.astro';
@@ -15,31 +16,32 @@ interface Props {
   lang: Lang;
 }
 
-const { htmlLang, content } = languages[Astro.props.lang];
-const { hero, work, contact } = content;
+const { lang } = Astro.props;
+const { htmlLang, content } = languages[lang];
+const { hero, work, offers, how, experience, contact } = content;
 ---
 
 <Layout htmlLang={htmlLang} title={`${hero.name} · ${hero.title}`}>
-  <SeoHead slot="head" lang={Astro.props.lang} />
-  <SiteHeader lang={Astro.props.lang} />
+  <SeoHead slot="head" lang={lang} />
+  <SiteHeader lang={lang} />
   <main id="main">
     <Hero content={hero} htmlLang={htmlLang}>
       <a
         slot="actions"
-        class="inline-flex min-h-[46px] items-center rounded-[10px] bg-ink px-[22px] text-base font-semibold text-bg no-underline transition-colors hover:bg-mark"
+        class:list={[BUTTON, 'bg-ink text-bg hover:bg-mark']}
         href="#contact">{hero.getInTouch}</a
       >
       <a
         slot="actions"
-        class="underline decoration-current/45 decoration-1 underline-offset-[6px] hover:decoration-current"
-        href={`/cv/${Astro.props.lang}`}>{hero.downloadCv}</a
+        class={LINK}
+        href={`/cv/${lang}`}>{hero.downloadCv}</a
       >
     </Hero>
     <Work content={work} />
-    <Offers content={content.offers} />
-    <HowIWork content={content.how} />
-    <Experience content={content.experience} />
-    <Contact content={contact} lang={Astro.props.lang} />
+    <Offers content={offers} />
+    <HowIWork content={how} />
+    <Experience content={experience} />
+    <Contact content={contact} lang={lang} />
   </main>
   <Footer name={hero.name} />
 </Layout>

@@ -1,6 +1,7 @@
 ---
 import { type Month, careerSpans } from '../content/career';
 import type { ExperienceContent } from '../content/types';
+import RevealOnView from './reveal-on-view.astro';
 
 interface Props {
   content: ExperienceContent;
@@ -9,21 +10,33 @@ interface Props {
 const { heading, now, jobs, skills, education } = Astro.props.content;
 
 // The timeline runs from the first role's start to today, both at build time.
-const TIMELINE_START = Date.UTC(2015, 0);
+const FIRST_YEAR = 2015;
+const JANUARY = 0;
+const TIMELINE_START = Date.UTC(FIRST_YEAR, JANUARY);
 const today = Date.now();
 const AXIS_YEARS = [2015, 2017, 2019, 2021, 2023, 2025];
-const percentAt = (time: number) => ((time - TIMELINE_START) / (today - TIMELINE_START)) * 100;
+const WHOLE = 100;
+// Positions are written as percentages with two decimals.
+const DECIMALS = 2;
+const percentAt = (time: number) => ((time - TIMELINE_START) / (today - TIMELINE_START)) * WHOLE;
+const percent = (value: number) => `${value.toFixed(DECIMALS)}%`;
 // `monthsLater` 0 is the month's first day, 1 the day after its last.
 const monthTime = (month: Month, monthsLater: number) => {
   const [year, monthNumber] = month.split('-').map(Number);
   return Date.UTC(year, monthNumber - 1 + monthsLater);
 };
+const axis = AXIS_YEARS.map((year) => {
+  const left = percentAt(Date.UTC(year, JANUARY));
+  return { year, style: `left:${percent(left)}` };
+});
 
 const rows = jobs.map((job, i) => {
   const { start, end } = careerSpans[i];
-  const left = percentAt(monthTime(start, 0));
-  const right = end ? percentAt(monthTime(end, 1)) : 100;
-  return { ...job, bar: `left:${left.toFixed(2)}%;width:${(right - left).toFixed(2)}%` };
+  const startTime = monthTime(start, 0);
+  const left = percentAt(startTime);
+  const endTime = end ? monthTime(end, 1) : today;
+  const right = percentAt(endTime);
+  return { ...job, bar: `left:${percent(left)};width:${percent(right - left)}` };
 });
 
 const factTitle = 'mb-3.5 text-[18px] text-ink';
@@ -31,10 +44,10 @@ const factTitle = 'mb-3.5 text-[18px] text-ink';
 
 <section id="experience" class="band-charcoal px-gutter py-room">
   <h2 class="mb-room-title">{heading}</h2>
-  {/* Without JavaScript, or with reduced motion, the bars are drawn; the script hides them until they come into view. */}
-  <div data-career class="group/career">
+  {/* Without JavaScript, or with reduced motion, the bars are drawn; RevealOnView hides them until they come into view. */}
+  <div data-reveal class="group/career">
     <div aria-hidden="true" class="relative h-7 w-[44%] text-sm text-dim tabular-nums max-desk:w-full">
-      {AXIS_YEARS.map((year) => <span class="absolute max-desk:even:hidden" style={`left:${percentAt(Date.UTC(year, 0)).toFixed(2)}%`}>{year}</span>)}
+      {axis.map(({ year, style }) => <span class="absolute max-desk:even:hidden" style={style}>{year}</span>)}
       <span class="absolute right-0">{now}</span>
     </div>
     {
@@ -89,18 +102,4 @@ const factTitle = 'mb-3.5 text-[18px] text-ink';
   </div>
 </section>
 
-<script>
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    for (const career of document.querySelectorAll<HTMLElement>('[data-career]')) {
-      career.dataset.reveal = 'waiting';
-      new IntersectionObserver(
-        ([entry], observer) => {
-          if (!entry.isIntersecting) return;
-          observer.disconnect();
-          career.dataset.reveal = 'done';
-        },
-        { threshold: 0.3 },
-      ).observe(career);
-    }
-  }
-</script>
+<RevealOnView />

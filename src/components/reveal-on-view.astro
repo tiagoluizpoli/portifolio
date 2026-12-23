@@ -1,0 +1,22 @@
+---
+// Plays a section's entrance once it comes into view. Mark the element with `data-reveal` and style it with
+// `group-data-[reveal=waiting]` (hidden) and `group-data-[reveal=done]` (playing in). Without JavaScript, or
+// with reduced motion, the attribute stays empty, so the finished state shows. Astro adds the script once.
+---
+
+<script>
+  const SHOWN_SHARE = 0.3;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const element of document.querySelectorAll<HTMLElement>('[data-reveal]')) {
+      element.dataset.reveal = 'waiting';
+      new IntersectionObserver(
+        ([entry], observer) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          element.dataset.reveal = 'done';
+        },
+        { threshold: SHOWN_SHARE },
+      ).observe(element);
+    }
+  }
+</script>

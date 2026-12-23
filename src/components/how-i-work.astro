@@ -17,6 +17,8 @@ const choice =
 const wire = 'relative h-0.5 rounded-xs bg-soft max-desk:hidden';
 const dot = 'absolute -top-[5px] size-3 rounded-full bg-mark opacity-0';
 const waiting = 'hidden text-dim running:inline';
+// The schedule's day cells; every third one is filled in once a leader opens it.
+const SCHEDULE_CELLS = 20;
 ---
 
 <section class="grid grid-cols-[minmax(0,1fr)] items-center gap-10 bg-bg px-gutter py-room desk:grid-cols-[5fr_7fr] desk:gap-[clamp(36px,6vw,110px)]">
@@ -42,7 +44,7 @@ const waiting = 'hidden text-dim running:inline';
       <div class="col-span-full row-start-1 rounded-[14px] bg-soft p-4 text-[15px] desk:col-auto desk:row-auto">
         <b class="font-semibold">{schedule}</b>
         <span class="mt-3 grid grid-cols-5 gap-[5px]" aria-hidden="true">
-          {Array.from({ length: 20 }, () => <i class="h-[11px] rounded-[4px] bg-ink/16 fixed:nth-[3n+1]:bg-mark failed:nth-[3n+1]:bg-mark"></i>)}
+          {Array.from({ length: SCHEDULE_CELLS }, () => <i class="h-[11px] rounded-[4px] bg-ink/16 fixed:nth-[3n+1]:bg-mark failed:nth-[3n+1]:bg-mark"></i>)}
         </span>
       </div>
       <i
@@ -61,6 +63,10 @@ const waiting = 'hidden text-dim running:inline';
 </section>
 
 <script>
+  // How long the dots run, matching --animate-wire-l and --animate-wire-r in global.css.
+  const RUN_MS = 1300;
+  // Plays once most of the example is on screen.
+  const SHOWN_SHARE = 0.6;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (const clash of document.querySelectorAll<HTMLElement>('[data-clash]')) {
     const status = clash.querySelector<HTMLElement>('[data-said]');
@@ -80,7 +86,7 @@ const waiting = 'hidden text-dim running:inline';
       delete clash.dataset.run;
       void clash.offsetWidth; // restart the dots' animation
       clash.dataset.run = '';
-      timer = setTimeout(settle, 1300);
+      timer = setTimeout(settle, RUN_MS);
     };
     clash.addEventListener('change', () => play(true));
     new IntersectionObserver(
@@ -89,7 +95,7 @@ const waiting = 'hidden text-dim running:inline';
         observer.disconnect();
         play(false);
       },
-      { threshold: 0.6 },
+      { threshold: SHOWN_SHARE },
     ).observe(clash);
   }
 </script>

@@ -1,6 +1,7 @@
 ---
 import type { OffersContent } from '../content/types';
 import CstiVideo from './csti-video.astro';
+import RevealOnView from './reveal-on-view.astro';
 
 interface Props {
   content: OffersContent;
@@ -12,11 +13,11 @@ const [product, website, ai] = offers;
 const offerTitle = 'mt-[22px] mb-2';
 const offerText = 'max-w-[60ch] text-[16px] text-body';
 // Blue marks what was read. Without JavaScript, or with reduced motion, the card stays in its finished state;
-// the script below empties it ("waiting") and fills it ("done") once it comes into view.
+// RevealOnView empties it ("waiting") and fills it ("done") once it comes into view.
 const readField =
-  'rounded-md px-[7px] py-1 shadow-[inset_0_0_0_1.5px_#2f6690] bg-[#2f669014] group-data-[fill=waiting]/reader:bg-transparent group-data-[fill=waiting]/reader:shadow-[inset_0_0_0_1.5px_transparent] group-data-[fill=done]/reader:transition-[box-shadow,background-color] group-data-[fill=done]/reader:duration-300 group-data-[fill=done]/reader:delay-[calc(.2s+var(--i)*.65s)]';
+  'rounded-md px-[7px] py-1 shadow-[inset_0_0_0_1.5px_#2f6690] bg-[#2f669014] group-data-[reveal=waiting]/reader:bg-transparent group-data-[reveal=waiting]/reader:shadow-[inset_0_0_0_1.5px_transparent] group-data-[reveal=done]/reader:transition-[box-shadow,background-color] group-data-[reveal=done]/reader:duration-300 group-data-[reveal=done]/reader:delay-[calc(.2s+var(--i)*.65s)]';
 const formValue =
-  'block rounded-[7px] bg-[#eceae6] px-2.5 py-[5px] group-data-[fill=waiting]/reader:text-transparent group-data-[fill=done]/reader:transition-colors group-data-[fill=done]/reader:duration-[350ms] group-data-[fill=done]/reader:delay-[calc(.5s+var(--i)*.65s)]';
+  'block rounded-[7px] bg-[#eceae6] px-2.5 py-[5px] group-data-[reveal=waiting]/reader:text-transparent group-data-[reveal=done]/reader:transition-colors group-data-[reveal=done]/reader:duration-[350ms] group-data-[reveal=done]/reader:delay-[calc(.5s+var(--i)*.65s)]';
 const sheet = 'rounded-2xl shadow-[0_18px_40px_-22px_#000a]';
 ---
 
@@ -41,7 +42,7 @@ const sheet = 'rounded-2xl shadow-[0_18px_40px_-22px_#000a]';
         <h3 class="mb-2 text-[24px]">{ai.title}</h3>
         <p class={offerText}>{ai.text}</p>
       </div>
-      <figure data-reader class="group/reader grid grid-cols-[1.18fr_1fr] items-center gap-[clamp(20px,3vw,52px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-4">
+      <figure data-reveal class="group/reader grid grid-cols-[1.18fr_1fr] items-center gap-[clamp(20px,3vw,52px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-4">
         <div class={`${sheet} grid grid-cols-[27%_1fr] gap-x-5 gap-y-3.5 bg-linear-160 from-[#f7f8f7] to-[#e3e9ea] px-5 pt-[18px] pb-5 text-[#1c2225]`}>
           <div class="col-span-full flex items-baseline justify-between border-b border-[#c5cdd0] pb-2.5 text-[15px]">
             <b class="font-semibold">{card.title}</b><span class="text-sm text-[#5a666c]">{card.specimen}</span>
@@ -70,7 +71,7 @@ const sheet = 'rounded-2xl shadow-[0_18px_40px_-22px_#000a]';
               </div>
             ))
           }
-          <p class="mt-0.5 text-sm font-semibold text-[#2f6690] group-data-[fill=waiting]/reader:opacity-0 group-data-[fill=done]/reader:transition-opacity group-data-[fill=done]/reader:duration-400 group-data-[fill=done]/reader:delay-[3s]">
+          <p class="mt-0.5 text-sm font-semibold text-[#2f6690] group-data-[reveal=waiting]/reader:opacity-0 group-data-[reveal=done]/reader:transition-opacity group-data-[reveal=done]/reader:duration-400 group-data-[reveal=done]/reader:delay-[3s]">
             {card.filled}
           </p>
         </div>
@@ -80,18 +81,4 @@ const sheet = 'rounded-2xl shadow-[0_18px_40px_-22px_#000a]';
   </div>
 </section>
 
-<script>
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    for (const reader of document.querySelectorAll<HTMLElement>('[data-reader]')) {
-      reader.dataset.fill = 'waiting';
-      new IntersectionObserver(
-        ([entry], observer) => {
-          if (!entry.isIntersecting) return;
-          observer.disconnect();
-          reader.dataset.fill = 'done';
-        },
-        { threshold: 0.3 },
-      ).observe(reader);
-    }
-  }
-</script>
+<RevealOnView />

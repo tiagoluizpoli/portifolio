@@ -2,6 +2,7 @@
 import { type ContactSettings, LINKEDIN_URL } from '../contact';
 import type { Lang } from '../content';
 import type { ContactApp, ContactContent } from '../content/types';
+import { BUTTON, LINK } from './classes';
 
 interface Props {
   content: ContactContent;
@@ -12,17 +13,13 @@ const { content, lang } = Astro.props;
 const { heading, text, apps, downloadCv } = content;
 const { email, whatsapp }: ContactSettings = __CONTACT__;
 const hrefs: Record<ContactApp, string> = { email: `mailto:${email}`, whatsapp: `https://wa.me/${whatsapp}` };
-
-const button =
-  'inline-flex min-h-[46px] items-center rounded-[10px] px-[22px] text-[16px] font-semibold no-underline transition-colors duration-200';
-const link = 'underline decoration-current/45 decoration-1 underline-offset-[6px] hover:decoration-current';
 ---
 
 <section
   id="contact"
-  class="band-stone grid gap-4 px-gutter text-[17px] leading-[1.6] max-[820px]:text-[16px] pt-[clamp(56px,5.4vw,88px)] min-[821px]:grid-cols-[56.5%_1fr] min-[821px]:gap-0"
+  class="band-stone grid gap-4 px-gutter pt-room text-[17px] leading-[1.6] max-desk:text-[16px] desk:grid-cols-[56.5%_1fr] desk:gap-0"
 >
-  <h2 class="mb-[clamp(24px,2.4vw,36px)] text-[clamp(28px,2.7vw,42px)] leading-[1.18] font-medium tracking-[-0.02em] text-balance">{heading}</h2>
+  <h2 class="mb-room-title">{heading}</h2>
   <div>
     <p class="max-w-[48ch] text-pretty">{text}</p>
     <p class="mt-[26px] flex flex-wrap items-center gap-x-7 gap-y-3.5">
@@ -30,7 +27,8 @@ const link = 'underline decoration-current/45 decoration-1 underline-offset-[6px
         apps.map(({ app, label }, index) => (
           <a
             class:list={[
-              button,
+              BUTTON,
+              'duration-200',
               index === 0 ? 'bg-ink text-bg hover:bg-body' : 'bg-soft text-ink hover:bg-[color-mix(in_srgb,var(--color-soft),var(--color-ink)_12%)]',
             ]}
             href={hrefs[app]}
@@ -41,8 +39,8 @@ const link = 'underline decoration-current/45 decoration-1 underline-offset-[6px
       }
     </p>
     <p class="mt-[26px] flex flex-wrap items-center gap-x-7 gap-y-3.5">
-      <a class={link} href={LINKEDIN_URL}>LinkedIn</a>
-      <a class={link} href={`/cv/${lang}`}>{downloadCv}</a>
+      <a class={LINK} href={LINKEDIN_URL}>LinkedIn</a>
+      <a class={LINK} href={`/cv/${lang}`}>{downloadCv}</a>
     </p>
   </div>
 </section>
