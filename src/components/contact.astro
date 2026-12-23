@@ -17,12 +17,12 @@ const hrefs: Record<ContactApp, string> = { email: `mailto:${email}`, whatsapp: 
 
 <section
   id="contact"
-  class="band-stone grid gap-4 px-gutter pt-room text-[17px] leading-[1.6] max-desk:text-[16px] desk:grid-cols-[56.5%_1fr] desk:gap-0"
+  class="band-stone grid px-gutter pt-room text-[17px] leading-[1.6] max-desk:text-[16px] desk:grid-cols-[56.5%_1fr]"
 >
   <h2 class="mb-room-title">{heading}</h2>
   <div>
     <p class="max-w-[48ch] text-pretty">{text}</p>
-    <p class="mt-[26px] flex flex-wrap items-center gap-x-7 gap-y-3.5">
+    <p class="mt-[26px] flex flex-wrap items-center gap-3">
       {
         apps.map(({ app, label }, index) => (
           <a
