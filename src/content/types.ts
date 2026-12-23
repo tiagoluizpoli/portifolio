@@ -55,9 +55,27 @@ export interface OffersContent {
   };
 }
 
+// "How I work": the bold line, three paragraphs, and the labels of the Church example, where two leaders open the
+// same new schedule at once, before and after the fix.
+export interface HowContent {
+  heading: string;
+  paragraphs: [string, string, string];
+  example: {
+    leaders: [string, string];
+    schedule: string;
+    same: string;
+    before: string;
+    after: string;
+    opening: string;
+    opens: string;
+    error: string;
+  };
+}
+
 export interface Content {
   shell: ShellContent;
   hero: HeroContent;
   offers: OffersContent;
+  how: HowContent;
   contact: ContactContent;
 }

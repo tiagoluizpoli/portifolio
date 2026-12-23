@@ -57,6 +57,24 @@ export default {
       madeUp: 'Documento e dados fictícios',
     },
   },
+  how: {
+    heading: 'Agentes de IA escrevem e revisam o código. Eu defino as regras e tomo as decisões.',
+    paragraphs: [
+      'Toda mudança começa com uma especificação escrita. A IA constrói, a IA revisa e testes automatizados rodam antes da entrega. Eu criei esse processo e respondo pelo que sai dele.',
+      'Um exemplo real: enquanto trabalhava na velocidade do Church, um agente percebeu que, se dois líderes abrissem a mesma escala nova no mesmo instante, um deles receberia um erro. O produto nem tinha sido lançado. O agente trouxe a decisão para mim, e a correção veio com um teste que recria exatamente esse momento.',
+      'Uso IA todos os dias, no trabalho e na vida pessoal.',
+    ],
+    example: {
+      leaders: ['Líder 1', 'Líder 2'],
+      schedule: 'Nova escala',
+      same: 'Os dois abrem ao mesmo tempo',
+      before: 'Antes',
+      after: 'Depois da correção',
+      opening: 'Abrindo…',
+      opens: 'Escala aberta',
+      error: 'Deu erro',
+    },
+  },
   contact: {
     heading: 'Me conte o que você precisa.',
     text: 'Está contratando para o seu time ou procurando alguém para assumir um projeto? Os dois são bons motivos para me escrever.',
