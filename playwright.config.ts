@@ -10,8 +10,10 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: `http://localhost:${PORT}` },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    // Changes the CVs in local R2, so it runs alone and first; it leaves both files for the link crawl.
+    { name: 'cv', testMatch: 'cv.spec.ts', use: { ...devices['Desktop Chrome'] } },
+    { name: 'desktop', testIgnore: 'cv.spec.ts', dependencies: ['cv'], use: { ...devices['Desktop Chrome'] } },
+    { name: 'phone', testIgnore: 'cv.spec.ts', dependencies: ['cv'], use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
     // --ignore-lock keeps preview in the foreground; Astro 7 otherwise backgrounds it when it detects an agent.

@@ -7,6 +7,7 @@ export interface HeroContent {
   lead: string;
   portraitAlt: string;
   getInTouch: string;
+  downloadCv: string;
   intro: string;
   counters: {
     since: string;
@@ -32,6 +33,37 @@ export interface ContactContent {
   text: string;
   /** Labels in the order the buttons appear: the first is the language's preferred app. */
   apps: [{ app: ContactApp; label: string }, { app: ContactApp; label: string }];
+  downloadCv: string;
+}
+
+export type WorkProjectId = 'church' | 'csti' | 'graziago';
+
+export interface WorkProject {
+  id: WorkProjectId;
+  name: string;
+  /** Short status facts, one per line. */
+  meta: string[];
+  paragraphs: string[];
+  imageAlt: string;
+  note?: string;
+  link?: { href: string; label: string };
+}
+
+export interface WorkContent {
+  heading: string;
+  /** In page order; the first starts open. */
+  projects: WorkProject[];
+}
+
+// What a search result and a shared link show; the title is the Hero's name and title.
+export interface SeoContent {
+  description: string;
+  imageAlt: string;
+}
+
+export interface NotFoundContent {
+  text: string;
+  home: string;
 }
 
 export interface OfferContent {
@@ -56,9 +88,30 @@ export interface OffersContent {
   };
 }
 
+// "How I work": the bold line, three paragraphs, and the labels of the Church example, where two leaders open the
+// same new schedule at once, before and after the fix.
+export interface HowContent {
+  heading: string;
+  paragraphs: [string, string, string];
+  example: {
+    leaders: [string, string];
+    schedule: string;
+    same: string;
+    before: string;
+    after: string;
+    opening: string;
+    opens: string;
+    error: string;
+  };
+}
+
 export interface Content {
   shell: ShellContent;
+  seo: SeoContent;
+  notFound: NotFoundContent;
   hero: HeroContent;
+  work: WorkContent;
   offers: OffersContent;
+  how: HowContent;
   contact: ContactContent;
 }
