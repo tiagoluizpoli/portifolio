@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-// The local build is the test environment, which must stay out of search results.
-test('every response carries "noindex", and robots.txt does not block crawling', async ({ page, request }) => {
+// A test build must stay out of search results; a SITE_ENV=production build must never say "noindex".
+const production = process.env.SITE_ENV === 'production';
+
+test('every response carries "noindex" on the test address only, and robots.txt does not block crawling', async ({
+  page,
+  request,
+}) => {
   const responses: { url: string; robots: string | null }[] = [];
   page.on('response', async (response) => {
     responses.push({ url: response.url(), robots: await response.headerValue('x-robots-tag') });
@@ -17,6 +22,7 @@ test('every response carries "noindex", and robots.txt does not block crawling',
   );
 
   expect(responses.length).toBeGreaterThan(3);
-  expect(responses.filter(({ robots }) => robots !== 'noindex')).toEqual([]);
+  expect(responses.filter(({ robots }) => robots !== (production ? null : 'noindex'))).toEqual([]);
+  expect(await page.locator('meta[name="robots"]').count()).toBe(0);
   expect(await robots.text()).not.toMatch(/^Disallow:\s*\/\s*$/m);
 });

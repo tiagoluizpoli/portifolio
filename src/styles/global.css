@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "@fontsource-variable/hanken-grotesk";
 
+/* Layout that only holds once scripts run, decided by CSS before the first paint so nothing jumps. */
+@custom-variant scripted (@media (scripting: enabled));
+
 /* Theme tokens from the approved prototype (homepage-look, variant A). */
 @theme {
   --font-sans: "Hanken Grotesk Variable", sans-serif;

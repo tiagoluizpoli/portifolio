@@ -1,0 +1,107 @@
+---
+import type { WorkContent, WorkProjectId } from '../content/types';
+
+interface Props {
+  content: WorkContent;
+}
+
+const { heading, projects } = Astro.props.content;
+
+// Web-sized screenshots, 2000 px wide (Church's shows made-up data; Graziago's is the upper part of the page only),
+// and how far a closed door slides its picture.
+const IMAGES: Record<WorkProjectId, { src: string; width: number; height: number; shift: string }> = {
+  church: { src: '/images/church-board.webp', width: 2200, height: 1375, shift: '-32%' },
+  csti: { src: '/images/csti.webp', width: 2000, height: 1250, shift: '-52%' },
+  graziago: { src: '/images/graziago.webp', width: 2000, height: 1250, shift: '-66%' },
+};
+
+const link = 'underline decoration-current/45 decoration-1 underline-offset-[6px] hover:decoration-current';
+---
+
+<section id="work" class="band-charcoal px-gutter py-room">
+  <h2 class="mb-room-title">{heading}</h2>
+  <div class="flex h-(--door) gap-3 [--door:clamp(300px,36vw,680px)] max-desk:h-auto max-desk:flex-col">
+    {
+      projects.map(({ id, name, imageAlt }, index) => (
+        <div
+          class:list={[
+            'group relative min-w-0 shrink grow-[1.15] basis-0 overflow-hidden rounded-[18px] bg-[#0c1118] motion-safe:transition-[flex-grow,height] motion-safe:duration-800 ease-settle has-aria-expanded:grow-6 has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-mark',
+            'max-desk:h-[76px] max-desk:flex-none max-desk:has-aria-expanded:h-[58vw]',
+            'desk:after:absolute desk:after:inset-[45%_0_0] desk:after:bg-linear-to-b desk:after:from-transparent desk:after:to-[#0b0a09e6] desk:after:content-[""] desk:after:transition-opacity desk:after:duration-400 desk:has-aria-expanded:after:opacity-0',
+          ]}
+          style={`--shift: ${IMAGES[id].shift}`}
+        >
+          <img
+            src={IMAGES[id].src}
+            width={IMAGES[id].width}
+            height={IMAGES[id].height}
+            alt={imageAlt}
+            loading="lazy"
+            class:list={[
+              'absolute top-0 left-0 h-full w-[calc(var(--door)*1.84)] max-w-none object-cover object-[0_0] motion-safe:transition-[translate,filter] motion-safe:duration-800 ease-settle',
+              'group-has-[[aria-expanded=false]]:translate-x-(--shift) group-has-[[aria-expanded=false]]:brightness-60 group-has-[[aria-expanded=false]]:group-hover:brightness-85',
+              'max-desk:h-[58vw] max-desk:w-[calc(100vw-var(--spacing-gutter)*2)] max-desk:group-has-[[aria-expanded=false]]:translate-x-0 max-desk:group-has-[[aria-expanded=false]]:-translate-y-[20%] max-desk:group-has-[[aria-expanded=false]]:brightness-30',
+            ]}
+          />
+          <button
+            type="button"
+            class="absolute inset-0 z-1 cursor-pointer text-left aria-expanded:cursor-default focus-visible:outline-none"
+            aria-expanded={index === 0 ? 'true' : 'false'}
+            aria-controls={`work-${id}`}
+            data-work-door
+          >
+            <span class="absolute right-3 bottom-4 left-[18px] text-[17px] leading-[1.25] font-semibold text-white transition-opacity duration-300 [text-shadow:0_1px_12px_#000c] group-has-aria-expanded:opacity-0 max-desk:top-1/2 max-desk:bottom-auto max-desk:-translate-y-1/2">
+              {name}
+            </span>
+          </button>
+        </div>
+      ))
+    }
+  </div>
+  <div class="mt-[26px] grid gap-y-14">
+    {
+      projects.map(({ id, name, meta, paragraphs: [first, second], note, link: site }, index) => (
+        <article
+          id={`work-${id}`}
+          data-closed={index === 0 ? undefined : ''}
+          class="grid content-start gap-4 desk:grid-cols-[3fr_5fr_5fr] desk:gap-[clamp(20px,3.4vw,60px)] scripted:[grid-area:1/1] scripted:transition-[opacity,visibility] scripted:duration-450 scripted:data-closed:invisible scripted:data-closed:opacity-0"
+        >
+          <div>
+            <h3>{name}</h3>
+            <p class="text-[15px] text-dim">
+              {meta.map((line, lineIndex) => (lineIndex === 0 ? line : [<br />, line]))}
+            </p>
+          </div>
+          <div class="text-[16px] text-body">
+            <p>{first}</p>
+          </div>
+          <div class="space-y-[1em] text-[16px] text-body">
+            {second && <p>{second}</p>}
+            {note && <p class="text-[15px] text-dim">{note}</p>}
+            {site && (
+              <p>
+                <a class={link} href={site.href}>
+                  {site.label}
+                </a>
+              </p>
+            )}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  // The HTML already shows the first project open; this only moves "open" to the door that was pressed.
+  const doors = [...document.querySelectorAll<HTMLButtonElement>('[data-work-door]')];
+  for (const door of doors) {
+    door.addEventListener('click', () => {
+      for (const other of doors) {
+        const open = other === door;
+        other.setAttribute('aria-expanded', String(open));
+        document.getElementById(other.getAttribute('aria-controls') ?? '')?.toggleAttribute('data-closed', !open);
+      }
+    });
+  }
+</script>

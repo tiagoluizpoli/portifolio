@@ -34,6 +34,36 @@ export interface ContactContent {
   apps: [{ app: ContactApp; label: string }, { app: ContactApp; label: string }];
 }
 
+export type WorkProjectId = 'church' | 'csti' | 'graziago';
+
+export interface WorkProject {
+  id: WorkProjectId;
+  name: string;
+  /** Short status facts, one per line. */
+  meta: string[];
+  paragraphs: string[];
+  imageAlt: string;
+  note?: string;
+  link?: { href: string; label: string };
+}
+
+export interface WorkContent {
+  heading: string;
+  /** In page order; the first starts open. */
+  projects: WorkProject[];
+}
+
+// What a search result and a shared link show; the title is the Hero's name and title.
+export interface SeoContent {
+  description: string;
+  imageAlt: string;
+}
+
+export interface NotFoundContent {
+  text: string;
+  home: string;
+}
+
 export interface OfferContent {
   title: string;
   text: string;
@@ -74,7 +104,10 @@ export interface HowContent {
 
 export interface Content {
   shell: ShellContent;
+  seo: SeoContent;
+  notFound: NotFoundContent;
   hero: HeroContent;
+  work: WorkContent;
   offers: OffersContent;
   how: HowContent;
   contact: ContactContent;
