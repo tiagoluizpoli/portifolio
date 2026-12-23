@@ -62,13 +62,21 @@ for (const { lang, fileName } of [
   });
 }
 
-for (const { path, lang, label } of [
-  { path: '/', lang: 'en', label: 'Download CV' },
-  { path: '/pt/', lang: 'pt', label: 'Baixar currículo' },
+for (const { path, lang, label, fileName } of [
+  { path: '/', lang: 'en', label: 'Download CV', fileName: 'Tiago-Poli-CV.pdf' },
+  { path: '/pt/', lang: 'pt', label: 'Baixar currículo', fileName: 'Tiago-Poli-Curriculo.pdf' },
 ]) {
   test(`${path} links the Hero and Contact to the ${lang} CV`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('#top').getByRole('link', { name: label })).toHaveAttribute('href', `/cv/${lang}`);
     await expect(page.locator('#contact').getByRole('link', { name: label })).toHaveAttribute('href', `/cv/${lang}`);
+  });
+
+  // A real click, not a plain request: Cloudflare can answer a browser's page navigation before the function runs.
+  test(`clicking the CV link on ${path} downloads ${fileName}`, async ({ page }) => {
+    await page.goto(path);
+    const download = page.waitForEvent('download');
+    await page.locator('#top').getByRole('link', { name: label }).click();
+    expect((await download).suggestedFilename()).toBe(fileName);
   });
 }
