@@ -1,0 +1,13 @@
+---
+// PROTOTYPE, throw away: the home page with one version of the offers section. Not built for the live site.
+import HomePage from '../../components/home-page.astro';
+import { isNoindex } from '../../site';
+
+export function getStaticPaths() {
+  if (!isNoindex(import.meta.env.SITE)) return [];
+  return (['a', 'b', 'c'] as const).map((look) => ({ params: { look }, props: { look } }));
+}
+const { look } = Astro.props;
+---
+
+<HomePage lang="en" look={look} />
