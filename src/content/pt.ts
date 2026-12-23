@@ -88,11 +88,12 @@ export default {
       },
     ],
     alts: {
-      board: 'Church: montagem da escala de janeiro de 2027',
+      board: 'Church: montagem da escala de fevereiro de 2027',
       phone: 'Church no celular: próxima escala do voluntário',
       csti: 'Página inicial da CSTI com o escritório 3D',
     },
     video: { pause: 'Pausar vídeo', play: 'Reproduzir vídeo' },
+    motion: { pause: 'Pausar animação', play: 'Reproduzir animação' },
     card: {
       title: 'RG',
       specimen: 'Modelo',

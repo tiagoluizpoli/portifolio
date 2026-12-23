@@ -1,0 +1,24 @@
+---
+// Pauses and plays the moving picture around it (`data-motion`); offers.astro runs it. Hidden without JavaScript.
+interface Props {
+  labels: { pause: string; play: string };
+  class?: string;
+}
+
+const { labels, class: extra } = Astro.props;
+---
+
+<button
+  type="button"
+  hidden
+  data-play={labels.play}
+  data-pause={labels.pause}
+  aria-label={labels.pause}
+  class:list={[
+    'grid size-8 cursor-pointer place-items-center rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 [&[hidden]]:hidden',
+    extra,
+  ]}
+>
+  <svg viewBox="0 0 14 14" aria-hidden="true" class="size-3 fill-current group-data-held/motion:hidden"><path d="M2 0h4v14H2zM8 0h4v14H8z"></path></svg>
+  <svg viewBox="0 0 14 14" aria-hidden="true" class="hidden size-3 fill-current group-data-held/motion:block"><path d="M1 0l12 7-12 7z"></path></svg>
+</button>

@@ -88,11 +88,12 @@ export default {
       },
     ],
     alts: {
-      board: 'Church: building the January 2027 schedule',
+      board: 'Church: building the February 2027 schedule',
       phone: 'Church on a phone: a volunteer’s next shift',
       csti: 'CSTI home page with the 3D office',
     },
     video: { pause: 'Pause video', play: 'Play video' },
+    motion: { pause: 'Pause animation', play: 'Play animation' },
     card: {
       title: 'Identity card',
       specimen: 'Specimen',

@@ -15,6 +15,8 @@ const pages = [
     name: 'Ana Martins',
     filled: 'Filled in from the document',
     madeUp: 'Made-up document and data',
+    pause: 'Pause animation',
+    play: 'Play animation',
   },
   {
     path: '/pt/',
@@ -30,19 +32,23 @@ const pages = [
     name: 'Ana Martins',
     filled: 'Preenchido a partir do documento',
     madeUp: 'Documento e dados fictícios',
+    pause: 'Pausar animação',
+    play: 'Reproduzir animação',
   },
 ];
 
 const section = (page: Page, heading: string) =>
   page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: heading }) });
 
-// The form's copy of the name: transparent until the card is read.
-const formName = (page: Page, heading: string, name: string) =>
-  section(page, heading).locator('figure').getByText(name, { exact: true }).last();
-const isTransparent = (page: Page, heading: string, name: string) =>
-  formName(page, heading, name).evaluate((el) => getComputedStyle(el).color === 'rgba(0, 0, 0, 0)');
+// The form's copy of the name: invisible until the card is read, and again once it goes back.
+const isEmpty = (page: Page, heading: string, name: string) =>
+  section(page, heading)
+    .locator('figure')
+    .getByText(name, { exact: true })
+    .last()
+    .evaluate((el) => getComputedStyle(el).opacity === '0');
 
-for (const { path, heading, offers, firstText, card, name, filled, madeUp } of pages) {
+for (const { path, heading, offers, firstText, card, name, filled, madeUp, pause, play } of pages) {
   test.describe(path, () => {
     test('shows the three offers with the approved copy, before Contact', async ({ page }) => {
       await page.goto(path);
@@ -66,18 +72,29 @@ for (const { path, heading, offers, firstText, card, name, filled, madeUp } of p
       await expect(figure.getByText(madeUp, { exact: true })).toBeVisible();
     });
 
-    test('fills in the form when the card comes into view', async ({ page }) => {
+    test('fills in the form, takes it back, and stops when paused', async ({ page }) => {
       await page.goto(path);
-      expect(await isTransparent(page, heading, name)).toBe(true);
-      await section(page, heading).locator('figure').scrollIntoViewIfNeeded();
-      await expect(section(page, heading).getByText(filled, { exact: true })).toBeVisible();
-      await expect.poll(() => isTransparent(page, heading, name), { timeout: 5000 }).toBe(false);
+      const figure = section(page, heading).locator('figure');
+      const empty = () => isEmpty(page, heading, name);
+      await figure.scrollIntoViewIfNeeded();
+      await expect.poll(empty).toBe(true);
+      await expect.poll(empty, { timeout: 8000 }).toBe(false);
+      await expect.poll(empty, { timeout: 12_000 }).toBe(true);
+
+      await figure.getByRole('button', { name: pause }).press('Enter');
+      const time = () => figure.locator('[data-to="0"]').evaluate((el) => Number(el.getAnimations()[0].currentTime));
+      const stopped = await time();
+      await page.waitForTimeout(500);
+      expect(await time()).toBe(stopped);
+      await figure.getByRole('button', { name: play }).press('Enter');
+      await expect.poll(time).toBeGreaterThan(stopped);
     });
 
     test('shows the filled form at once with reduced motion', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);
-      expect(await isTransparent(page, heading, name)).toBe(false);
+      expect(await isEmpty(page, heading, name)).toBe(false);
+      await expect(section(page, heading).getByText(filled, { exact: true })).toBeVisible();
     });
 
     test('offers no prices, packages, automation or .NET', async ({ page }) => {
@@ -93,21 +110,42 @@ test.describe('without JavaScript', () => {
   for (const { path, heading, name } of pages) {
     test(`${path} shows the filled form`, async ({ page }) => {
       await page.goto(path);
-      expect(await isTransparent(page, heading, name)).toBe(false);
+      expect(await isEmpty(page, heading, name)).toBe(false);
     });
   }
 });
 
-test('puts the three offers side by side on desktop, and stacks them on phones', async ({ page }) => {
-  const tops = () =>
+test('puts the three offers side by side on desktop, with the card in the middle, and stacks them on phones', async ({
+  page,
+}) => {
+  const boxes = () =>
     section(page, pages[0].heading)
       .locator('article')
-      .evaluateAll((offers) => offers.map((offer) => Math.round(offer.getBoundingClientRect().top)));
+      .evaluateAll((offers) => offers.map((offer) => offer.getBoundingClientRect().toJSON() as DOMRect));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  expect(new Set(await tops()).size).toBe(1);
+  const [product, website, ai] = await boxes();
+  expect(product.right).toBeLessThan(ai.left);
+  expect(ai.right).toBeLessThan(website.left);
   await page.setViewportSize({ width: 390, height: 844 });
-  const [first, second, third] = await tops();
-  expect(second).toBeGreaterThan(first);
-  expect(third).toBeGreaterThan(second);
+  const [first, second, third] = await boxes();
+  expect(second.top).toBeGreaterThan(first.bottom);
+  expect(third.top).toBeGreaterThan(second.bottom);
 });
+
+for (const { path, heading } of pages) {
+  test(`${path} fits the offers on one laptop screen, with both recordings whole`, async ({ page }) => {
+    await page.setViewportSize({ width: 1290, height: 700 });
+    await page.goto(path);
+    const offers = section(page, heading);
+    await offers.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+    const box = await offers.boundingBox();
+    // It starts under the menu bar, which stays on screen, and ends by the bottom of the window.
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(701);
+    for (const clip of await offers.locator('[data-clip]').all()) {
+      const picture = await clip.boundingBox();
+      // The recordings are 1280 x 800.
+      expect((picture?.width ?? 0) / (picture?.height ?? 1)).toBeCloseTo(1.6, 1);
+    }
+  });
+}

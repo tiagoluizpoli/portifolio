@@ -1,7 +1,7 @@
 ---
 // The made-up identity card. Real card shape (85.6 x 54 mm), no emblem and no country name.
 // Its inner sizes follow its own width (cqw), so it stays one object at any size.
-import type { OffersContent } from '../../content/types';
+import type { OffersContent } from '../content/types';
 
 interface Props {
   card: OffersContent['card'];
@@ -39,7 +39,7 @@ const fields = [
     <path d={waves} stroke="#3f7d63" stroke-width=".55" opacity=".38"></path>
     <path d={rosette} stroke="#a8743d" stroke-width=".5" opacity=".42"></path>
   </svg>
-  <div data-holo aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-0"></div>
+  <div data-holo aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-0 mix-blend-color-dodge"></div>
   <div class="relative flex h-full flex-col">
     <div class="flex h-[17%] items-center justify-between bg-[#1f4d3b] px-[5cqw] text-[#eef5ef]">
       <b class="text-[max(14px,5.2cqw)] font-semibold tracking-wide">{card.title}</b>

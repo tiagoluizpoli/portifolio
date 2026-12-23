@@ -1,0 +1,21 @@
+---
+// An offer's picture: a silent recording over its still. The still is all a visitor sees without JavaScript or with
+// reduced motion; offers.astro loads the video once they get near it, and plays it.
+import MotionButton from './motion-button.astro';
+
+interface Props {
+  name: 'church' | 'csti';
+  alt: string;
+  labels: { pause: string; play: string };
+  class?: string;
+  button: string;
+}
+
+const { name, alt, labels, class: extra, button } = Astro.props;
+---
+
+<div data-motion data-clip class:list={['group/motion aspect-[1.6] overflow-hidden rounded-xl bg-[#050d18]', extra]}>
+  <img src={`/images/${name}-video.webp`} width="1280" height="800" alt={alt} loading="lazy" decoding="async" class="size-full object-cover" />
+  <video muted loop playsinline preload="none" data-src={`/videos/${name}.mp4`} aria-hidden="true" class="absolute inset-0 size-full object-cover"></video>
+  <MotionButton labels={labels} class={`absolute bottom-2 bg-[#000a] text-white focus-visible:outline-white ${button}`} />
+</div>

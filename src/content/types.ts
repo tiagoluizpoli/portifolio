@@ -78,6 +78,7 @@ export interface OffersContent {
   offers: [OfferContent, OfferContent, OfferContent];
   alts: { board: string; phone: string; csti: string };
   video: { pause: string; play: string };
+  motion: { pause: string; play: string };
   card: {
     title: string;
     specimen: string;

@@ -63,6 +63,7 @@ Use the [working copy](https://github.com/tiagoluizpoli/portifolio/blob/prototyp
 | | Filled in from the document | Preenchido a partir do documento |
 | | Made-up document and data | Documento e dados fictícios |
 | Video button | Pause video / Play video | Pausar vídeo / Reproduzir vídeo |
+| Identity card button | Pause animation / Play animation | Pausar animação / Reproduzir animação |
 | Timeline | now | hoje |
 
 ## Look
