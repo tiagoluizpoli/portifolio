@@ -8,12 +8,14 @@ interface Props {
 
 const { heading, projects } = Astro.props.content;
 
-// Web-sized screenshots, 2000 px wide (Church's shows made-up data; Graziago's is the upper part of the page only),
-// and how far a closed door slides its picture.
-const IMAGES: Record<WorkProjectId, { src: string; width: number; height: number; shift: string }> = {
-  church: { src: '/images/church-board.webp', width: 2200, height: 1375, shift: '-32%' },
-  csti: { src: '/images/csti.webp', width: 2000, height: 1250, shift: '-52%' },
-  graziago: { src: '/images/graziago.webp', width: 2000, height: 1250, shift: '-66%' },
+// Web-sized 16:10 screenshots (Church's shows made-up data; Graziago's is the upper part of the page only),
+// and how a closed desktop door frames its picture: which part across, from left (0%) to right (100%), and a zoom
+// towards a point, so CSTI shows only its 3D office and Graziago only its drawing, without their menus' cut words.
+type Framing = { shift: string; zoom: number; focus: string };
+const IMAGES: Record<WorkProjectId, { src: string; width: number; height: number } & Framing> = {
+  church: { src: '/images/church-board.webp', width: 2200, height: 1375, shift: '38%', zoom: 1, focus: '50% 50%' },
+  csti: { src: '/images/csti.webp', width: 2000, height: 1250, shift: '78%', zoom: 1.3, focus: '50% 80%' },
+  graziago: { src: '/images/graziago.webp', width: 2000, height: 1250, shift: '82%', zoom: 1.55, focus: '50% 20%' },
 };
 const projectDoors = projects.map(({ id, name, imageAlt }, index) => ({
   id,
@@ -28,14 +30,18 @@ const projectDoors = projects.map(({ id, name, imageAlt }, index) => ({
   <h2 class="mb-room-title">{heading}</h2>
   <div class="flex h-(--door) gap-3 [--door:clamp(300px,36vw,680px)] max-desk:h-auto max-desk:flex-col">
     {
-      projectDoors.map(({ id, name, imageAlt, open, src, width, height, shift }) => (
+      projectDoors.map(({ id, name, imageAlt, open, src, width, height, shift, zoom, focus }) => (
         <div
           class:list={[
-            'group relative min-w-0 shrink grow-[1.15] basis-0 overflow-hidden rounded-[18px] bg-[#0c1118] motion-safe:transition-[flex-grow,height] motion-safe:duration-800 ease-settle has-aria-expanded:grow-6 has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-mark',
-            'max-desk:h-[76px] max-desk:flex-none max-desk:has-aria-expanded:h-[58vw]',
-            'desk:after:absolute desk:after:inset-[45%_0_0] desk:after:bg-linear-to-b desk:after:from-transparent desk:after:to-[#0b0a09e6] desk:after:content-[""] desk:after:transition-opacity desk:after:duration-400 desk:has-aria-expanded:after:opacity-0',
+            // The open door is exactly as wide as its 16:10 picture, so the whole screen shows; the others share the rest.
+            'group relative min-w-0 shrink grow basis-0 overflow-hidden rounded-[18px] bg-[#0c1118] motion-safe:transition-[flex-grow,flex-basis,height] motion-safe:duration-800 ease-settle desk:has-aria-expanded:grow-0 desk:has-aria-expanded:basis-[calc(var(--door)*1.6)] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-mark',
+            'max-desk:h-[76px] max-desk:flex-none max-desk:has-aria-expanded:h-[calc((100vw-var(--spacing-gutter)*2)/1.6)]',
+            // A shade under a closed door's name, so the picture's own text never runs into it.
+            'after:absolute after:content-[""] after:transition-opacity after:duration-400 has-aria-expanded:after:opacity-0',
+            'desk:after:inset-[45%_0_0] desk:after:bg-linear-to-b desk:after:from-transparent desk:after:to-[#0b0a09e6]',
+            'max-desk:after:inset-0 max-desk:after:bg-linear-to-r max-desk:after:from-[#0b0a09f2] max-desk:after:via-[#0b0a09cc] max-desk:after:via-60% max-desk:after:to-transparent',
           ]}
-          style={`--shift: ${shift}`}
+          style={`--shift: ${shift}; --zoom: ${zoom}; --focus: ${focus}`}
         >
           <img
             src={src}
@@ -44,9 +50,10 @@ const projectDoors = projects.map(({ id, name, imageAlt }, index) => ({
             alt={imageAlt}
             loading="lazy"
             class:list={[
-              'absolute top-0 left-0 h-full w-[calc(var(--door)*1.84)] max-w-none object-cover object-[0_0] motion-safe:transition-[translate,filter] motion-safe:duration-800 ease-settle',
-              'group-has-[[aria-expanded=false]]:translate-x-(--shift) group-has-[[aria-expanded=false]]:brightness-60 group-has-[[aria-expanded=false]]:group-hover:brightness-85',
-              'max-desk:h-[58vw] max-desk:w-[calc(100vw-var(--spacing-gutter)*2)] max-desk:group-has-[[aria-expanded=false]]:translate-x-0 max-desk:group-has-[[aria-expanded=false]]:-translate-y-[20%] max-desk:group-has-[[aria-expanded=false]]:brightness-30',
+              'absolute inset-0 size-full object-cover object-[0_0] motion-safe:transition-[object-position,scale,filter] motion-safe:duration-800 ease-settle',
+              'group-has-[[aria-expanded=false]]:object-[var(--shift)_0] group-has-[[aria-expanded=false]]:brightness-60 group-has-[[aria-expanded=false]]:group-hover:brightness-85',
+              'desk:origin-(--focus) desk:group-has-[[aria-expanded=false]]:scale-(--zoom)',
+              'max-desk:group-has-[[aria-expanded=false]]:object-[0_30%] max-desk:group-has-[[aria-expanded=false]]:brightness-50',
             ]}
           />
           <button
