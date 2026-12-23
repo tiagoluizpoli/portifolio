@@ -4,8 +4,27 @@ export interface HeroContent {
   name: string;
   title: string;
   headline: string;
+  lead: string;
+  portraitAlt: string;
+  intro: string;
+  counters: {
+    since: string;
+    // Each gets the number already formatted for its language.
+    allTimeContributions: (count: string) => string;
+    activeDaysLastYear: (count: string) => string;
+  };
+}
+
+// The page shell around every section. `links` holds one line per section in the menu, in page order.
+export interface ShellContent {
+  skip: string;
+  menu: string;
+  links: { href: `#${string}`; label: string }[];
+  // How the other language's link reads: its short visible label and the language's name for screen readers.
+  otherLanguage: { label: string; name: string };
 }
 
 export interface Content {
+  shell: ShellContent;
   hero: HeroContent;
 }

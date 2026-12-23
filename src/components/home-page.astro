@@ -2,6 +2,7 @@
 import { type Lang, languages } from '../content';
 import Hero from './hero.astro';
 import Layout from './layout.astro';
+import SiteHeader from './site-header.astro';
 
 interface Props {
   lang: Lang;
@@ -12,7 +13,8 @@ const { hero } = content;
 ---
 
 <Layout htmlLang={htmlLang} title={`${hero.name} · ${hero.title}`}>
-  <main>
-    <Hero content={hero} />
+  <SiteHeader lang={Astro.props.lang} />
+  <main id="main">
+    <Hero content={hero} htmlLang={htmlLang} />
   </main>
 </Layout>

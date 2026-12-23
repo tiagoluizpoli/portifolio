@@ -14,12 +14,26 @@
   --color-bad: #ef5b50;
   --spacing-gutter: clamp(20px, 4.2vw, 72px);
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  /* A section band: `px-gutter py-room`, with `mb-room-title` under its h2. */
+  --spacing-room: clamp(56px, 5.4vw, 88px);
+  --spacing-room-title: clamp(24px, 2.4vw, 36px);
+  /* `desk:` is the prototype's desktop layout; `max-desk:` its phone layout. `menu:` fits the menu in a row. */
+  --breakpoint-desk: 821px;
+  --breakpoint-menu: 480px;
+  /* The portrait's short zoom-out on load; use it as `motion-safe:animate-settle`. */
+  --animate-settle: settle 1.8s var(--ease-settle);
+  @keyframes settle {
+    from {
+      scale: 1.035;
+      filter: brightness(0.55);
+    }
+  }
 }
 
 /* Bands re-point the same tokens, so a section's utilities keep working on charcoal or light stone. */
 @utility band-charcoal {
-  --color-bg: #211f1d;
-  --color-soft: #312e2b;
+  --color-bg: #262421;
+  --color-soft: #383430;
   background: var(--color-bg);
   color: var(--color-ink);
 }
@@ -40,9 +54,42 @@
 @layer base {
   :root {
     color-scheme: dark;
+    scrollbar-color: #4a4642 #141414;
+  }
+  body {
+    font-size: 17px;
+    line-height: 1.6;
+    @variant max-desk {
+      font-size: 16px;
+    }
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  h2 {
+    font-size: clamp(28px, 2.7vw, 42px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+  }
+  h3 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.008em;
+    line-height: 1.35;
+  }
+  ::selection {
+    background: #cfcac2;
+    color: #141414;
   }
   :focus-visible {
     outline: 2px solid var(--color-mark);
     outline-offset: 4px;
+    border-radius: 6px;
   }
 }

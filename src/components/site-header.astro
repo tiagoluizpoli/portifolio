@@ -1,0 +1,90 @@
+---
+import { type Lang, languages, otherLang } from '../content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { shell, hero } = languages[lang].content;
+const { skip, menu, links, otherLanguage } = shell;
+const { htmlLang: otherHtmlLang, path: otherPath } = languages[otherLang(lang)];
+---
+
+<a
+  href="#main"
+  class="fixed top-3 left-3 z-20 -translate-y-[200%] rounded-[10px] bg-ink px-[18px] py-3 font-semibold text-bg no-underline focus-visible:translate-y-0"
+>
+  {skip}
+</a>
+<header class="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-gutter py-[26px] text-[15px]">
+  <a class="font-semibold no-underline" href="#top">{hero.name}</a>
+  {
+    /* The same links twice: a row where there is room, a collapsed menu on narrow phones. */
+    ['row', 'collapsed'].map((kind) => {
+      const items = (
+        <Fragment>
+          {links.map(({ href, label }) => (
+            <li>
+              <a class="text-dim no-underline transition-colors hover:text-ink" href={href}>
+                {label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a class="text-dim no-underline transition-colors hover:text-ink" href={otherPath} hreflang={otherHtmlLang} lang={otherHtmlLang}>
+              {otherLanguage.label}
+              <span class="sr-only"> · {otherLanguage.name}</span>
+            </a>
+          </li>
+        </Fragment>
+      );
+      return kind === 'row' ? (
+        <nav aria-label={menu} class="max-menu:hidden">
+          <ul class="flex gap-[clamp(18px,2.4vw,38px)]">{items}</ul>
+        </nav>
+      ) : (
+        <details class="group relative menu:hidden" data-menu>
+          <summary
+            aria-label={menu}
+            class="-my-2.5 grid size-11 cursor-pointer list-none place-items-center rounded-[10px] bg-soft [&::-webkit-details-marker]:hidden"
+          >
+            <svg class="size-5 fill-none stroke-current stroke-[1.8] group-open:hidden" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h16M4 15h16" stroke-linecap="round"></path>
+            </svg>
+            <svg class="hidden size-5 fill-none stroke-current stroke-[1.8] group-open:block" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"></path>
+            </svg>
+          </summary>
+          <nav
+            aria-label={menu}
+            class="absolute top-full right-0 mt-4 min-w-48 rounded-[14px] bg-soft p-2 shadow-[0_18px_40px_-22px_#000a]"
+          >
+            <ul class="grid text-[17px] [&_a]:block [&_a]:rounded-[9px] [&_a]:px-4 [&_a]:py-3 [&_a]:text-ink">{items}</ul>
+          </nav>
+        </details>
+      );
+    })
+  }
+</header>
+
+<script>
+  // Without JavaScript the menu still opens and closes by its button; this adds the other ways to close it.
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  if (menu) {
+    const close = () => {
+      menu.open = false;
+    };
+    menu.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) close();
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      close();
+      menu.querySelector('summary')?.focus();
+    });
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !menu.contains(event.target)) close();
+    });
+  }
+</script>
