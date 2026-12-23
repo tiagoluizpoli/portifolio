@@ -60,7 +60,7 @@ Use the [working copy](https://github.com/tiagoluizpoli/portifolio/blob/prototyp
 | Identity card | Identity card / Specimen | RG / Modelo |
 | | New customer | Cadastro de cliente |
 | | Name / Date of birth / Number / Valid until | Nome / Data de nascimento / Número / Validade |
-| | Filled in from the document | Preenchido com os dados do documento |
+| | Filled in from the document | Preenchido a partir do documento |
 | | Made-up document and data | Documento e dados fictícios |
 | Video button | Pause video / Play video | Pausar vídeo / Reproduzir vídeo |
 | Timeline | now | hoje |

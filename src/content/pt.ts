@@ -101,7 +101,7 @@ export default {
         ['Número', '000.000.000'],
         ['Validade', '02/2031'],
       ],
-      filled: 'Preenchido com os dados do documento',
+      filled: 'Preenchido a partir do documento',
       madeUp: 'Documento e dados fictícios',
     },
   },
@@ -162,10 +162,10 @@ export default {
   },
   contact: {
     heading: 'Me conte o que você precisa.',
-    text: 'Está contratando para o seu time ou procurando alguém para assumir um projeto? Os dois são bons motivos para me escrever.',
+    text: 'Está contratando para o seu time ou procurando alguém para tocar um projeto? Os dois são bons motivos para me escrever.',
     apps: [
       { app: 'whatsapp', label: 'Chamar no WhatsApp' },
-      { app: 'email', label: 'Enviar email' },
+      { app: 'email', label: 'Mandar um email' },
     ],
     downloadCv: 'Baixar currículo',
   },

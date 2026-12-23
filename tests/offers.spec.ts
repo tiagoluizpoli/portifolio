@@ -28,7 +28,7 @@ const pages = [
       'Da primeira tela ao sistema publicado, com contas, permissões e dados separados por cliente. Liderei o desenvolvimento de uma plataforma assim na TIVIT e estou construindo o Church por conta própria.',
     card: ['RG', 'Modelo', 'Cadastro de cliente', 'Nome', 'Data de nascimento', 'Número', 'Validade'],
     name: 'Ana Martins',
-    filled: 'Preenchido com os dados do documento',
+    filled: 'Preenchido a partir do documento',
     madeUp: 'Documento e dados fictícios',
   },
 ];
