@@ -1,27 +1,33 @@
 import { expect, test } from '@playwright/test';
+import { builtCounters } from './built-counters';
+
+type Counts = Awaited<ReturnType<typeof builtCounters>>;
 
 const pages = [
   {
     path: '/',
     other: '/pt/',
-    counters: [
+    counters: ({ contributions, activeDays }: Counts) => [
       'Building software since 2015',
-      '7,871 GitHub contributions',
-      'Active on GitHub on 219 days in the last year',
+      `${contributions} GitHub contributions`,
+      `Active on GitHub on ${activeDays} days in the last year`,
     ],
   },
   {
     path: '/pt/',
     other: '/',
-    counters: [
+    counters: ({ contributions, activeDays }: Counts) => [
       'Desenvolvo software desde 2015',
-      '7.871 contribuições no GitHub',
-      '219 dias ativos no GitHub no último ano',
+      `${contributions} contribuições no GitHub`,
+      `${activeDays} dias ativos no GitHub no último ano`,
     ],
   },
 ];
 
-const PHONE_WIDTH = 320;
+// The narrowest phone, and the narrowest width that shows the menu as a row.
+const PHONE_WIDTHS = [320, 390];
+// Common phone widths where the menu is a row; the Portuguese one is the longest.
+const MENU_ROW_WIDTHS = [390, 400, 430];
 
 for (const { path, action } of [
   { path: '/', action: 'Get in touch' },
@@ -37,9 +43,10 @@ for (const { path, action } of [
 
 for (const { path, other, counters } of pages) {
   test.describe(path, () => {
-    test('shows the three counters in its language', async ({ page }) => {
+    test('shows the three counters in its language', async ({ page, request }) => {
+      const counts = await builtCounters(request, path);
       await page.goto(path);
-      for (const counter of counters) await expect(page.getByText(counter, { exact: true })).toBeVisible();
+      for (const counter of counters(counts)) await expect(page.getByText(counter, { exact: true })).toBeVisible();
     });
 
     test('links to the other language with a plain link, and never redirects', async ({ page, request }) => {
@@ -51,14 +58,46 @@ for (const { path, other, counters } of pages) {
       expect(new Set(hrefs)).toEqual(new Set([other]));
     });
 
-    test('has no sideways scrolling at 320px wide', async ({ page }) => {
-      await page.setViewportSize({ width: PHONE_WIDTH, height: 700 });
-      await page.goto(path);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      expect(overflow).toBeLessThanOrEqual(0);
-    });
+    for (const width of PHONE_WIDTHS)
+      test(`has no sideways scrolling at ${width}px wide`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await page.goto(path);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        expect(overflow).toBeLessThanOrEqual(0);
+      });
+
+    for (const width of MENU_ROW_WIDTHS)
+      test(`fits the menu row in one line beside the name at ${width}px wide`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await page.goto(path);
+        const name = await page.getByRole('banner').getByRole('link').first().boundingBox();
+        const links = await page
+          .getByRole('navigation')
+          .getByRole('link')
+          .evaluateAll((anchors) =>
+            anchors.map((anchor) => {
+              const { top, left } = anchor.getBoundingClientRect();
+              return { top, left, lines: anchor.getClientRects().length };
+            }),
+          );
+        expect(new Set(links.map(({ top }) => top)).size).toBe(1);
+        expect(links.every(({ lines }) => lines === 1)).toBe(true);
+        expect(links[0].left).toBeGreaterThan((name?.x ?? 0) + (name?.width ?? 0));
+      });
   });
 }
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  for (const { path, counters } of pages) {
+    test(`${path} shows the introduction and the counters`, async ({ page, request }) => {
+      const counts = await builtCounters(request, path);
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      for (const counter of counters(counts)) await expect(page.getByText(counter, { exact: true })).toBeVisible();
+    });
+  }
+});
 
 test('the portrait is web-sized, sized up front and loaded first', async ({ page }) => {
   await page.goto('/');
@@ -115,6 +154,16 @@ test.describe('menu', () => {
       return { button, link };
     };
 
+    test('opens from the keyboard', async ({ page }) => {
+      await page.goto('/');
+      const link = page.getByRole('navigation').getByRole('link', { name: /PT/ });
+      await page.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      await expect(link).toBeVisible();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('navigation').getByRole('link').first()).toBeFocused();
+    });
+
     test('closes on Escape and gives focus back to its button', async ({ page }) => {
       const { button, link } = await open(page);
       await link.focus();
@@ -136,6 +185,14 @@ test.describe('menu', () => {
       await link.click();
       await expect(link).toBeHidden();
     });
+  });
+
+  test('glides to its sections, and jumps with reduced motion', async ({ page }) => {
+    const behavior = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+    await page.goto('/');
+    expect(await behavior()).toBe('smooth');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await behavior()).toBe('auto');
   });
 
   test('keeps its links reachable without JavaScript', async ({ browser }) => {

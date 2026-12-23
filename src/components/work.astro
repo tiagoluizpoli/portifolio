@@ -1,5 +1,6 @@
 ---
 import type { WorkContent, WorkProjectId } from '../content/types';
+import { LINK } from './classes';
 
 interface Props {
   content: WorkContent;
@@ -14,27 +15,32 @@ const IMAGES: Record<WorkProjectId, { src: string; width: number; height: number
   csti: { src: '/images/csti.webp', width: 2000, height: 1250, shift: '-52%' },
   graziago: { src: '/images/graziago.webp', width: 2000, height: 1250, shift: '-66%' },
 };
-
-const link = 'underline decoration-current/45 decoration-1 underline-offset-[6px] hover:decoration-current';
+const projectDoors = projects.map(({ id, name, imageAlt }, index) => ({
+  id,
+  name,
+  imageAlt,
+  open: index === 0,
+  ...IMAGES[id],
+}));
 ---
 
 <section id="work" class="band-charcoal px-gutter py-room">
   <h2 class="mb-room-title">{heading}</h2>
   <div class="flex h-(--door) gap-3 [--door:clamp(300px,36vw,680px)] max-desk:h-auto max-desk:flex-col">
     {
-      projects.map(({ id, name, imageAlt }, index) => (
+      projectDoors.map(({ id, name, imageAlt, open, src, width, height, shift }) => (
         <div
           class:list={[
             'group relative min-w-0 shrink grow-[1.15] basis-0 overflow-hidden rounded-[18px] bg-[#0c1118] motion-safe:transition-[flex-grow,height] motion-safe:duration-800 ease-settle has-aria-expanded:grow-6 has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-mark',
             'max-desk:h-[76px] max-desk:flex-none max-desk:has-aria-expanded:h-[58vw]',
             'desk:after:absolute desk:after:inset-[45%_0_0] desk:after:bg-linear-to-b desk:after:from-transparent desk:after:to-[#0b0a09e6] desk:after:content-[""] desk:after:transition-opacity desk:after:duration-400 desk:has-aria-expanded:after:opacity-0',
           ]}
-          style={`--shift: ${IMAGES[id].shift}`}
+          style={`--shift: ${shift}`}
         >
           <img
-            src={IMAGES[id].src}
-            width={IMAGES[id].width}
-            height={IMAGES[id].height}
+            src={src}
+            width={width}
+            height={height}
             alt={imageAlt}
             loading="lazy"
             class:list={[
@@ -46,7 +52,8 @@ const link = 'underline decoration-current/45 decoration-1 underline-offset-[6px
           <button
             type="button"
             class="absolute inset-0 z-1 cursor-pointer text-left aria-expanded:cursor-default focus-visible:outline-none"
-            aria-expanded={index === 0 ? 'true' : 'false'}
+            aria-expanded={open ? 'true' : 'false'}
+            aria-disabled={open ? 'true' : 'false'}
             aria-controls={`work-${id}`}
             data-work-door
           >
@@ -80,7 +87,7 @@ const link = 'underline decoration-current/45 decoration-1 underline-offset-[6px
             {note && <p class="text-[15px] text-dim">{note}</p>}
             {site && (
               <p>
-                <a class={link} href={site.href}>
+                <a class={LINK} href={site.href}>
                   {site.label}
                 </a>
               </p>
@@ -100,7 +107,9 @@ const link = 'underline decoration-current/45 decoration-1 underline-offset-[6px
       for (const other of doors) {
         const open = other === door;
         other.setAttribute('aria-expanded', String(open));
-        document.getElementById(other.getAttribute('aria-controls') ?? '')?.toggleAttribute('data-closed', !open);
+        other.setAttribute('aria-disabled', String(open));
+        const textId = other.getAttribute('aria-controls') ?? '';
+        document.getElementById(textId)?.toggleAttribute('data-closed', !open);
       }
     });
   }

@@ -87,6 +87,19 @@
   :root {
     color-scheme: dark;
     scrollbar-color: #4a4642 #141414;
+    /* Menu links glide to their section, as in the prototype; with reduced motion they jump. */
+    @variant motion-safe {
+      scroll-behavior: smooth;
+    }
+  }
+  /* Reduced motion stops every animation and transition at once, as the prototype's base.css does. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
   body {
     font-size: 17px;

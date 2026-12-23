@@ -63,6 +63,8 @@ const door = (page: Page, name: string) => work(page).getByRole('button', { name
 async function expectOnlyOpen(page: Page, open: { name: string; texts: string[] }, all: { name: string }[]) {
   for (const { name } of all) {
     await expect(door(page, name)).toHaveAttribute('aria-expanded', String(name === open.name));
+    // The open door does nothing, so it says so.
+    await expect(door(page, name)).toHaveAttribute('aria-disabled', String(name === open.name));
   }
   for (const text of open.texts) await expect(work(page).getByText(text)).toBeVisible();
 }
@@ -139,6 +141,21 @@ for (const { path, heading, menu, projects, link } of pages) {
       );
       expect(withoutScript).toEqual(withScript);
     });
+  });
+
+  test(`${path} switches projects at once with reduced motion`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    const label = door(page, projects[1].name).locator('span');
+    // The project text, the door's label, the door's shade and the door itself.
+    const durations = await label.evaluate((span) => {
+      const doorBox = span.closest('button')?.parentElement as HTMLElement;
+      const text = document.getElementById(span.closest('button')?.getAttribute('aria-controls') ?? '');
+      const styles = [text, span, doorBox].map((el) => getComputedStyle(el as Element));
+      styles.push(getComputedStyle(doorBox, '::after'));
+      return styles.flatMap(({ transitionDuration, animationName }) => [transitionDuration, animationName]);
+    });
+    expect(new Set(durations)).toEqual(new Set(['0s', 'none']));
   });
 
   test.describe(`${path} without JavaScript`, () => {
