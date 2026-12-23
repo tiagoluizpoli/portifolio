@@ -18,11 +18,19 @@
   --spacing-gutter: clamp(20px, 4.2vw, 72px);
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
   /* A section band: `px-gutter py-room`, with `mb-room-title` under its h2. */
-  --spacing-room: clamp(56px, 5.4vw, 88px);
-  --spacing-room-title: clamp(24px, 2.4vw, 36px);
-  /* `desk:` is the prototype's desktop layout; `max-desk:` its phone layout. `menu:` fits the menu in a row (the prototype keeps it at 390). */
+  --spacing-room: clamp(28px, min(5.4vw, 6svh), 88px);
+  --spacing-room-title: clamp(18px, min(2.4vw, 3svh), 36px);
+  /* The fixed header's height once the page scrolls. */
+  --spacing-bar: 57px;
+  /* One screen under the header, used as `min-h-screenful`; capped so tall monitors don't get empty sections. */
+  --spacing-screenful: min(100svh - var(--spacing-bar), 100vw, 1400px);
+  /* The footer, which shares the last screen with Contact. */
+  --spacing-footer: 88px;
+  /* `desk:` is the prototype's desktop layout; `max-desk:` its phone layout. `menu:` fits the menu in a row. */
   --breakpoint-desk: 821px;
-  --breakpoint-menu: 390px;
+  --breakpoint-menu: 680px;
+  /* `wide:` puts the three offers side by side. */
+  --breakpoint-wide: 1120px;
   /* The portrait's short zoom-out on load; use it as `motion-safe:animate-settle`. */
   --animate-settle: settle 1.8s var(--ease-settle);
   /* The Church example's dots, each running along its wire to the schedule. */
@@ -95,12 +103,21 @@
   color-scheme: light;
 }
 
+/* Desktop windows too short for the roomy spacing, such as a laptop's. */
+@custom-variant short (@media (width >= 821px) and (height < 860px));
+
 @layer base {
   :root {
     color-scheme: dark;
     scrollbar-color: #4a4642 #141414;
     /* The fixed header's height, so it never covers a section's start or a focused control. */
-    scroll-padding-top: 57px;
+    scroll-padding-top: var(--spacing-bar);
+    /* Phone sections are longer than the screen, so their room doesn't follow its height. */
+    @variant max-desk {
+      --spacing-room: 56px;
+      --spacing-room-title: 24px;
+      --spacing-screenful: calc(100svh - var(--spacing-bar));
+    }
     /* Menu links glide to their section, as in the prototype; with reduced motion they jump. */
     @variant motion-safe {
       scroll-behavior: smooth;

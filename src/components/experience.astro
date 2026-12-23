@@ -39,27 +39,27 @@ const rows = jobs.map((job, i) => {
   return { ...job, bar: `left:${percent(left)};width:${percent(right - left)}` };
 });
 
-const factTitle = 'mb-3.5 text-[18px] text-ink';
+const factTitle = 'mb-3.5 text-[18px] text-ink short:mb-1.5';
 ---
 
-<section id="experience" class="band-charcoal px-gutter py-room">
+<section id="experience" class="band-charcoal px-gutter py-room desk:min-h-screenful desk:flex desk:flex-col desk:justify-center">
   <h2 class="mb-room-title">{heading}</h2>
   {/* Without JavaScript, or with reduced motion, the bars are drawn; RevealOnView hides them until they come into view. */}
   <div data-reveal class="group/career relative">
-    <div aria-hidden="true" class="relative h-7 w-[44%] text-sm text-dim tabular-nums max-desk:w-full">
+    <div aria-hidden="true" class="relative h-7 short:h-6 w-[34%] text-sm text-dim tabular-nums max-desk:w-full">
       {axis.map(({ year, style }) => <span class="absolute max-xl:even:hidden" style={style}>{year}</span>)}
       <span class="absolute right-0">{now}</span>
     </div>
     {/* Year lines behind the lanes, so a bar's start and end read against the axis; on phones text sits between lanes. */}
-    <div aria-hidden="true" class="pointer-events-none absolute top-7 bottom-0 left-0 w-[44%] max-desk:hidden">
+    <div aria-hidden="true" class="pointer-events-none absolute top-7 short:top-6 bottom-0 left-0 w-[34%] max-desk:hidden">
       {axis.map(({ style }) => <span class="absolute inset-y-0 w-px bg-soft max-xl:even:hidden" style={style} />)}
     </div>
     {
       rows.map(({ company, role, dates, text, bar }) => (
         <article
           class:list={[
-            'grid grid-cols-[44%_1fr_1.7fr] items-start gap-x-[clamp(20px,3vw,48px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-2 max-desk:py-3.5',
-            text ? 'py-3' : 'py-[7px]',
+            'grid grid-cols-[34%_1fr_2fr] items-start gap-x-[clamp(20px,3vw,48px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-2 max-desk:py-3.5',
+            text ? 'py-3 short:py-1' : 'py-[7px] short:py-[3px]',
           ]}
         >
           <div aria-hidden="true" class:list={['relative bg-soft', text ? 'h-8 rounded-[9px] max-desk:h-[30px]' : 'h-[26px] rounded-lg']}>
@@ -79,15 +79,15 @@ const factTitle = 'mb-3.5 text-[18px] text-ink';
               {role}{text ? <br /> : '\u00a0· '}<span class="whitespace-nowrap">{dates}</span>
             </p>
           </div>
-          {text && <p class="text-[16px] text-body">{text}</p>}
+          {text && <p class="text-[16px] text-body short:leading-normal">{text}</p>}
         </article>
       ))
     }
   </div>
-  <div class="mt-[clamp(36px,3.4vw,54px)] grid grid-cols-[44%_1fr_1.7fr] gap-x-[clamp(20px,3vw,48px)] text-[16px] text-body max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-7">
+  <div class="mt-[clamp(18px,4svh,54px)] max-desk:mt-9 grid grid-cols-[34%_1fr_2fr] gap-x-[clamp(20px,3vw,48px)] text-[16px] text-body short:leading-normal max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-7">
     <div class="col-span-2 max-desk:col-span-1">
       <h3 class={factTitle}>{skills.heading}</h3>
-      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 max-sm:grid-cols-1 max-sm:gap-y-0">
+      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 short:gap-y-1 max-sm:grid-cols-1 max-sm:gap-y-0">
         {
           skills.lines.map(([area, list]) => (
             <>
@@ -100,7 +100,7 @@ const factTitle = 'mb-3.5 text-[18px] text-ink';
     </div>
     <div>
       <h3 class={factTitle}>{education.heading}</h3>
-      {education.lines.map((line) => <p class="[&+p]:mt-3">{line}</p>)}
+      {education.lines.map((line) => <p class="[&+p]:mt-3 short:[&+p]:mt-1.5">{line}</p>)}
     </div>
   </div>
 </section>

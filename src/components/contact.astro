@@ -17,9 +17,9 @@ const hrefs: Record<ContactApp, string> = { email: `mailto:${email}`, whatsapp: 
 
 <section
   id="contact"
-  class="band-stone grid px-gutter pt-room text-[17px] leading-[1.6] max-desk:text-[16px] desk:grid-cols-[56.5%_1fr]"
+  class="band-stone grid min-h-[calc(var(--spacing-screenful)-var(--spacing-footer))] content-center gap-y-3 px-gutter py-room text-[17px] leading-[1.6] max-desk:text-[16px] desk:grid-cols-[56.5%_1fr]"
 >
-  <h2 class="mb-room-title">{heading}</h2>
+  <h2 class="mb-room-title text-[clamp(34px,4.4vw,68px)] leading-[1.08] desk:max-w-[9em]">{heading}</h2>
   <div>
     <p class="max-w-[48ch] text-pretty">{text}</p>
     <p class="mt-[26px] flex flex-wrap items-center gap-3">

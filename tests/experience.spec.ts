@@ -86,8 +86,7 @@ for (const { path, heading, jobs, dates, coforge, tivit, now, skills, skill, edu
 
     test('has a menu link that leads here', async ({ page }) => {
       await page.goto(path);
-      const link = page.getByRole('banner').getByRole('link', { name: heading, exact: true }).first();
-      await expect(link).toHaveAttribute('href', '#experience');
+      await expect(page.getByRole('banner').locator('a[href="#experience"]').first()).toHaveText(heading);
     });
   });
 }

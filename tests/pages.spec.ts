@@ -12,7 +12,7 @@ const pages = [
     path: '/pt/',
     lang: 'pt-BR',
     title: 'Engenheiro de Software Sênior',
-    headline: 'Ajudo empresas a funcionar melhor com tecnologia e me importo de verdade com o resultado.',
+    headline: 'Ajudo empresas a funcionar melhor com tecnologia e me importo com o resultado.',
   },
 ];
 

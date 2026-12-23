@@ -71,12 +71,10 @@ async function expectOnlyOpen(page: Page, open: { name: string; texts: string[] 
 
 for (const { path, heading, menu, projects, link } of pages) {
   test.describe(path, () => {
-    test('comes right after the introduction, and the menu leads to it', async ({ page }) => {
+    test('comes right after the Hero, and the menu leads to it', async ({ page }) => {
       await page.goto(path);
       await expect(work(page).getByRole('heading', { level: 2 })).toHaveText(heading);
-      const afterHero = await page.evaluate(
-        () => document.querySelector('#top')?.nextElementSibling?.nextElementSibling?.id,
-      );
+      const afterHero = await page.evaluate(() => document.querySelector('#top ~ section')?.id);
       expect(afterHero).toBe('work');
       await expect(page.getByRole('banner').locator('a[href="#work"]').first()).toHaveText(menu);
     });

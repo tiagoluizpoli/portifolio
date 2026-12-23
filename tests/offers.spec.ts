@@ -98,16 +98,16 @@ test.describe('without JavaScript', () => {
   }
 });
 
-test('puts the identity card beside its text on desktop and below it on phones', async ({ page }) => {
-  const box = async () => {
-    const offer = section(page, pages[0].heading).locator('article').last();
-    const text = await offer.getByRole('heading', { level: 3 }).boundingBox();
-    const figure = await offer.locator('figure').boundingBox();
-    return text && figure && figure.y >= text.y + text.height;
-  };
+test('puts the three offers side by side on desktop, and stacks them on phones', async ({ page }) => {
+  const tops = () =>
+    section(page, pages[0].heading)
+      .locator('article')
+      .evaluateAll((offers) => offers.map((offer) => Math.round(offer.getBoundingClientRect().top)));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  expect(await box()).toBe(false);
+  expect(new Set(await tops()).size).toBe(1);
   await page.setViewportSize({ width: 390, height: 844 });
-  expect(await box()).toBe(true);
+  const [first, second, third] = await tops();
+  expect(second).toBeGreaterThan(first);
+  expect(third).toBeGreaterThan(second);
 });

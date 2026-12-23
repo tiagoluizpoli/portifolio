@@ -6,6 +6,8 @@ export default {
     menu: 'Menu',
     links: [
       { href: '#work', label: 'Trabalhos' },
+      { href: '#offers', label: 'O que faço' },
+      { href: '#how', label: 'Como trabalho' },
       { href: '#experience', label: 'Experiência' },
       { href: '#contact', label: 'Contato' },
     ],
@@ -20,8 +22,8 @@ export default {
   hero: {
     name: 'Tiago Poli',
     title: 'Engenheiro de Software Sênior',
-    headline: 'Ajudo empresas a funcionar melhor com tecnologia e me importo de verdade com o resultado.',
-    lead: 'Às vezes, isso significa criar algo novo. Às vezes, a ferramenta certa já existe, e eu ajudo a colocá-la em uso.',
+    headline: 'Ajudo empresas a funcionar melhor com tecnologia e me importo com o resultado.',
+    lead: 'Crio produtos web e sites do começo ao fim. Quando a ferramenta certa já existe, ajudo a colocar para funcionar.',
     portraitAlt: 'Retrato de Tiago Poli',
     getInTouch: 'Fale comigo',
     downloadCv: 'Baixar currículo',

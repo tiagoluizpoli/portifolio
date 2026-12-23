@@ -22,13 +22,16 @@ const counted = [
 ];
 
 // Web-sized copies of the approved portrait (resized and compressed only), 3344 × 1882 originally.
-const PORTRAIT_WIDTHS = [800, 1280, 1920, 2600];
+const PORTRAIT_WIDTHS = [800, 1280, 1920, 2600, 3344];
 const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${width}w`).join(', ');
 ---
 
-<section id="top" class="relative h-svh max-h-[1040px] min-h-[620px] overflow-hidden bg-bg max-desk:h-auto max-desk:max-h-none max-desk:min-h-0">
+<section
+  id="top"
+  class="relative overflow-hidden bg-bg desk:flex desk:min-h-[calc(var(--spacing-screenful)+var(--spacing-bar))] desk:flex-col desk:justify-end desk:pt-20"
+>
   <div
-    class="absolute inset-0 after:absolute after:inset-x-0 after:top-[60%] after:bottom-0 after:bg-linear-to-b after:from-transparent after:to-bg after:content-[''] max-desk:relative max-desk:h-[62svh] max-desk:min-h-[380px] max-desk:after:top-[55%] max-desk:after:-bottom-px"
+    class="absolute inset-0 after:absolute after:inset-x-0 after:top-[60%] after:bottom-0 after:bg-linear-to-b after:from-transparent after:to-bg after:content-[''] max-desk:relative max-desk:h-[56svh] max-desk:min-h-[340px] max-desk:after:top-[55%] max-desk:after:-bottom-px"
   >
     <img
       src="/images/portrait-1920.webp"
@@ -42,42 +45,41 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
     />
   </div>
   <div
-    class="absolute right-gutter bottom-[clamp(90px,17vh,190px)] left-[56.5%] max-w-[570px] desk:[@media(max-aspect-ratio:3/2)]:left-[58%] max-desk:relative max-desk:inset-auto max-desk:-mt-9 max-desk:max-w-none max-desk:px-gutter"
+    class="relative grid gap-y-[clamp(28px,6svh,72px)] px-gutter pb-[clamp(32px,6svh,72px)] max-desk:-mt-24 max-desk:gap-y-10 max-desk:pb-14 desk:grid-cols-[calc(56.5vw-var(--spacing-gutter))_1fr] desk:[@media(max-aspect-ratio:3/2)]:grid-cols-[calc(58vw-var(--spacing-gutter))_1fr]"
   >
-    <p class="mb-[18px] text-base text-skin">{title}</p>
-    <h1 class="text-[clamp(30px,2.9vw,46px)] leading-[1.16] font-medium tracking-[-0.018em]">{headline}</h1>
-    <p class="mt-[22px] max-w-[46ch] text-lg text-body">{lead}</p>
-    {
-      /* The action row: "Get in touch" and "Download CV", filled in by the page. */
-      Astro.slots.has('actions') && (
-        <p class="mt-[30px] flex flex-wrap items-center gap-x-7 gap-y-3.5">
-          <slot name="actions" />
-        </p>
-      )
-    }
+    <div class="max-w-[570px] desk:col-start-2 min-[2200px]:max-w-[700px]">
+      <p class="mb-[18px] text-base text-skin">{title}</p>
+      <h1 class="text-[clamp(30px,2.9vw,46px)] max-[359px]:text-[26px] min-[2200px]:text-[56px] leading-[1.16] font-medium tracking-[-0.018em]">{headline}</h1>
+      <p class="mt-[22px] max-w-[46ch] text-lg text-balance text-balance text-body">{lead}</p>
+      {
+        /* The action row: "Get in touch" and "Download CV", filled in by the page. */
+        Astro.slots.has('actions') && (
+          <p class="mt-[30px] flex flex-wrap items-center gap-x-7 gap-y-3.5">
+            <slot name="actions" />
+          </p>
+        )
+      }
+    </div>
+    <p class="max-w-[58ch] text-[16px] text-body desk:col-start-1 desk:pr-10">{intro}</p>
+    <ul class="text-[15px] leading-[1.9] text-dim tabular-nums">
+      <li>{since}</li>
+      {counted.map(({ name, before, after, count }) => <li>{before}<span data-counter={name}>{count}</span>{after}</li>)}
+    </ul>
   </div>
 </section>
-<div
-  class="grid grid-cols-[56.5%_1fr] px-gutter pt-9 pb-[clamp(80px,9vw,130px)] max-desk:grid-cols-1 max-desk:gap-7 max-desk:pt-14"
->
-  <p class="max-w-[58ch] text-body">{intro}</p>
-  <ul class="-ml-[calc(var(--spacing-gutter)*0.435)] text-[15px] leading-[1.9] text-dim tabular-nums max-desk:ml-0">
-    <li>{since}</li>
-    {counted.map(({ name, before, after, count }) => <li>{before}<span data-counter={name}>{count}</span>{after}</li>)}
-  </ul>
-  <script>
-    // Fresh numbers from the counter function; on any failure the page keeps the ones it has.
-    async function refresh() {
-      const response = await fetch('/api/counters');
-      // Read even a failure's body: an unread one keeps the request open.
-      const counters: Record<string, unknown> = await response.json();
-      if (!response.ok) return;
-      const { format } = new Intl.NumberFormat(document.documentElement.lang);
-      for (const span of document.querySelectorAll<HTMLElement>('[data-counter]')) {
-        const value = counters[span.dataset.counter ?? ''];
-        if (Number.isInteger(value)) span.textContent = format(value as number);
-      }
+
+<script>
+  // Fresh numbers from the counter function; on any failure the page keeps the ones it has.
+  async function refresh() {
+    const response = await fetch('/api/counters');
+    // Read even a failure's body: an unread one keeps the request open.
+    const counters: Record<string, unknown> = await response.json();
+    if (!response.ok) return;
+    const { format } = new Intl.NumberFormat(document.documentElement.lang);
+    for (const span of document.querySelectorAll<HTMLElement>('[data-counter]')) {
+      const value = counters[span.dataset.counter ?? ''];
+      if (Number.isInteger(value)) span.textContent = format(value as number);
     }
-    refresh().catch(() => {});
-  </script>
-</div>
+  }
+  refresh().catch(() => {});
+</script>

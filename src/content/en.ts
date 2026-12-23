@@ -6,6 +6,8 @@ export default {
     menu: 'Menu',
     links: [
       { href: '#work', label: 'Work' },
+      { href: '#offers', label: 'What I do' },
+      { href: '#how', label: 'How I work' },
       { href: '#experience', label: 'Experience' },
       { href: '#contact', label: 'Contact' },
     ],
@@ -21,7 +23,7 @@ export default {
     name: 'Tiago Poli',
     title: 'Senior Software Engineer',
     headline: 'I help companies run better with technology, and I care how it turns out.',
-    lead: 'Sometimes that means building something new. Sometimes the right tool already exists, and I help you put it to work.',
+    lead: 'I build web products and websites from start to finish. When the right tool already exists, I help you put it to work.',
     portraitAlt: 'Portrait of Tiago Poli',
     getInTouch: 'Get in touch',
     downloadCv: 'Download CV',

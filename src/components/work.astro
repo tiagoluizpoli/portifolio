@@ -26,22 +26,25 @@ const projectDoors = projects.map(({ id, name, imageAlt }, index) => ({
 }));
 ---
 
-<section id="work" class="band-charcoal px-gutter py-room">
+<section id="work" class="band-charcoal px-gutter py-room desk:min-h-screenful desk:flex desk:flex-col desk:justify-center">
   <h2 class="mb-room-title">{heading}</h2>
-  <div class="flex h-(--door) gap-3 [--door:clamp(300px,36vw,680px)] max-desk:h-auto max-desk:flex-col">
+  {/* As tall as the screen allows once the heading and the longest project text (225px together) have their place. */}
+  <div
+    class="flex h-(--door) gap-3 [--door:clamp(260px,min(36vw,100svh-var(--spacing-bar)-var(--spacing-room)*2-var(--spacing-room-title)-225px),680px)] max-desk:h-auto max-desk:flex-col"
+  >
     {
       projectDoors.map(({ id, name, imageAlt, open, src, width, height, shift, zoom, focus }) => (
         <div
           class:list={[
             // The open door is exactly as wide as its 16:10 picture, so the whole screen shows; the others share the rest.
-            'group relative min-w-0 shrink grow basis-0 overflow-hidden rounded-[18px] bg-[#0c1118] motion-safe:transition-[flex-grow,flex-basis,height] motion-safe:duration-800 ease-settle desk:has-aria-expanded:grow-0 desk:has-aria-expanded:basis-[calc(var(--door)*1.6)] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-mark',
+            'group relative desk:[container-type:size] min-w-0 shrink grow basis-0 overflow-hidden rounded-[18px] bg-[#0c1118] motion-safe:transition-[flex-grow,flex-basis,height] motion-safe:duration-800 ease-settle desk:has-aria-expanded:grow-0 desk:has-aria-expanded:basis-[calc(var(--door)*1.6)] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-mark',
             'max-desk:h-[76px] max-desk:flex-none max-desk:has-aria-expanded:h-[calc((100vw-var(--spacing-gutter)*2)/1.6)]',
             // A shade under a closed door's name, so the picture's own text never runs into it.
             'after:absolute after:content-[""] after:transition-opacity after:duration-400 has-aria-expanded:after:opacity-0',
             'desk:after:inset-[45%_0_0] desk:after:bg-linear-to-b desk:after:from-transparent desk:after:to-[#0b0a09e6]',
             'max-desk:after:inset-0 max-desk:after:bg-linear-to-r max-desk:after:from-[#0b0a09f2] max-desk:after:via-[#0b0a09cc] max-desk:after:via-60% max-desk:after:to-transparent',
           ]}
-          style={`--shift: ${shift}; --zoom: ${zoom}; --focus: ${focus}`}
+          style={`--shift: ${shift}; --zoom: ${zoom}; --focus: ${focus}; --focus-y: ${focus.split(' ')[1]}`}
         >
           <img
             src={src}
@@ -53,6 +56,8 @@ const projectDoors = projects.map(({ id, name, imageAlt }, index) => ({
               'absolute inset-0 size-full object-cover object-[0_0] motion-safe:transition-[object-position,scale,filter] motion-safe:duration-800 ease-settle',
               'group-has-[[aria-expanded=false]]:object-[var(--shift)_0] group-has-[[aria-expanded=false]]:brightness-60 group-has-[[aria-expanded=false]]:group-hover:brightness-85',
               'desk:origin-(--focus) desk:group-has-[[aria-expanded=false]]:scale-(--zoom)',
+              // In a short window the closed doors are wide, so they keep to the picture's right end, clear of its words.
+              'desk:[@container(min-aspect-ratio:7/8)]:origin-[100%_var(--focus-y)] desk:[@container(min-aspect-ratio:7/8)]:group-has-[[aria-expanded=false]]:object-right',
               'max-desk:group-has-[[aria-expanded=false]]:object-[0_30%] max-desk:group-has-[[aria-expanded=false]]:brightness-50',
             ]}
           />

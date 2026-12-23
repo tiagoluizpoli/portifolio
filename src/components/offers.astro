@@ -10,40 +10,39 @@ interface Props {
 const { heading, offers, alts, video, card } = Astro.props.content;
 const [product, website, ai] = offers;
 
-const offerTitle = 'mt-[22px] mb-2';
-const offerText = 'max-w-[60ch] text-[16px] text-body';
+// On desktop the three stand side by side but loosely: the middle one puts its text above its picture, and the wider
+// last one, a tilted card over its form, floats at half height. Pictures take the height their text leaves.
+const offer = 'wide:flex wide:flex-col';
+const offerTitle = 'mt-[22px] mb-2 wide:mt-5 short:wide:mt-3.5';
+const offerText = 'max-w-[60ch] text-[16px] text-body wide:leading-normal';
 // Blue marks what was read. Without JavaScript, or with reduced motion, the card stays in its finished state;
 // RevealOnView empties it ("waiting") and fills it ("done") once it comes into view.
 const readField =
-  'rounded-md px-[7px] py-1 shadow-[inset_0_0_0_1.5px_#2f6690] bg-[#2f669014] group-data-[reveal=waiting]/reader:bg-transparent group-data-[reveal=waiting]/reader:shadow-[inset_0_0_0_1.5px_transparent] group-data-[reveal=done]/reader:transition-[box-shadow,background-color] group-data-[reveal=done]/reader:duration-300 group-data-[reveal=done]/reader:delay-[calc(.2s+var(--i)*.65s)]';
+  'rounded-md px-[7px] py-1 short:wide:py-0.5 shadow-[inset_0_0_0_1.5px_#2f6690] bg-[#2f669014] group-data-[reveal=waiting]/reader:bg-transparent group-data-[reveal=waiting]/reader:shadow-[inset_0_0_0_1.5px_transparent] group-data-[reveal=done]/reader:transition-[box-shadow,background-color] group-data-[reveal=done]/reader:duration-300 group-data-[reveal=done]/reader:delay-[calc(.2s+var(--i)*.65s)]';
 const formValue =
-  'block rounded-[7px] bg-[#eceae6] px-2.5 py-[5px] group-data-[reveal=waiting]/reader:text-transparent group-data-[reveal=done]/reader:transition-colors group-data-[reveal=done]/reader:duration-[350ms] group-data-[reveal=done]/reader:delay-[calc(.5s+var(--i)*.65s)]';
+  'block rounded-[7px] bg-[#eceae6] px-2.5 py-[5px] short:wide:py-0.5 group-data-[reveal=waiting]/reader:text-transparent group-data-[reveal=done]/reader:transition-colors group-data-[reveal=done]/reader:duration-[350ms] group-data-[reveal=done]/reader:delay-[calc(.5s+var(--i)*.65s)]';
 const sheet = 'rounded-2xl shadow-[0_18px_40px_-22px_#000a]';
 ---
 
-<section class="band-stone px-gutter py-room">
+<section id="offers" class="band-stone px-gutter py-room desk:min-h-screenful desk:flex desk:flex-col desk:justify-center">
   <h2 class="mb-room-title">{heading}</h2>
-  <div class="grid grid-cols-2 gap-x-[clamp(24px,3.4vw,60px)] gap-y-[clamp(48px,5vw,84px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-12">
-    <article>
-      <div class="relative aspect-[1.6]">
-        <img src="/images/church-board.webp" width="2200" height="1375" alt={alts.board} loading="lazy" decoding="async" class="absolute top-0 left-0 w-[87%] rounded-xl" />
-        <img src="/images/church-phone.webp" width="780" height="1688" alt={alts.phone} loading="lazy" decoding="async" class="absolute right-0 bottom-0 w-[23%] rounded-xl shadow-[0_0_0_5px_var(--color-bg)]" />
+  <div class="grid grid-cols-2 gap-x-[clamp(24px,3.4vw,60px)] gap-y-[clamp(40px,4vw,64px)] wide:grid-cols-[1fr_1fr_1.5fr] wide:min-h-[clamp(0px,100svh-var(--spacing-bar)-var(--spacing-room)*2-var(--spacing-room-title)-50px,max(640px,34vw))] wide:gap-x-[clamp(24px,2.6vw,48px)] wide:gap-y-0 max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-12">
+    <article class={offer}>
+      <div class="relative aspect-[1.6] wide:aspect-auto wide:min-h-60 wide:grow">
+        <img src="/images/church-board.webp" width="2200" height="1375" alt={alts.board} loading="lazy" decoding="async" class="absolute top-0 left-0 w-[87%] rounded-xl wide:h-[82%] wide:w-[92%] wide:object-cover wide:object-left-top" />
+        <img src="/images/church-phone.webp" width="780" height="1688" alt={alts.phone} loading="lazy" decoding="async" class="absolute right-0 bottom-0 w-[23%] rounded-xl wide:w-[36%] shadow-[0_0_0_5px_var(--color-bg)]" />
       </div>
       <h3 class={offerTitle}>{product.title}</h3>
       <p class={offerText}>{product.text}</p>
     </article>
-    <article>
+    <article class={offer}>
       <CstiVideo alt={alts.csti} labels={video} />
-      <h3 class={offerTitle}>{website.title}</h3>
-      <p class={offerText}>{website.text}</p>
+      <h3 class={`${offerTitle} wide:order-first wide:mt-0 short:wide:mt-0`}>{website.title}</h3>
+      <p class={`${offerText} wide:order-first wide:mb-5`}>{website.text}</p>
     </article>
-    <article class="col-span-full grid grid-cols-[4fr_8fr] items-center gap-[clamp(24px,5vw,90px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-6">
-      <div>
-        <h3 class="mb-2">{ai.title}</h3>
-        <p class={offerText}>{ai.text}</p>
-      </div>
-      <figure data-reveal class="group/reader grid grid-cols-[1.18fr_1fr] items-center gap-x-[clamp(20px,3vw,52px)] gap-y-5 max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-4">
-        <div class={`${sheet} @container grid grid-cols-[27%_1fr] gap-x-5 gap-y-3.5 bg-linear-160 from-[#f7f8f7] to-[#e3e9ea] px-5 pt-[18px] pb-5 text-[#1c2225]`}>
+    <article class={`${offer} max-wide:col-span-full wide:justify-center`}>
+      <figure data-reveal class="group/reader grid grid-cols-[1.18fr_1fr] items-center gap-x-[clamp(20px,3vw,52px)] gap-y-5 wide:grid-cols-[1.08fr_1fr] wide:gap-x-0 wide:gap-y-3 max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-4">
+        <div class={`${sheet} wide:relative wide:z-1 wide:-mr-3 wide:-translate-y-2 wide:-rotate-3 @container grid grid-cols-[27%_1fr] gap-x-5 gap-y-3.5 wide:gap-x-3 wide:px-4 wide:py-3.5 bg-linear-160 from-[#f7f8f7] to-[#e3e9ea] px-5 pt-[18px] pb-5 text-[#1c2225]`}>
           <div class="col-span-full flex items-baseline justify-between border-b border-[#c5cdd0] pb-2.5 text-[15px]">
             <b class="font-semibold">{card.title}</b><span class="text-sm text-[#5a666c]">{card.specimen}</span>
           </div>
@@ -61,7 +60,7 @@ const sheet = 'rounded-2xl shadow-[0_18px_40px_-22px_#000a]';
             }
           </dl>
         </div>
-        <div class={`${sheet} grid gap-[9px] bg-[#fbfaf8] px-5 py-[18px] text-[15px] text-[#1a1917]`}>
+        <div class={`${sheet} wide:mt-5 wide:pl-6 grid gap-[9px] bg-[#fbfaf8] px-5 py-[18px] text-[15px] wide:gap-1.5 wide:pr-3.5 wide:py-3 short:wide:gap-1 short:wide:py-2.5 wide:leading-normal text-[#1a1917]`}>
           <b class="font-semibold">{card.form}</b>
           {
             card.fields.map(([label, value], i) => (
@@ -71,12 +70,14 @@ const sheet = 'rounded-2xl shadow-[0_18px_40px_-22px_#000a]';
               </div>
             ))
           }
-          <p class="mt-0.5 text-sm font-semibold text-[#2f6690] group-data-[reveal=waiting]/reader:opacity-0 group-data-[reveal=done]/reader:transition-opacity group-data-[reveal=done]/reader:duration-400 group-data-[reveal=done]/reader:delay-[3s]">
+          <p class="mt-0.5 text-sm font-semibold text-[#2f6690] wide:text-[13px] wide:tracking-tight group-data-[reveal=waiting]/reader:opacity-0 group-data-[reveal=done]/reader:transition-opacity group-data-[reveal=done]/reader:duration-400 group-data-[reveal=done]/reader:delay-[3s]">
             {card.filled}
           </p>
         </div>
         <figcaption class="col-span-full text-sm text-dim">{card.madeUp}</figcaption>
       </figure>
+      <h3 class={offerTitle}>{ai.title}</h3>
+      <p class={offerText}>{ai.text}</p>
     </article>
   </div>
 </section>

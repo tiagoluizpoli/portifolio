@@ -7,6 +7,7 @@ const pages = [
   {
     path: '/',
     other: '/pt/',
+    action: 'Get in touch',
     counters: ({ contributions, activeDays }: Counts) => [
       'Building software since 2015',
       `${contributions} GitHub contributions`,
@@ -16,6 +17,7 @@ const pages = [
   {
     path: '/pt/',
     other: '/',
+    action: 'Fale comigo',
     counters: ({ contributions, activeDays }: Counts) => [
       'Desenvolvo software desde 2015',
       `${contributions} contribuições no GitHub`,
@@ -24,10 +26,22 @@ const pages = [
   },
 ];
 
-// The narrowest phone, and the narrowest width that shows the menu as a row.
+// The narrowest phone, and a common one.
 const PHONE_WIDTHS = [320, 390];
-// Common phone widths where the menu is a row; the Portuguese one is the longest.
-const MENU_ROW_WIDTHS = [390, 400, 430];
+// What a phone's browser leaves for the page, with its bars showing.
+const SHORT_PHONES = [
+  [320, 700],
+  [390, 664],
+];
+// The narrowest widths where the menu is a row; the Portuguese one is the longest.
+const MENU_ROW_WIDTHS = [680, 768, 821];
+
+// What a laptop's browser window leaves for the page.
+const LAPTOP_WINDOWS = [
+  [1290, 700],
+  [1440, 780],
+  [1536, 730],
+];
 
 for (const { path, action } of [
   { path: '/', action: 'Get in touch' },
@@ -41,7 +55,7 @@ for (const { path, action } of [
   });
 }
 
-for (const { path, other, counters } of pages) {
+for (const { path, other, action, counters } of pages) {
   test.describe(path, () => {
     test('shows the three counters in its language', async ({ page, request }) => {
       const counts = await builtCounters(request, path);
@@ -64,6 +78,13 @@ for (const { path, other, counters } of pages) {
         await page.goto(path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         expect(overflow).toBeLessThanOrEqual(0);
+      });
+
+    for (const [width, height] of SHORT_PHONES)
+      test(`shows "${action}" on the first ${width}x${height} screen`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto(path);
+        await expect(page.getByRole('main').getByRole('link', { name: action })).toBeInViewport({ ratio: 1 });
       });
 
     for (const width of MENU_ROW_WIDTHS)
@@ -109,7 +130,7 @@ test('the portrait is web-sized, sized up front and loaded first', async ({ page
     [...img.srcset.matchAll(/ (\d+)w/g)].map((m) => +m[1]),
   );
   expect(widths.length).toBeGreaterThan(1);
-  expect(Math.max(...widths)).toBeLessThanOrEqual(2600);
+  expect(Math.max(...widths)).toBeLessThanOrEqual(3344);
   expect(await portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 });
 
@@ -135,6 +156,7 @@ test('the skip link is the first stop and leads to the main content', async ({ p
 
 test.describe('menu', () => {
   test('shows its links in a row where there is room', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
     await page.goto('/');
     const nav = page.getByRole('navigation');
     await expect(nav.getByRole('link', { name: /PT/ })).toBeVisible();
@@ -193,7 +215,9 @@ test.describe('menu', () => {
     const header = page.getByRole('banner');
     await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     // From one section to the next, without going back up.
-    for (const id of ['work', 'experience']) {
+    for (const id of ['work', 'offers', 'how', 'experience', 'contact']) {
+      const button = header.locator('summary');
+      if (await button.isVisible()) await button.click();
       await header.locator(`a[href="#${id}"]:visible`).click();
       await expect(header).toHaveCSS('background-color', 'rgb(20, 20, 20)');
       const bar = await header.evaluate((element) => element.getBoundingClientRect());
@@ -202,6 +226,29 @@ test.describe('menu', () => {
       expect(Math.abs(section - bar.bottom)).toBeLessThanOrEqual(1);
     }
   });
+
+  for (const { path } of pages)
+    test(`${path} links to every section, in page order`, async ({ page }) => {
+      await page.goto(path);
+      const sections = await page.$$eval('main > section', (all) => all.map(({ id }) => `#${id}`));
+      const links = page.getByRole('banner').locator('nav').first().locator('a[href^="#"]');
+      expect(['#top', ...(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href'))))]).toEqual(
+        sections,
+      );
+    });
+
+  for (const { path } of pages)
+    for (const [width, height] of LAPTOP_WINDOWS)
+      test(`${path} fits every section on one ${width}x${height} screen`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto(path);
+        const bar = 57;
+        const heights = await page.$$eval('main > section', (all) =>
+          all.map((section) => [section.id, section.getBoundingClientRect().height] as const),
+        );
+        for (const [id, sectionHeight] of heights)
+          expect(sectionHeight, id).toBeLessThanOrEqual((id === 'top' ? height : height - bar) + 1);
+      });
 
   test('glides to its sections, and jumps with reduced motion', async ({ page }) => {
     const behavior = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
