@@ -1,0 +1,48 @@
+---
+import { type ContactSettings, LINKEDIN_URL } from '../contact';
+import type { ContactApp, ContactContent } from '../content/types';
+
+interface Props {
+  content: ContactContent;
+  name: string;
+}
+
+const { content, name } = Astro.props;
+const { heading, text, apps } = content;
+const { email, whatsapp }: ContactSettings = __CONTACT__;
+const hrefs: Record<ContactApp, string> = { email: `mailto:${email}`, whatsapp: `https://wa.me/${whatsapp}` };
+
+const button =
+  'inline-flex min-h-[46px] items-center rounded-[10px] px-[22px] text-[16px] font-semibold no-underline transition-colors duration-200';
+const link = 'underline decoration-current/45 decoration-1 underline-offset-[6px] hover:decoration-current';
+---
+
+<section
+  id="contact"
+  class="band-stone grid gap-4 px-gutter text-[17px] leading-[1.6] max-[820px]:text-[16px] pt-[clamp(56px,5.4vw,88px)] pb-[84px] min-[821px]:grid-cols-[56.5%_1fr] min-[821px]:gap-0"
+>
+  <h2 class="mb-[clamp(24px,2.4vw,36px)] text-[clamp(28px,2.7vw,42px)] leading-[1.18] font-medium tracking-[-0.02em] text-balance">{heading}</h2>
+  <div>
+    <p class="max-w-[48ch] text-pretty">{text}</p>
+    <p class="mt-[26px] flex flex-wrap items-center gap-x-7 gap-y-3.5">
+      {
+        apps.map(({ app, label }, index) => (
+          <a
+            class:list={[
+              button,
+              index === 0 ? 'bg-ink text-bg hover:bg-body' : 'bg-soft text-ink hover:bg-[color-mix(in_srgb,var(--color-soft),var(--color-ink)_12%)]',
+            ]}
+            href={hrefs[app]}
+          >
+            {label}
+          </a>
+        ))
+      }
+    </p>
+    <p class="mt-[26px]"><a class={link} href={LINKEDIN_URL}>LinkedIn</a></p>
+  </div>
+  <footer class="col-span-full mt-10 flex justify-between text-[15px] text-dim min-[821px]:mt-[clamp(40px,6vw,90px)]">
+    <span>{name}</span>
+    <a class="underline" href={LINKEDIN_URL}>LinkedIn</a>
+  </footer>
+</section>

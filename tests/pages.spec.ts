@@ -22,7 +22,8 @@ for (const { path, lang, title, headline } of pages) {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
-      await expect(page.getByText('Tiago Poli', { exact: true })).toBeVisible();
+      // The footer repeats the name; the first one is the page's own.
+      await expect(page.getByText('Tiago Poli', { exact: true }).first()).toBeVisible();
       await expect(page.getByText(title, { exact: true })).toBeVisible();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(headline);
     });
@@ -30,7 +31,8 @@ for (const { path, lang, title, headline } of pages) {
     test('passes the automatic accessibility check', async ({ page }) => {
       await page.goto(path);
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-      expect(violations).toEqual([]);
+      // Rule ids and counts only: axe's node HTML would print the contact links' addresses.
+      expect(violations.map(({ id, nodes }) => `${id} (${nodes.length})`)).toEqual([]);
     });
 
     test('loads everything, the font included, from the site itself', async ({ page, baseURL }) => {
