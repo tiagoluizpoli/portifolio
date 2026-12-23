@@ -34,8 +34,28 @@ export interface ContactContent {
   apps: [{ app: ContactApp; label: string }, { app: ContactApp; label: string }];
 }
 
+export type WorkProjectId = 'church' | 'csti' | 'graziago';
+
+export interface WorkProject {
+  id: WorkProjectId;
+  name: string;
+  /** Short status facts, one per line. */
+  meta: string[];
+  paragraphs: string[];
+  imageAlt: string;
+  note?: string;
+  link?: { href: string; label: string };
+}
+
+export interface WorkContent {
+  heading: string;
+  /** In page order; the first starts open. */
+  projects: WorkProject[];
+}
+
 export interface Content {
   shell: ShellContent;
   hero: HeroContent;
+  work: WorkContent;
   contact: ContactContent;
 }
