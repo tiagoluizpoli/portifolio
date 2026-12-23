@@ -1,0 +1,22 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  htmlLang: string;
+  title: string;
+}
+
+const { htmlLang, title } = Astro.props;
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body class="bg-bg font-sans text-ink antialiased">
+    <slot />
+  </body>
+</html>

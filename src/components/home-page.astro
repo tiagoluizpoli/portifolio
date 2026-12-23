@@ -1,0 +1,18 @@
+---
+import { type Lang, languages } from '../content';
+import Hero from './hero.astro';
+import Layout from './layout.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { htmlLang, content } = languages[Astro.props.lang];
+const { hero } = content;
+---
+
+<Layout htmlLang={htmlLang} title={`${hero.name} · ${hero.title}`}>
+  <main>
+    <Hero content={hero} />
+  </main>
+</Layout>

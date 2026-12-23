@@ -1,50 +1,43 @@
-# React + TypeScript + Vite
+# Tiago Poli, portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A static [Astro](https://astro.build/) site on Cloudflare Workers, in English at `/` and Portuguese at `/pt/`.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+You need the Node version in `.tool-versions` (Astro 7 needs 22.23.4 or newer) and Yarn 1.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```sh
+yarn install
+yarn dev            # local server with reload
+yarn build          # type check, then build into .cloudflare/output
+yarn preview        # serve that build in Cloudflare's local runtime (workerd)
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Build without settings for the test address. `SITE_ENV=production yarn build` builds for `https://tiagopoli.dev`.
+Addresses live in `src/site.ts`; every build except production sends `X-Robots-Tag: noindex` on every response.
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+## Text
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+All copy is in `src/content/en.ts` and `src/content/pt.ts`, one key per page section, both checked against
+`src/content/types.ts`. A missing or extra field fails `yarn build`.
+
+## Test
+
+```sh
+yarn lint
+yarn typecheck
+yarn build
+yarn playwright install chromium   # once
+yarn test                           # Playwright and axe against the build, at desktop and phone width
 ```
+
+The tests run on the built site, so build first.
+
+## Deploy
+
+Nobody deploys by hand. `.github/workflows/ci.yml` runs lint, type check, build and tests on every push and pull
+request. On a push to `develop-next` it then deploys that same build to `https://develop.tiagopoli.dev` with the
+Cloudflare `cf` CLI (`cloudflare.config.ts`). It needs the repository secrets `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID`. A failed check stops the deploy and leaves the current site up.
+
+To check a deploy without uploading anything: `yarn build && yarn cf deploy --prebuilt --dry-run --no-provision`.

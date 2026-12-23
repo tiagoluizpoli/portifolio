@@ -1,0 +1,29 @@
+import { appendFile } from 'node:fs/promises';
+import cloudflare from '@astrojs/cloudflare';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'astro/config';
+import { NOINDEX_HEADER, isNoindex, siteFor } from './src/site';
+
+const site = siteFor(process.env.SITE_ENV);
+
+export default defineConfig({
+  site,
+  // Pages are static by default; a function route opts out with `export const prerender = false`.
+  adapter: cloudflare({ imageService: 'passthrough' }),
+  // No session storage, so the adapter provisions no KV namespace.
+  session: false,
+  vite: { plugins: [tailwindcss()] },
+  integrations: [
+    {
+      name: 'noindex-headers',
+      hooks: {
+        // Static files never reach the Worker, so they get "noindex" from Cloudflare's _headers file.
+        // Append, because the adapter writes its own rules there.
+        'astro:build:done': async ({ dir }) => {
+          if (!isNoindex(site)) return;
+          await appendFile(new URL('_headers', dir), `/*\n  ${NOINDEX_HEADER.name}: ${NOINDEX_HEADER.value}\n`);
+        },
+      },
+    },
+  ],
+});

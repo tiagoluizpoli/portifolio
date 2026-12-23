@@ -1,0 +1,40 @@
+name: Check and deploy
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/develop-next' }}
+
+jobs:
+  check-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      # shortcut: every build is the test environment until #75 deploys master as production.
+      SITE_ENV: test
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .tool-versions
+          cache: yarn
+
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn typecheck
+      - run: yarn build
+      - run: yarn playwright install --with-deps chromium
+      - run: yarn test
+
+      - name: Deploy the tested build to develop.tiagopoli.dev
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop-next'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: yarn cf deploy --prebuilt --no-provision

@@ -1,0 +1,15 @@
+---
+import type { HeroContent } from '../content/types';
+
+interface Props {
+  content: HeroContent;
+}
+
+const { name, title, headline } = Astro.props.content;
+---
+
+<header class="px-gutter py-24">
+  <p class="font-semibold">{name}</p>
+  <p class="mt-4 text-skin">{title}</p>
+  <h1 class="mt-4 max-w-[24ch] text-4xl leading-tight font-medium tracking-tight">{headline}</h1>
+</header>

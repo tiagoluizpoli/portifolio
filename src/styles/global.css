@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import "@fontsource-variable/hanken-grotesk";
+
+/* Theme tokens from the approved prototype (homepage-look, variant A). */
+@theme {
+  --font-sans: "Hanken Grotesk Variable", sans-serif;
+  --color-bg: #141414;
+  --color-ink: #ece9e4;
+  --color-body: #c9c4bc;
+  --color-dim: #a8a39b;
+  --color-soft: #24221f;
+  --color-skin: #d9b08f;
+  --color-mark: #ece9e4;
+  --color-bad: #ef5b50;
+  --spacing-gutter: clamp(20px, 4.2vw, 72px);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Bands re-point the same tokens, so a section's utilities keep working on charcoal or light stone. */
+@utility band-charcoal {
+  --color-bg: #211f1d;
+  --color-soft: #312e2b;
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+@utility band-stone {
+  --color-bg: #d9d6d0;
+  --color-ink: #1a1917;
+  --color-body: #3b3834;
+  --color-dim: #5a5650;
+  --color-soft: #c8c4bd;
+  --color-mark: #1a1917;
+  --color-bad: #b3261e;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  color-scheme: light;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-mark);
+    outline-offset: 4px;
+  }
+}

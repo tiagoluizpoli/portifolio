@@ -1,8 +1,8 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.8.3/schema.json",
+  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
   "organizeImports": {
     "enabled": true,
-    "ignore": ["node_modules/**", "dist/**", "terraform/**", ".turbo/**", "turbo"]
+    "ignore": ["node_modules/**", "dist/**", ".astro/**", ".cloudflare/**", "test-results/**", "playwright-report/**"]
   },
   "linter": {
     "enabled": true,
@@ -37,7 +37,7 @@
         "noForEach": "off"
       }
     },
-    "ignore": ["node_modules/**", "dist/**", "terraform/**", ".turbo/**", "turbo"]
+    "ignore": ["node_modules/**", "dist/**", ".astro/**", ".cloudflare/**", "test-results/**", "playwright-report/**"]
   },
   "formatter": {
     "enabled": true,
@@ -45,7 +45,7 @@
     "indentStyle": "space",
     "indentWidth": 2,
     "lineEnding": "lf",
-    "ignore": ["node_modules/**", "dist/**", "terraform/**", ".turbo/**", ".favorites.json"]
+    "ignore": ["node_modules/**", "dist/**", ".astro/**", ".cloudflare/**", "test-results/**", "playwright-report/**"]
   },
   "javascript": {
     "parser": {
@@ -58,11 +58,16 @@
   },
   "overrides": [
     {
-      "include": ["apps/hub/src/pages/**"],
+      "include": ["*.astro"],
       "linter": {
         "rules": {
+          "correctness": {
+            "noUnusedImports": "off",
+            "noUnusedVariables": "off"
+          },
           "style": {
-            "useFilenamingConvention": "off"
+            "useConst": "off",
+            "useImportType": "off"
           }
         }
       }
