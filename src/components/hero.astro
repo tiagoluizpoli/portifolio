@@ -50,7 +50,7 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
     <div class="max-w-[570px] desk:col-start-2 min-[2200px]:max-w-[700px]">
       <p class="mb-[18px] text-base text-skin">{title}</p>
       <h1 class="text-[clamp(30px,2.9vw,46px)] max-[359px]:text-[26px] min-[2200px]:text-[56px] leading-[1.16] font-medium tracking-[-0.018em]">{headline}</h1>
-      <p class="mt-[22px] max-w-[46ch] text-lg text-balance text-balance text-body">{lead}</p>
+      <p class="mt-[22px] max-w-[46ch] text-lg text-balance text-body">{lead}</p>
       {
         /* The action row: "Get in touch" and "Download CV", filled in by the page. */
         Astro.slots.has('actions') && (

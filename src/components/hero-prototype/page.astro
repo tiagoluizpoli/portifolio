@@ -1,0 +1,56 @@
+---
+// PROTOTYPE, throw away: the home page with one layout of the Hero, and a bar to flip between them.
+import { type Lang, languages } from '../../content';
+import Contact from '../contact.astro';
+import Experience from '../experience.astro';
+import Footer from '../footer.astro';
+import HowIWork from '../how-i-work.astro';
+import Layout from '../layout.astro';
+import Offers from '../offers.astro';
+import SeoHead from '../seo-head.astro';
+import SiteHeader from '../site-header.astro';
+import Work from '../work.astro';
+import Hero from './hero.astro';
+
+interface Props {
+  lang: Lang;
+  look: 'a' | 'b' | 'c';
+}
+
+const { lang, look } = Astro.props;
+const { htmlLang, content } = languages[lang];
+const { hero, work, offers, how, experience, contact } = content;
+const names = { a: '· One block', b: '· Bottom row', c: '· Headline only' };
+const base = lang === 'pt' ? '/pt/prototype-hero' : '/prototype-hero';
+---
+
+<Layout htmlLang={htmlLang} title={`${hero.name} · ${hero.title}`}>
+  <SeoHead slot="head" lang={lang} />
+  <SiteHeader lang={lang} />
+  <main id="main">
+    <Hero content={hero} htmlLang={htmlLang} cv={`/cv/${lang}`} look={look} />
+    <Work content={work} />
+    <Offers content={offers} />
+    <HowIWork content={how} />
+    <Experience content={experience} />
+    <Contact content={contact} lang={lang} />
+  </main>
+  <nav
+    aria-label="Prototype versions"
+    class="fixed top-2 left-[calc(var(--spacing-gutter)+84px)] z-50 flex rounded-full bg-[#5b2be0] p-1 text-[14px] font-semibold whitespace-nowrap text-white shadow-[0_10px_30px_-8px_#000c]"
+  >
+    {
+      (['a', 'b', 'c'] as const).map((key) => (
+        <a
+          class="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 no-underline hover:bg-white/15 aria-[current=page]:bg-white aria-[current=page]:text-[#3d1a9e]"
+          href={`${base}/${key}`}
+          aria-current={key === look ? 'page' : undefined}
+        >
+          {key.toUpperCase()}
+          {key === look && <span class="max-desk:hidden">{names[key]}</span>}
+        </a>
+      ))
+    }
+  </nav>
+  <Footer name={hero.name} />
+</Layout>

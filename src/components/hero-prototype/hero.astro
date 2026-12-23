@@ -1,0 +1,98 @@
+---
+// PROTOTYPE, throw away once Tiago picks one: three layouts of the Hero, at /prototype-hero/a, b and c.
+import type { HeroContent } from '../../content/types';
+import { BUTTON, LINK } from '../classes';
+
+interface Props {
+  content: HeroContent;
+  htmlLang: string;
+  cv: string;
+  look: 'a' | 'b' | 'c';
+}
+
+const { content, htmlLang, cv, look } = Astro.props;
+const { title, headline, lead, portraitAlt, intro, getInTouch, downloadCv, counters } = content;
+const { format } = new Intl.NumberFormat(htmlLang);
+const facts = [
+  counters.since,
+  counters.allTimeContributions(format(__COUNTERS__.allTimeContributions)),
+  counters.activeDaysLastYear(format(__COUNTERS__.activeDaysLastYear)),
+];
+const srcset = [800, 1280, 1920, 2600, 3344].map((width) => `/images/portrait-${width}.webp ${width}w`).join(', ');
+// C has room for a larger headline, because it is the only text over the photo.
+const size =
+  look === 'c'
+    ? 'text-[clamp(30px,3.2vw,54px)] desk:[@media(max-aspect-ratio:3/2)]:text-[clamp(30px,2.9vw,54px)] min-[2200px]:text-[60px]'
+    : 'text-[clamp(30px,2.9vw,46px)] min-[2200px]:text-[56px]';
+// The intro and the facts in one row, the facts lined up with the headline.
+const row =
+  'grid gap-y-7 px-gutter desk:grid-cols-[calc(56.5vw-var(--spacing-gutter))_1fr] desk:[@media(max-aspect-ratio:3/2)]:grid-cols-[calc(58vw-var(--spacing-gutter))_1fr]';
+---
+
+<section
+  id="top"
+  class="relative overflow-hidden bg-bg desk:flex desk:min-h-[calc(var(--spacing-screenful)+var(--spacing-bar))] desk:flex-col desk:pt-20"
+>
+  <div
+    class="absolute inset-0 after:absolute after:inset-x-0 after:top-[60%] after:bottom-0 after:bg-linear-to-b after:from-transparent after:to-bg after:content-[''] max-desk:relative max-desk:h-[56svh] max-desk:min-h-[340px] max-desk:after:top-[55%] max-desk:after:-bottom-px"
+  >
+    <img
+      src="/images/portrait-1920.webp"
+      srcset={srcset}
+      sizes="(max-width: 820px) 110vh, max(100vw, 178vh)"
+      width="1920"
+      height="1081"
+      alt={portraitAlt}
+      fetchpriority="high"
+      class="size-full object-cover object-[0_30%] motion-safe:animate-settle max-desk:object-[21%_0] desk:[@media(max-aspect-ratio:3/2)]:object-[42%_30%]"
+    />
+  </div>
+  <div
+    class="relative px-gutter max-desk:-mt-24 max-desk:pb-12 desk:my-auto short:py-2 desk:ml-[56.5vw] desk:not-short:py-8 desk:pl-0 desk:[@media(max-aspect-ratio:3/2)]:ml-[58vw]"
+  >
+    <div class:list={['min-[2200px]:max-w-[720px]', look === 'c' ? 'max-w-[680px]' : 'max-w-[570px]']}>
+      <p class="mb-[18px] text-base text-skin">{title}</p>
+      <h1 class:list={['leading-[1.16] font-medium tracking-[-0.018em] max-[359px]:text-[26px]', size]}>{headline}</h1>
+      <p class="mt-[22px] max-w-[46ch] text-lg text-balance text-body">{lead}</p>
+      <p class="mt-[30px] flex flex-wrap items-center gap-x-7 gap-y-3.5">
+        <a class:list={[BUTTON, 'bg-ink text-bg hover:bg-body']} href="#contact">{getInTouch}</a>
+        <a class={LINK} href={cv}>{downloadCv}</a>
+      </p>
+      {
+        look === 'a' && (
+          <div class="mt-[clamp(28px,5svh,52px)] border-t border-ink/15 pt-[clamp(20px,3svh,30px)] short:mt-5 short:pt-4">
+            <p class="max-w-[58ch] text-[16px] leading-[1.55] text-body">{intro}</p>
+            <ul class="mt-4 flex flex-wrap gap-x-7 short:mt-2.5 gap-y-1 text-[15px] text-dim tabular-nums">
+              {facts.map((fact) => <li>{fact}</li>)}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </div>
+  {
+    look === 'b' && (
+      <div class="relative max-desk:pb-14 desk:pb-[clamp(24px,4svh,44px)]">
+        <div class="mx-gutter mb-[clamp(20px,3svh,32px)] border-t border-ink/15" />
+        <div class={row}>
+          <p class="max-w-[66ch] text-[16px] text-balance text-body desk:pr-10">{intro}</p>
+          <ul class="text-[15px] leading-[1.9] text-dim tabular-nums">
+            {facts.map((fact) => <li>{fact}</li>)}
+          </ul>
+        </div>
+      </div>
+    )
+  }
+</section>
+{
+  look === 'c' && (
+    <div class="bg-bg pt-2 pb-room">
+      <div class={row}>
+        <p class="max-w-[60ch] text-[18px] text-balance text-body desk:pr-10">{intro}</p>
+        <ul class="text-[16px] leading-[1.9] text-dim tabular-nums">
+          {facts.map((fact) => <li>{fact}</li>)}
+        </ul>
+      </div>
+    </div>
+  )
+}
