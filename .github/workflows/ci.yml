@@ -33,11 +33,20 @@ jobs:
       - run: yarn install --frozen-lockfile
       - run: yarn lint
       - run: yarn typecheck
+      - run: yarn playwright install --with-deps chromium
+
+      # A production build first, so the test build below is the last one made: the one tested and deployed.
+      - name: Check that a production build drops "noindex" and points to the live address
+        env:
+          SITE_ENV: production
+        run: |
+          yarn build
+          yarn test tests/noindex.spec.ts tests/seo.spec.ts --no-deps
+
       - run: yarn build
         env:
           # Read-only token for the counters. Without it the build uses src/content/counters.json.
           COUNTERS_GITHUB_TOKEN: ${{ secrets.COUNTERS_GITHUB_TOKEN }}
-      - run: yarn playwright install --with-deps chromium
       - run: yarn test
 
       - name: Deploy the tested build to develop.tiagopoli.dev
