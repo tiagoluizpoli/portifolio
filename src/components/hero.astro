@@ -65,20 +65,19 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
     <li>{since}</li>
     {counted.map(({ name, before, after, count }) => <li>{before}<span data-counter={name}>{count}</span>{after}</li>)}
   </ul>
-</div>
-
-<script>
-  // Fresh numbers from the counter function; on any failure the page keeps the ones it has.
-  async function refresh() {
-    const response = await fetch('/api/counters');
-    // Read even a failure's body: an unread one keeps the request open.
-    const counters: Record<string, unknown> = await response.json();
-    if (!response.ok) return;
-    const { format } = new Intl.NumberFormat(document.documentElement.lang);
-    for (const span of document.querySelectorAll<HTMLElement>('[data-counter]')) {
-      const value = counters[span.dataset.counter ?? ''];
-      if (Number.isInteger(value)) span.textContent = format(value as number);
+  <script>
+    // Fresh numbers from the counter function; on any failure the page keeps the ones it has.
+    async function refresh() {
+      const response = await fetch('/api/counters');
+      // Read even a failure's body: an unread one keeps the request open.
+      const counters: Record<string, unknown> = await response.json();
+      if (!response.ok) return;
+      const { format } = new Intl.NumberFormat(document.documentElement.lang);
+      for (const span of document.querySelectorAll<HTMLElement>('[data-counter]')) {
+        const value = counters[span.dataset.counter ?? ''];
+        if (Number.isInteger(value)) span.textContent = format(value as number);
+      }
     }
-  }
-  refresh().catch(() => {});
-</script>
+    refresh().catch(() => {});
+  </script>
+</div>

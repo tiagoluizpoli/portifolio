@@ -161,5 +161,7 @@ test('the function keeps a good answer, never a failure, and always says "noinde
   expect(hitsOf(failing)).toBe(2);
   expect(failed.headers()['cache-control']).toBe('no-store');
 
-  for (const response of [fresh, cached, failed]) expect(response.headers()['x-robots-tag']).toBe('noindex');
+  // Only a SITE_ENV=production build may leave "noindex" out.
+  const robots = process.env.SITE_ENV === 'production' ? undefined : 'noindex';
+  for (const response of [fresh, cached, failed]) expect(response.headers()['x-robots-tag']).toBe(robots);
 });

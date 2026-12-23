@@ -30,6 +30,8 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'passthrough' }),
   // No session storage, so the adapter provisions no KV namespace.
   session: false,
+  // pt/404.astro must become pt/404.html, the file Cloudflare serves for unknown addresses under /pt/.
+  build: { format: 'preserve' },
   vite: {
     plugins: [tailwindcss()],
     define: { __CONTACT__: JSON.stringify(contact), __COUNTERS__: JSON.stringify(counters) },

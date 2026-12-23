@@ -4,9 +4,18 @@ export default {
   shell: {
     skip: 'Pular para o conteúdo',
     menu: 'Menu',
-    links: [{ href: '#contact', label: 'Contato' }],
+    links: [
+      { href: '#work', label: 'Trabalhos' },
+      { href: '#contact', label: 'Contato' },
+    ],
     otherLanguage: { label: 'EN', name: 'English' },
   },
+  seo: {
+    description:
+      'Engenheiro de software sênior em backend, frontend e infraestrutura. Veja meus trabalhos e fale comigo.',
+    imageAlt: 'Tiago Poli, Engenheiro de Software Sênior',
+  },
+  notFound: { text: 'Essa página não existe.', home: 'Ir para o início' },
   hero: {
     name: 'Tiago Poli',
     title: 'Engenheiro de Software Sênior',
@@ -21,6 +30,42 @@ export default {
       allTimeContributions: (count) => `${count} contribuições no GitHub`,
       activeDaysLastYear: (count) => `${count} dias ativos no GitHub no último ano`,
     },
+  },
+  work: {
+    heading: 'Trabalhos',
+    projects: [
+      {
+        id: 'church',
+        name: 'Church',
+        meta: ['Produto próprio', 'Em desenvolvimento', 'Nome provisório'],
+        paragraphs: [
+          'Igrejas dependem de voluntários, e alguém precisa definir quem serve, quando, e quem cobre quando algo muda. No Church, os voluntários informam quando podem, os líderes montam a escala a partir dessas respostas e os pedidos de troca são resolvidos no mesmo lugar.',
+          'Faço tudo: decisões de produto, interface, backend, banco de dados e publicação. Os dados de cada igreja ficam separados dos das outras.',
+        ],
+        imageAlt: 'Church: montagem da escala de janeiro de 2027',
+        note: 'As telas usam dados fictícios.',
+      },
+      {
+        id: 'csti',
+        name: 'CSTI',
+        meta: ['Empresa parceira', 'No ar desde dezembro de 2026'],
+        paragraphs: [
+          'O objetivo deste site é trazer novos clientes para a CSTI. Ele explica redes, Wi-Fi, câmeras e controle de acesso em palavras que qualquer dono de empresa entende, para que ele veja por que cada serviço importa e peça um orçamento pelo WhatsApp.',
+          'Fiz o design e o desenvolvimento, incluindo o escritório 3D interativo que mostra cada serviço funcionando. Cada serviço também tem sua própria página, que os buscadores conseguem ler.',
+        ],
+        imageAlt: 'Página inicial da CSTI com o escritório 3D',
+        link: { href: 'https://csticonsultoria.com.br', label: 'Visitar csticonsultoria.com.br' },
+      },
+      {
+        id: 'graziago',
+        name: 'Graziago Impressões',
+        meta: ['Serviço de impressão da minha família'],
+        paragraphs: [
+          'Esta página divulga o que fazemos: impressões, fotos, convites, plastificação e outros trabalhos em papel. Para ela ficar na memória, coloquei algo para brincar: o visitante escolhe o que quer, uma impressora animada vai imprimindo e ele pode nos mandar a lista pelo WhatsApp.',
+        ],
+        imageAlt: 'Página inicial da Graziago Impressões',
+      },
+    ],
   },
   offers: {
     heading: 'O que posso fazer por você',

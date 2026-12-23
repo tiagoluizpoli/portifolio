@@ -63,7 +63,12 @@ yarn playwright install chromium   # once
 yarn test                           # Playwright and axe against the build, at desktop and phone width
 ```
 
-The tests run on the built site, so build first.
+The tests run on the built site, so build first. To check the live site's build, run both with `SITE_ENV=production`:
+the tests then expect no "noindex" and `https://tiagopoli.dev` in canonical links, the sitemap and robots.txt.
+
+Unknown addresses get `404.html`, or `pt/404.html` under `/pt/`, with status 404 (Cloudflare's `404-page`
+handling in `cloudflare.config.ts`). The link preview images and favicon in `public/` are made from the approved
+portrait, cropped and resized only.
 
 ## Deploy
 
