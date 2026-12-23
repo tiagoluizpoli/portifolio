@@ -39,18 +39,18 @@ const sheet = 'rounded-2xl shadow-[0_18px_40px_-22px_#000a]';
     </article>
     <article class="col-span-full grid grid-cols-[4fr_8fr] items-center gap-[clamp(24px,5vw,90px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-6">
       <div>
-        <h3 class="mb-2 text-[24px]">{ai.title}</h3>
+        <h3 class="mb-2">{ai.title}</h3>
         <p class={offerText}>{ai.text}</p>
       </div>
-      <figure data-reveal class="group/reader grid grid-cols-[1.18fr_1fr] items-center gap-[clamp(20px,3vw,52px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-4">
-        <div class={`${sheet} grid grid-cols-[27%_1fr] gap-x-5 gap-y-3.5 bg-linear-160 from-[#f7f8f7] to-[#e3e9ea] px-5 pt-[18px] pb-5 text-[#1c2225]`}>
+      <figure data-reveal class="group/reader grid grid-cols-[1.18fr_1fr] items-center gap-x-[clamp(20px,3vw,52px)] gap-y-5 max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-4">
+        <div class={`${sheet} @container grid grid-cols-[27%_1fr] gap-x-5 gap-y-3.5 bg-linear-160 from-[#f7f8f7] to-[#e3e9ea] px-5 pt-[18px] pb-5 text-[#1c2225]`}>
           <div class="col-span-full flex items-baseline justify-between border-b border-[#c5cdd0] pb-2.5 text-[15px]">
             <b class="font-semibold">{card.title}</b><span class="text-sm text-[#5a666c]">{card.specimen}</span>
           </div>
           <svg viewBox="0 0 60 74" aria-hidden="true" class="w-full">
             <rect width="60" height="74" rx="5" fill="#c3cbd0"></rect><circle cx="30" cy="29" r="12" fill="#8b979e"></circle><path d="M8 74c0-17 9-26 22-26s22 9 22 26z" fill="#8b979e"></path>
           </svg>
-          <dl class="grid grid-cols-2 content-center gap-x-2.5 gap-y-1.5">
+          <dl class="grid content-center @min-[21.5rem]:grid-cols-2 gap-x-2.5 gap-y-1.5">
             {
               card.fields.map(([label, value], i) => (
                 <div class:list={[readField, i === 0 && 'col-span-full']} style={`--i:${i}`}>

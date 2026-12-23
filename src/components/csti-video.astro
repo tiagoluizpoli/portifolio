@@ -12,7 +12,7 @@ interface Props {
 const { alt, labels } = Astro.props;
 ---
 
-<div data-clip class="group/clip relative aspect-[1.6] overflow-hidden rounded-[14px] bg-[#050d18]">
+<div data-clip class="group/clip relative aspect-[1.6] overflow-hidden rounded-xl bg-[#050d18]">
   <img src="/images/csti-video.webp" width="1280" height="800" alt={alt} loading="lazy" decoding="async" class="size-full object-cover" />
   <video muted loop playsinline preload="none" data-src="/videos/csti.mp4" aria-hidden="true" class="absolute inset-0 size-full object-cover"></video>
   <button
