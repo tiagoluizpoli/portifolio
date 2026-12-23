@@ -13,11 +13,15 @@ const { htmlLang: otherHtmlLang, path: otherPath } = languages[otherLang(lang)];
 
 <a
   href="#main"
-  class="fixed top-3 left-3 z-20 -translate-y-[200%] rounded-[10px] bg-ink px-[18px] py-3 font-semibold text-bg no-underline focus-visible:translate-y-0"
+  class="fixed top-3 left-3 z-30 -translate-y-[200%] rounded-[10px] bg-ink px-[18px] py-3 font-semibold text-bg no-underline focus-visible:translate-y-0"
 >
   {skip}
 </a>
-<header class="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-gutter py-[26px] text-[15px]">
+{/* Clear over the portrait at the top of the page, a solid bar once it scrolls. Without scripts it is always solid. */}
+<header
+  data-header
+  class="fixed inset-x-0 top-0 z-20 flex items-center justify-between border-b border-soft bg-bg px-gutter py-4 text-[15px] transition-[background-color,border-color,padding] duration-300 ease-settle scripted:not-data-scrolled:border-transparent scripted:not-data-scrolled:bg-transparent scripted:not-data-scrolled:py-[26px]"
+>
   <a class="font-semibold no-underline" href="#top">{hero.name}</a>
   {
     /* The same links twice: a row where there is room, a collapsed menu on narrow phones. */
@@ -58,7 +62,7 @@ const { htmlLang: otherHtmlLang, path: otherPath } = languages[otherLang(lang)];
           </summary>
           <nav
             aria-label={menu}
-            class="absolute top-full right-0 mt-4 min-w-48 rounded-[14px] bg-soft p-2 shadow-[0_18px_40px_-22px_#000a]"
+            class="absolute top-full right-0 mt-4 max-h-[calc(100dvh-5.5rem)] min-w-48 overflow-y-auto rounded-[14px] border border-dim/25 bg-soft p-2 shadow-[0_18px_40px_-22px_#000a]"
           >
             <ul class="grid text-[17px] [&_a]:block [&_a]:rounded-[9px] [&_a]:px-4 [&_a]:py-3 [&_a]:text-ink">{items}</ul>
           </nav>
@@ -69,6 +73,11 @@ const { htmlLang: otherHtmlLang, path: otherPath } = languages[otherLang(lang)];
 </header>
 
 <script>
+  const header = document.querySelector('[data-header]');
+  const mark = () => header?.toggleAttribute('data-scrolled', window.scrollY > 8);
+  mark();
+  window.addEventListener('scroll', mark, { passive: true });
+
   // Without JavaScript the menu still opens and closes by its button; this adds the other ways to close it.
   const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
   if (menu) {

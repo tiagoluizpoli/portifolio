@@ -187,6 +187,22 @@ test.describe('menu', () => {
     });
   });
 
+  test('stays at the top of the screen, solid, without covering the section it leads to', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const header = page.getByRole('banner');
+    await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    // From one section to the next, without going back up.
+    for (const id of ['work', 'experience']) {
+      await header.locator(`a[href="#${id}"]:visible`).click();
+      await expect(header).toHaveCSS('background-color', 'rgb(20, 20, 20)');
+      const bar = await header.evaluate((element) => element.getBoundingClientRect());
+      expect(bar.top).toBe(0);
+      const section = await page.locator(`#${id}`).evaluate((element) => element.getBoundingClientRect().top);
+      expect(Math.abs(section - bar.bottom)).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('glides to its sections, and jumps with reduced motion', async ({ page }) => {
     const behavior = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
     await page.goto('/');

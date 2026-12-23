@@ -99,6 +99,8 @@
   :root {
     color-scheme: dark;
     scrollbar-color: #4a4642 #141414;
+    /* The fixed header's height, so it never covers a section's start or a focused control. */
+    scroll-padding-top: 57px;
     /* Menu links glide to their section, as in the prototype; with reduced motion they jump. */
     @variant motion-safe {
       scroll-behavior: smooth;
