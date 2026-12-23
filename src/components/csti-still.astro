@@ -1,0 +1,10 @@
+---
+// The CSTI offer's picture: a still of the home page until its recording replaces the inside (#68).
+interface Props {
+  alt: string;
+}
+---
+
+<div class="relative aspect-[1.6] overflow-hidden rounded-[14px] bg-[#050d18]">
+  <img src="/images/csti.webp" width="2000" height="1250" alt={Astro.props.alt} loading="lazy" decoding="async" class="size-full object-cover" />
+</div>

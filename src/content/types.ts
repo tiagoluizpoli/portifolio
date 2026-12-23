@@ -45,10 +45,32 @@ export interface NotFoundContent {
   home: string;
 }
 
+export interface OfferContent {
+  title: string;
+  text: string;
+}
+
+// "What I can do for you": the three offers in page order, their pictures' descriptions, and the identity card,
+// a made-up document whose fields the product's form fills in.
+export interface OffersContent {
+  heading: string;
+  offers: [OfferContent, OfferContent, OfferContent];
+  alts: { board: string; phone: string; csti: string };
+  card: {
+    title: string;
+    specimen: string;
+    form: string;
+    fields: [string, string][];
+    filled: string;
+    madeUp: string;
+  };
+}
+
 export interface Content {
   shell: ShellContent;
   seo: SeoContent;
   notFound: NotFoundContent;
   hero: HeroContent;
+  offers: OffersContent;
   contact: ContactContent;
 }
