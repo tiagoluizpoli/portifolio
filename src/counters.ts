@@ -106,7 +106,7 @@ export async function cachedCounters(
   const { cache, now, ...source } = options;
   const { endpoint } = source;
   // Cache keys must be web addresses; the endpoint is part of it, so a test's fake never meets the real answer.
-  const key = `https://counters.cache/?endpoint=${encodeURIComponent(endpoint)}`;
+  const key = `https://counters.cache/?github=${encodeURIComponent(endpoint)}`;
   const stored = await cache.match(key);
   if (stored) {
     const { counters, fetchedAt } = (await stored.json()) as { counters: Counters; fetchedAt: number };
