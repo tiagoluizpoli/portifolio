@@ -1,6 +1,7 @@
 ---
 import { type Lang, languages } from '../content';
 import Contact from './contact.astro';
+import Experience from './experience.astro';
 import Footer from './footer.astro';
 import Hero from './hero.astro';
 import HowIWork from './how-i-work.astro';
@@ -37,6 +38,7 @@ const { hero, work, contact } = content;
     <Work content={work} />
     <Offers content={content.offers} />
     <HowIWork content={content.how} />
+    <Experience content={content.experience} />
     <Contact content={contact} lang={Astro.props.lang} />
   </main>
   <Footer name={hero.name} />

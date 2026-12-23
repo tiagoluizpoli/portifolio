@@ -6,6 +6,7 @@ export default {
     menu: 'Menu',
     links: [
       { href: '#work', label: 'Trabalhos' },
+      { href: '#experience', label: 'Experiência' },
       { href: '#contact', label: 'Contato' },
     ],
     otherLanguage: { label: 'EN', name: 'English' },
@@ -120,6 +121,43 @@ export default {
       opening: 'Abrindo…',
       opens: 'Escala aberta',
       error: 'Deu erro',
+    },
+  },
+  experience: {
+    heading: 'Experiência',
+    now: 'hoje',
+    jobs: [
+      {
+        company: 'Coforge',
+        role: 'Engenheiro de Software Sênior',
+        dates: 'Mar 2026 – Atual',
+        text: 'Trabalhei na migração de uma grande plataforma SaaS do .NET Framework para o .NET moderno, parte por parte e com feature flags, enquanto os clientes continuavam usando o sistema.',
+      },
+      {
+        company: 'TIVIT',
+        role: 'Engenheiro de Software Sênior',
+        dates: 'Abr 2023 – Mar 2026',
+        text: 'Liderei o desenvolvimento de uma plataforma multi-tenant de validação de identidade, prevenção a fraudes e leitura de documentos. Outro engenheiro e eu a construímos do zero e tomamos juntos as decisões técnicas.',
+      },
+      { company: 'Kronus Tecnologia', role: 'Engenheiro Full Stack, freelance', dates: '2022 – 2025' },
+      { company: 'Mobdec', role: 'Engenheiro Full Stack', dates: '2022 – 2023' },
+      { company: 'Autônomo', role: 'Desenvolvedor de software desktop', dates: '2015 – 2022' },
+    ],
+    skills: {
+      heading: 'Competências',
+      lines: [
+        ['Backend', 'Node.js, TypeScript, .NET, C#, PostgreSQL, SQL Server, MongoDB'],
+        ['Frontend', 'React, Angular, TypeScript'],
+        ['Infraestrutura', 'AWS, Docker, Terraform, CI/CD'],
+        ['IA', 'OpenAI, Azure OpenAI, Claude, leitura de documentos com Textract e Azure Document Intelligence'],
+      ],
+    },
+    education: {
+      heading: 'Formação e idiomas',
+      lines: [
+        'Tecnólogo em Análise e Desenvolvimento de Sistemas, UNIASSELVI. Disciplinas concluídas, conclusão prevista para 2027.',
+        'Português (nativo), inglês (proficiência profissional completa)',
+      ],
     },
   },
   contact: {

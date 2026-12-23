@@ -3,6 +3,7 @@ import { type Page, expect, test } from '@playwright/test';
 const pages = [
   {
     path: '/',
+    experience: 'Experience',
     heading: 'AI agents write and review the code. I set the rules and make the decisions.',
     paragraphs: [
       'Every change starts from a written spec. AI builds it, AI reviews it, and automated tests run before it ships. I designed this process and I answer for what comes out of it.',
@@ -15,10 +16,10 @@ const pages = [
     opening: 'Opening…',
     opens: 'Schedule opens',
     error: 'Gets an error',
-    contact: 'Tell me what you need.',
   },
   {
     path: '/pt/',
+    experience: 'Experiência',
     heading: 'Agentes de IA escrevem e revisam o código. Eu defino as regras e tomo as decisões.',
     paragraphs: [
       'Toda mudança começa com uma especificação escrita. A IA constrói, a IA revisa e testes automatizados rodam antes da entrega. Eu criei esse processo e respondo pelo que sai dele.',
@@ -31,7 +32,6 @@ const pages = [
     opening: 'Abrindo…',
     opens: 'Escala aberta',
     error: 'Deu erro',
-    contact: 'Me conte o que você precisa.',
   },
 ];
 
@@ -40,14 +40,14 @@ const section = (page: Page, heading: string) =>
 
 for (const p of pages) {
   test.describe(p.path, () => {
-    test('shows the approved copy right before Contact, with no links', async ({ page }) => {
+    test('shows the approved copy right before Experience, with no links', async ({ page }) => {
       await page.goto(p.path);
       const how = section(page, p.heading);
       for (const text of p.paragraphs) await expect(how.getByText(text, { exact: true })).toBeVisible();
       for (const label of p.labels) await expect(how.getByText(label, { exact: true }).first()).toBeVisible();
       await expect(how.getByRole('link')).toHaveCount(0);
       const order = await page.$$eval('main h2', (h2s) => h2s.map((h) => h.textContent));
-      expect(order.indexOf(p.heading)).toBe(order.indexOf(p.contact) - 1);
+      expect(order.indexOf(p.heading)).toBe(order.indexOf(p.experience) - 1);
     });
 
     test('starts on before and switches by mouse or touch, announcing the outcome', async ({ page, isMobile }) => {

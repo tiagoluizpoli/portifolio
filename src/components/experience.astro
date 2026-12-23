@@ -1,0 +1,106 @@
+---
+import { type Month, careerSpans } from '../content/career';
+import type { ExperienceContent } from '../content/types';
+
+interface Props {
+  content: ExperienceContent;
+}
+
+const { heading, now, jobs, skills, education } = Astro.props.content;
+
+// The timeline runs from the first role's start to today, both at build time.
+const TIMELINE_START = Date.UTC(2015, 0);
+const today = Date.now();
+const AXIS_YEARS = [2015, 2017, 2019, 2021, 2023, 2025];
+const percentAt = (time: number) => ((time - TIMELINE_START) / (today - TIMELINE_START)) * 100;
+// `monthsLater` 0 is the month's first day, 1 the day after its last.
+const monthTime = (month: Month, monthsLater: number) => {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return Date.UTC(year, monthNumber - 1 + monthsLater);
+};
+
+const rows = jobs.map((job, i) => {
+  const { start, end } = careerSpans[i];
+  const left = percentAt(monthTime(start, 0));
+  const right = end ? percentAt(monthTime(end, 1)) : 100;
+  return { ...job, bar: `left:${left.toFixed(2)}%;width:${(right - left).toFixed(2)}%` };
+});
+
+const factTitle = 'mb-3.5 text-[18px] text-ink';
+---
+
+<section id="experience" class="band-charcoal px-gutter py-room">
+  <h2 class="mb-room-title">{heading}</h2>
+  {/* Without JavaScript, or with reduced motion, the bars are drawn; the script hides them until they come into view. */}
+  <div data-career class="group/career">
+    <div aria-hidden="true" class="relative h-7 w-[44%] text-sm text-dim tabular-nums max-desk:w-full">
+      {AXIS_YEARS.map((year) => <span class="absolute max-desk:even:hidden" style={`left:${percentAt(Date.UTC(year, 0)).toFixed(2)}%`}>{year}</span>)}
+      <span class="absolute right-0">{now}</span>
+    </div>
+    {
+      rows.map(({ company, role, dates, text, bar }) => (
+        <article
+          class:list={[
+            'grid grid-cols-[44%_1fr_1.7fr] items-start gap-x-[clamp(20px,3vw,48px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-2 max-desk:py-3.5',
+            text ? 'py-3' : 'py-[7px]',
+          ]}
+        >
+          <div aria-hidden="true" class:list={['relative bg-soft', text ? 'h-8 rounded-[9px] max-desk:h-[30px]' : 'h-[26px] rounded-lg']}>
+            <i
+              data-bar
+              class:list={[
+                'absolute inset-y-0 rounded-[inherit] [clip-path:inset(0)] group-data-[reveal=done]/career:transition-[clip-path] group-data-[reveal=done]/career:duration-1200 group-data-[reveal=done]/career:ease-settle group-data-[reveal=waiting]/career:[clip-path:inset(0_100%_0_0)]',
+                text ? 'bg-mark' : 'bg-[color-mix(in_srgb,var(--color-mark)_45%,var(--color-soft))]',
+              ]}
+              style={bar}
+            />
+          </div>
+          <div class:list={[!text && 'col-span-2 flex flex-wrap items-baseline gap-x-4 max-desk:col-span-1']}>
+            <h3 class:list={[!text && 'text-[17px]']}>{company}</h3>
+            <p class="text-[15px] text-dim [word-spacing:.02em]">
+              {role}
+              {text ? <br /> : ' · '}
+              {dates}
+            </p>
+          </div>
+          {text && <p class="text-[16px] text-body">{text}</p>}
+        </article>
+      ))
+    }
+  </div>
+  <div class="mt-[clamp(36px,3.4vw,54px)] grid grid-cols-[3fr_2fr] gap-[clamp(28px,5vw,90px)] text-[16px] text-body max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-7">
+    <div>
+      <h3 class={factTitle}>{skills.heading}</h3>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5">
+        {
+          skills.lines.map(([area, list]) => (
+            <>
+              <dt class="text-dim">{area}</dt>
+              <dd>{list}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </div>
+    <div>
+      <h3 class={factTitle}>{education.heading}</h3>
+      {education.lines.map((line) => <p class="[&+p]:mt-3">{line}</p>)}
+    </div>
+  </div>
+</section>
+
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const career of document.querySelectorAll<HTMLElement>('[data-career]')) {
+      career.dataset.reveal = 'waiting';
+      new IntersectionObserver(
+        ([entry], observer) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          career.dataset.reveal = 'done';
+        },
+        { threshold: 0.3 },
+      ).observe(career);
+    }
+  }
+</script>
