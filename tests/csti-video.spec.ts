@@ -32,7 +32,7 @@ for (const { path, alt, pause, play } of pages) {
   test(`${path}: muted, plays while visible, and stays paused once paused`, async ({ page }) => {
     await page.goto(path);
     const video = clip(page);
-    await expect(page.getByRole('img', { name: alt })).toBeAttached();
+    await expect(page.locator('[data-clip]').getByRole('img', { name: alt })).toBeAttached();
     await video.scrollIntoViewIfNeeded();
     expect(await video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(true);
     await expect.poll(() => paused(page)).toBe(false);
@@ -87,7 +87,7 @@ test.describe('without JavaScript', () => {
   test('shows the still image and no button', async ({ page }) => {
     const seen = videoRequests(page);
     await page.goto('/');
-    const still = page.getByRole('img', { name: pages[0].alt });
+    const still = page.locator('[data-clip]').getByRole('img', { name: pages[0].alt });
     await still.scrollIntoViewIfNeeded();
     await expect(still).toBeVisible();
     expect(await still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
