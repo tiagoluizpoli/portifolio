@@ -1,6 +1,7 @@
 ---
 // The CSTI offer's picture: a recording of the live site's opening over its still. The still is all a visitor
-// sees without JavaScript; the video loads only once they get near it.
+// sees without JavaScript; the video loads only once they get near it. The still is the video's own first frame, so
+// nothing moves when it starts.
 import type { OffersContent } from '../content/types';
 
 interface Props {
@@ -12,7 +13,7 @@ const { alt, labels } = Astro.props;
 ---
 
 <div data-clip class="group/clip relative aspect-[1.6] overflow-hidden rounded-[14px] bg-[#050d18]">
-  <img src="/images/csti.webp" width="2000" height="1250" alt={alt} loading="lazy" decoding="async" class="size-full object-cover" />
+  <img src="/images/csti-video.webp" width="1280" height="800" alt={alt} loading="lazy" decoding="async" class="size-full object-cover" />
   <video muted loop playsinline preload="none" data-src="/videos/csti.mp4" aria-hidden="true" class="absolute inset-0 size-full object-cover"></video>
   <button
     type="button"
