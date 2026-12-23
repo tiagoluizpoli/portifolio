@@ -66,11 +66,30 @@ export interface OffersContent {
   };
 }
 
+// One row of the timeline. Only the roles told in full (Coforge, TIVIT) have `text`; the others are one line.
+export interface JobContent {
+  company: string;
+  role: string;
+  dates: string;
+  text?: string;
+}
+
+// Experience: the career timeline in page order (newest first, matching `careerSpans`), then skills and education.
+export interface ExperienceContent {
+  heading: string;
+  /** The timeline's right end, today. */
+  now: string;
+  jobs: [JobContent, JobContent, JobContent, JobContent, JobContent];
+  skills: { heading: string; lines: [area: string, list: string][] };
+  education: { heading: string; lines: string[] };
+}
+
 export interface Content {
   shell: ShellContent;
   seo: SeoContent;
   notFound: NotFoundContent;
   hero: HeroContent;
   offers: OffersContent;
+  experience: ExperienceContent;
   contact: ContactContent;
 }

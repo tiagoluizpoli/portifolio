@@ -4,7 +4,10 @@ export default {
   shell: {
     skip: 'Skip to content',
     menu: 'Menu',
-    links: [{ href: '#contact', label: 'Contact' }],
+    links: [
+      { href: '#experience', label: 'Experience' },
+      { href: '#contact', label: 'Contact' },
+    ],
     otherLanguage: { label: 'PT', name: 'Português' },
   },
   seo: {
@@ -61,6 +64,43 @@ export default {
       ],
       filled: 'Filled in from the document',
       madeUp: 'Made-up document and data',
+    },
+  },
+  experience: {
+    heading: 'Experience',
+    now: 'now',
+    jobs: [
+      {
+        company: 'Coforge',
+        role: 'Senior Software Engineer',
+        dates: 'Mar 2026 – Present',
+        text: 'Worked on moving a large SaaS platform from .NET Framework to modern .NET, piece by piece behind feature flags, while customers kept using it.',
+      },
+      {
+        company: 'TIVIT',
+        role: 'Senior Software Engineer',
+        dates: 'Apr 2023 – Mar 2026',
+        text: 'Led the development of a multi-tenant platform for identity checks, fraud prevention and document reading. One other engineer and I built it from scratch and made the technical decisions together.',
+      },
+      { company: 'Kronus Tecnologia', role: 'Full Stack Engineer, freelance', dates: '2022 – 2025' },
+      { company: 'Mobdec', role: 'Full Stack Engineer', dates: '2022 – 2023' },
+      { company: 'Self-employed', role: 'Desktop software developer', dates: '2015 – 2022' },
+    ],
+    skills: {
+      heading: 'Skills',
+      lines: [
+        ['Backend', 'Node.js, TypeScript, .NET, C#, PostgreSQL, SQL Server, MongoDB'],
+        ['Frontend', 'React, Angular, TypeScript'],
+        ['Infrastructure', 'AWS, Docker, Terraform, CI/CD'],
+        ['AI', 'OpenAI, Azure OpenAI, Claude, document reading with Textract and Azure Document Intelligence'],
+      ],
+    },
+    education: {
+      heading: 'Education and languages',
+      lines: [
+        'Associate Degree in Systems Analysis and Development, UNIASSELVI. Coursework completed, degree expected in 2027.',
+        'Portuguese (native), English (full professional)',
+      ],
     },
   },
   contact: {
