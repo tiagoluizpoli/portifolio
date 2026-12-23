@@ -1,13 +1,15 @@
 ---
 import { type ContactSettings, LINKEDIN_URL } from '../contact';
+import type { Lang } from '../content';
 import type { ContactApp, ContactContent } from '../content/types';
 
 interface Props {
   content: ContactContent;
+  lang: Lang;
 }
 
-const { content } = Astro.props;
-const { heading, text, apps } = content;
+const { content, lang } = Astro.props;
+const { heading, text, apps, downloadCv } = content;
 const { email, whatsapp }: ContactSettings = __CONTACT__;
 const hrefs: Record<ContactApp, string> = { email: `mailto:${email}`, whatsapp: `https://wa.me/${whatsapp}` };
 
@@ -38,6 +40,9 @@ const link = 'underline decoration-current/45 decoration-1 underline-offset-[6px
         ))
       }
     </p>
-    <p class="mt-[26px]"><a class={link} href={LINKEDIN_URL}>LinkedIn</a></p>
+    <p class="mt-[26px] flex flex-wrap items-center gap-x-7 gap-y-3.5">
+      <a class={link} href={LINKEDIN_URL}>LinkedIn</a>
+      <a class={link} href={`/cv/${lang}`}>{downloadCv}</a>
+    </p>
   </div>
 </section>

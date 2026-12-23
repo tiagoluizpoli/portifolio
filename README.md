@@ -70,6 +70,13 @@ Unknown addresses get `404.html`, or `pt/404.html` under `/pt/`, with status 404
 handling in `cloudflare.config.ts`). The link preview images and favicon in `public/` are made from the approved
 portrait, cropped and resized only.
 
+## CVs
+
+`/cv/en` and `/cv/pt` stream `cv/cv-en.pdf` and `cv/cv-pt.pdf` from the private R2 bucket `portfolio` (binding
+`CV` in `cloudflare.config.ts`), read on every request. To replace a CV, upload a file under the same key: the next
+download serves it, with no deploy. Anything else under `/cv/` is a 404. Locally the route reads Cloudflare's
+simulated R2 in `.cloudflare/state`; `tests/cv.spec.ts` puts small fake PDFs there, never the real files.
+
 ## Deploy
 
 Nobody deploys by hand. `.github/workflows/ci.yml` runs lint, type check, build and tests on every push and pull

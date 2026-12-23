@@ -24,6 +24,7 @@ export default {
     lead: 'Sometimes that means building something new. Sometimes the right tool already exists, and I help you put it to work.',
     portraitAlt: 'Portrait of Tiago Poli',
     getInTouch: 'Get in touch',
+    downloadCv: 'Download CV',
     intro:
       'I work on the backend, the frontend and the infrastructure, so you talk to the same person from the first idea to the running system. I use AI agents every day, with clear specs, automated tests and review before anything ships. I answer for the result.',
     counters: {
@@ -165,5 +166,6 @@ export default {
       { app: 'email', label: 'Send an email' },
       { app: 'whatsapp', label: 'WhatsApp' },
     ],
+    downloadCv: 'Download CV',
   },
 } satisfies Content;
