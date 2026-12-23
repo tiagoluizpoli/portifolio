@@ -27,10 +27,15 @@ const { hero, work, contact } = content;
         class="inline-flex min-h-[46px] items-center rounded-[10px] bg-ink px-[22px] text-base font-semibold text-bg no-underline transition-colors hover:bg-mark"
         href="#contact">{hero.getInTouch}</a
       >
+      <a
+        slot="actions"
+        class="underline decoration-current/45 decoration-1 underline-offset-[6px] hover:decoration-current"
+        href={`/cv/${Astro.props.lang}`}>{hero.downloadCv}</a
+      >
     </Hero>
     <Work content={work} />
     <Offers content={content.offers} />
-    <Contact content={contact} />
+    <Contact content={contact} lang={Astro.props.lang} />
   </main>
   <Footer name={hero.name} />
 </Layout>

@@ -7,6 +7,7 @@ export interface HeroContent {
   lead: string;
   portraitAlt: string;
   getInTouch: string;
+  downloadCv: string;
   intro: string;
   counters: {
     since: string;
@@ -32,6 +33,7 @@ export interface ContactContent {
   text: string;
   /** Labels in the order the buttons appear: the first is the language's preferred app. */
   apps: [{ app: ContactApp; label: string }, { app: ContactApp; label: string }];
+  downloadCv: string;
 }
 
 export type WorkProjectId = 'church' | 'csti' | 'graziago';

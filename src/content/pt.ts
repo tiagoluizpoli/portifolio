@@ -23,6 +23,7 @@ export default {
     lead: 'Às vezes, isso significa criar algo novo. Às vezes, a ferramenta certa já existe, e eu ajudo a colocá-la em uso.',
     portraitAlt: 'Retrato de Tiago Poli',
     getInTouch: 'Fale comigo',
+    downloadCv: 'Baixar currículo',
     intro:
       'Trabalho no backend, no frontend e na infraestrutura, então você fala com a mesma pessoa da primeira ideia ao sistema funcionando. Uso agentes de IA todos os dias, com especificações claras, testes automatizados e revisão antes de qualquer entrega. Quem responde pelo resultado sou eu.',
     counters: {
@@ -109,5 +110,6 @@ export default {
       { app: 'whatsapp', label: 'Chamar no WhatsApp' },
       { app: 'email', label: 'Enviar email' },
     ],
+    downloadCv: 'Baixar currículo',
   },
 } satisfies Content;

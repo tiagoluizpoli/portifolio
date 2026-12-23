@@ -6,10 +6,10 @@
   "packageManager": "yarn@1.22.22",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "cf workers types && astro check && astro build",
     "preview": "astro preview",
     "lint": "biome check .",
-    "typecheck": "astro check",
+    "typecheck": "cf workers types && astro check",
     "test": "playwright test",
     "prepare": "husky"
   },
