@@ -83,6 +83,10 @@ for (const { path, heading, offers, firstText, card, name, filled, madeUp, pause
 
       await figure.getByRole('button', { name: pause }).press('Enter');
       const time = () => figure.locator('[data-to="0"]').evaluate((el) => Number(el.getAnimations()[0].currentTime));
+      // A pause settles on the next frame.
+      await figure.locator('[data-to="0"]').evaluate(async (el) => {
+        await el.getAnimations()[0].ready;
+      });
       const stopped = await time();
       await page.waitForTimeout(500);
       expect(await time()).toBe(stopped);
