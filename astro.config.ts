@@ -18,7 +18,9 @@ async function countersForBuild(): Promise<Counters> {
     console.log('Counters: from GitHub.');
     return counters;
   } catch (error) {
-    console.log(`Counters: saved numbers from src/content/counters.json (${(error as Error).message})`);
+    // Only src/counters.ts's fixed messages, which never hold the token.
+    const { message } = error as Error;
+    console.log(`Counters: saved numbers from src/content/counters.json (${message})`);
     return saved;
   }
 }

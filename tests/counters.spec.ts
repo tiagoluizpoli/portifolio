@@ -3,6 +3,7 @@ import { type Server, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { type Page, expect, test } from '@playwright/test';
 import { type CounterCache, FAKE_GITHUB_HEADER, cachedCounters, fetchCounters } from '../src/counters';
+import { builtCounters } from './built-counters';
 
 // A fake GitHub GraphQL endpoint. Each path is a scenario, so parallel tests never share an answer.
 // `/ok-*` answers like GitHub; `/error-*` with a 500; `/broken-*` with malformed data; `/slow-*` never answers.
@@ -50,6 +51,8 @@ test.beforeAll(async () => {
 
 test.afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
+type Counts = Awaited<ReturnType<typeof builtCounters>>;
+
 const scenario = (kind: 'ok' | 'error' | 'broken' | 'slow') => `${fake}/${kind}-${randomUUID()}`;
 const hitsOf = (endpoint: string) => hits.get(new URL(endpoint).pathname) ?? 0;
 
@@ -73,6 +76,17 @@ test.describe('the counter module', () => {
     const endpoint = scenario('ok');
     await expect(fetchCounters({ endpoint })).rejects.toThrow();
     expect(hitsOf(endpoint)).toBe(0);
+  });
+
+  test('a token with a line break fails without the token in the message, and spaces around it are ignored', async () => {
+    const token = 'fake-stand-in\nsecret-part';
+    const error: unknown = await fetchCounters({ endpoint: scenario('ok'), token }).catch((caught) => caught);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).not.toContain('secret-part');
+    expect(await fetchCounters({ endpoint: scenario('ok'), token: ' fake\n' })).toEqual({
+      allTimeContributions: 3345,
+      activeDaysLastYear: 3,
+    });
   });
 
   test('keeps a good answer for an hour, and never keeps a failure', async () => {
@@ -113,12 +127,18 @@ test.describe('the counters on the page', () => {
     {
       path: '/',
       fresh: ['3,345 GitHub contributions', 'Active on GitHub on 3 days in the last year'],
-      saved: ['7,871 GitHub contributions', 'Active on GitHub on 219 days in the last year'],
+      saved: ({ contributions, activeDays }: Counts) => [
+        `${contributions} GitHub contributions`,
+        `Active on GitHub on ${activeDays} days in the last year`,
+      ],
     },
     {
       path: '/pt/',
       fresh: ['3.345 contribuições no GitHub', '3 dias ativos no GitHub no último ano'],
-      saved: ['7.871 contribuições no GitHub', '219 dias ativos no GitHub no último ano'],
+      saved: ({ contributions, activeDays }: Counts) => [
+        `${contributions} contribuições no GitHub`,
+        `${activeDays} dias ativos no GitHub no último ano`,
+      ],
     },
   ]) {
     test(`${path} updates from the function`, async ({ page }) => {
@@ -127,20 +147,22 @@ test.describe('the counters on the page', () => {
       for (const text of fresh) await expect(page.getByText(text, { exact: true })).toBeVisible();
     });
 
-    test(`${path} keeps the saved numbers when GitHub fails`, async ({ page }) => {
+    test(`${path} keeps the built numbers when GitHub fails`, async ({ page, request }) => {
+      const counts = await builtCounters(request, path);
       await useFake(page, scenario('error'));
       const answer = functionAnswer(page);
       await page.goto(path);
       expect((await answer).ok()).toBe(false);
-      for (const text of saved) await expect(page.getByText(text, { exact: true })).toBeVisible();
+      for (const text of saved(counts)) await expect(page.getByText(text, { exact: true })).toBeVisible();
     });
   }
 
-  test('without a token the function fails, and the page keeps the saved numbers', async ({ page }) => {
+  test('without a token the function fails, and the page keeps the built numbers', async ({ page, request }) => {
+    const { contributions } = await builtCounters(request, '/');
     const answer = functionAnswer(page);
     await page.goto('/');
     expect((await answer).ok()).toBe(false);
-    await expect(page.getByText('7,871 GitHub contributions', { exact: true })).toBeVisible();
+    await expect(page.getByText(`${contributions} GitHub contributions`, { exact: true })).toBeVisible();
   });
 });
 

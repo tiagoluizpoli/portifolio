@@ -13,10 +13,11 @@ export const GET: APIRoute = async ({ request }) => {
   const fake = LOCAL_HOSTS.has(hostname) ? request.headers.get(FAKE_GITHUB_HEADER) : null;
   // Cloudflare's own cache for this location; the DOM types don't know `default`.
   const { default: cache } = caches as CacheStorage & { default: Cache };
+  const token = fake ? 'fake' : getSecret('COUNTERS_GITHUB_TOKEN');
   try {
     const counters = await cachedCounters({
       endpoint: fake ?? GITHUB_GRAPHQL,
-      token: fake ? 'fake' : getSecret('COUNTERS_GITHUB_TOKEN'),
+      token,
       cache,
       now: Date.now,
     });
