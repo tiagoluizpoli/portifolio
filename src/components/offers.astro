@@ -1,0 +1,97 @@
+---
+import type { OffersContent } from '../content/types';
+import CstiStill from './csti-still.astro';
+
+interface Props {
+  content: OffersContent;
+}
+
+const { heading, offers, alts, card } = Astro.props.content;
+const [product, website, ai] = offers;
+
+const offerTitle = 'mt-[22px] mb-2';
+const offerText = 'max-w-[60ch] text-[16px] text-body';
+// Blue marks what was read. Without JavaScript, or with reduced motion, the card stays in its finished state;
+// the script below empties it ("waiting") and fills it ("done") once it comes into view.
+const readField =
+  'rounded-md px-[7px] py-1 shadow-[inset_0_0_0_1.5px_#2f6690] bg-[#2f669014] group-data-[fill=waiting]/reader:bg-transparent group-data-[fill=waiting]/reader:shadow-[inset_0_0_0_1.5px_transparent] group-data-[fill=done]/reader:transition-[box-shadow,background-color] group-data-[fill=done]/reader:duration-300 group-data-[fill=done]/reader:delay-[calc(.2s+var(--i)*.65s)]';
+const formValue =
+  'block rounded-[7px] bg-[#eceae6] px-2.5 py-[5px] group-data-[fill=waiting]/reader:text-transparent group-data-[fill=done]/reader:transition-colors group-data-[fill=done]/reader:duration-[350ms] group-data-[fill=done]/reader:delay-[calc(.5s+var(--i)*.65s)]';
+const sheet = 'rounded-2xl shadow-[0_18px_40px_-22px_#000a]';
+---
+
+<section class="band-stone px-gutter py-room">
+  <h2 class="mb-room-title">{heading}</h2>
+  <div class="grid grid-cols-2 gap-x-[clamp(24px,3.4vw,60px)] gap-y-[clamp(48px,5vw,84px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-12">
+    <article>
+      <div class="relative aspect-[1.6]">
+        <img src="/images/church-board.webp" width="2200" height="1375" alt={alts.board} loading="lazy" decoding="async" class="absolute top-0 left-0 w-[87%] rounded-xl" />
+        <img src="/images/church-phone.webp" width="780" height="1688" alt={alts.phone} loading="lazy" decoding="async" class="absolute right-0 bottom-0 w-[23%] rounded-xl shadow-[0_0_0_5px_var(--color-bg)]" />
+      </div>
+      <h3 class={offerTitle}>{product.title}</h3>
+      <p class={offerText}>{product.text}</p>
+    </article>
+    <article>
+      <CstiStill alt={alts.csti} />
+      <h3 class={offerTitle}>{website.title}</h3>
+      <p class={offerText}>{website.text}</p>
+    </article>
+    <article class="col-span-full grid grid-cols-[4fr_8fr] items-center gap-[clamp(24px,5vw,90px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-6">
+      <div>
+        <h3 class="mb-2 text-[24px]">{ai.title}</h3>
+        <p class={offerText}>{ai.text}</p>
+      </div>
+      <figure data-reader class="group/reader grid grid-cols-[1.18fr_1fr] items-center gap-[clamp(20px,3vw,52px)] max-desk:grid-cols-[minmax(0,1fr)] max-desk:gap-4">
+        <div class={`${sheet} grid grid-cols-[27%_1fr] gap-x-5 gap-y-3.5 bg-linear-160 from-[#f7f8f7] to-[#e3e9ea] px-5 pt-[18px] pb-5 text-[#1c2225]`}>
+          <div class="col-span-full flex items-baseline justify-between border-b border-[#c5cdd0] pb-2.5 text-[15px]">
+            <b class="font-semibold">{card.title}</b><span class="text-sm text-[#5a666c]">{card.specimen}</span>
+          </div>
+          <svg viewBox="0 0 60 74" aria-hidden="true" class="w-full">
+            <rect width="60" height="74" rx="5" fill="#c3cbd0"></rect><circle cx="30" cy="29" r="12" fill="#8b979e"></circle><path d="M8 74c0-17 9-26 22-26s22 9 22 26z" fill="#8b979e"></path>
+          </svg>
+          <dl class="grid grid-cols-2 content-center gap-x-2.5 gap-y-1.5">
+            {
+              card.fields.map(([label, value], i) => (
+                <div class:list={[readField, i === 0 && 'col-span-full']} style={`--i:${i}`}>
+                  <dt class="text-[12.5px] leading-[1.3] text-[#5a666c]">{label}</dt>
+                  <dd class="text-[15px] leading-[1.35] font-medium">{value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class={`${sheet} grid gap-[9px] bg-[#fbfaf8] px-5 py-[18px] text-[15px] text-[#1a1917]`}>
+          <b class="font-semibold">{card.form}</b>
+          {
+            card.fields.map(([label, value], i) => (
+              <div style={`--i:${i}`}>
+                <small class="block text-[13px] leading-normal text-[#5a5650]">{label}</small>
+                <span class={formValue}>{value}</span>
+              </div>
+            ))
+          }
+          <p class="mt-0.5 text-sm font-semibold text-[#2f6690] group-data-[fill=waiting]/reader:opacity-0 group-data-[fill=done]/reader:transition-opacity group-data-[fill=done]/reader:duration-400 group-data-[fill=done]/reader:delay-[3s]">
+            {card.filled}
+          </p>
+        </div>
+        <figcaption class="col-span-full text-sm text-dim">{card.madeUp}</figcaption>
+      </figure>
+    </article>
+  </div>
+</section>
+
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const reader of document.querySelectorAll<HTMLElement>('[data-reader]')) {
+      reader.dataset.fill = 'waiting';
+      new IntersectionObserver(
+        ([entry], observer) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          reader.dataset.fill = 'done';
+        },
+        { threshold: 0.3 },
+      ).observe(reader);
+    }
+  }
+</script>
