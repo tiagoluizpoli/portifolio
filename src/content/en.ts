@@ -103,6 +103,24 @@ export default {
       madeUp: 'Made-up document and data',
     },
   },
+  how: {
+    heading: 'AI agents write and review the code. I set the rules and make the decisions.',
+    paragraphs: [
+      'Every change starts from a written spec. AI builds it, AI reviews it, and automated tests run before it ships. I designed this process and I answer for what comes out of it.',
+      'A real example: while working on Church’s speed, an agent noticed that if two leaders opened the same new schedule at the same moment, one of them would get an error. The product hadn’t even been released. The agent brought the decision to me, and the fix came with a test that recreates that exact moment.',
+      'I run my work and my life with AI every day.',
+    ],
+    example: {
+      leaders: ['Leader 1', 'Leader 2'],
+      schedule: 'New schedule',
+      same: 'Opened at the same moment',
+      before: 'Before',
+      after: 'After the fix',
+      opening: 'Opening…',
+      opens: 'Schedule opens',
+      error: 'Gets an error',
+    },
+  },
   contact: {
     heading: 'Tell me what you need.',
     text: 'Hiring for your team, or looking for someone to take on a project? Either is a good reason to write.',

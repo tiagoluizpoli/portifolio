@@ -3,6 +3,7 @@ import { type Lang, languages } from '../content';
 import Contact from './contact.astro';
 import Footer from './footer.astro';
 import Hero from './hero.astro';
+import HowIWork from './how-i-work.astro';
 import Layout from './layout.astro';
 import Offers from './offers.astro';
 import SeoHead from './seo-head.astro';
@@ -35,6 +36,7 @@ const { hero, work, contact } = content;
     </Hero>
     <Work content={work} />
     <Offers content={content.offers} />
+    <HowIWork content={content.how} />
     <Contact content={contact} lang={Astro.props.lang} />
   </main>
   <Footer name={hero.name} />

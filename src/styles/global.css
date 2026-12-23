@@ -25,6 +25,29 @@
   --breakpoint-menu: 390px;
   /* The portrait's short zoom-out on load; use it as `motion-safe:animate-settle`. */
   --animate-settle: settle 1.8s var(--ease-settle);
+  /* The Church example's dots, each running along its wire to the schedule. */
+  --animate-wire-l: wire-l 1.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+  --animate-wire-r: wire-r 1.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+  @keyframes wire-l {
+    from {
+      left: 0;
+      opacity: 1;
+    }
+    to {
+      left: calc(100% - 12px);
+      opacity: 1;
+    }
+  }
+  @keyframes wire-r {
+    from {
+      right: 0;
+      opacity: 1;
+    }
+    to {
+      right: calc(100% - 12px);
+      opacity: 1;
+    }
+  }
   @keyframes settle {
     from {
       scale: 1.035;
@@ -32,6 +55,12 @@
     }
   }
 }
+
+/* The Church example's states, from its radios, so they work without JavaScript: `running` while it plays, then
+   `fixed` (after the fix) or `failed` (before). */
+@custom-variant running (&:where([data-clash][data-run] *));
+@custom-variant fixed (&:where([data-clash]:not([data-run]):has([value=after]:checked) *));
+@custom-variant failed (&:where([data-clash]:not([data-run]):has([value=before]:checked) *));
 
 /* Bands re-point the same tokens, so a section's utilities keep working on charcoal or light stone. */
 @utility band-charcoal {

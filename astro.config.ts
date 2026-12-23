@@ -3,11 +3,26 @@ import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { readContactSettings } from './src/contact';
+import saved from './src/content/counters.json' with { type: 'json' };
+import { type Counters, GITHUB_GRAPHQL, fetchCounters } from './src/counters';
 import { NOINDEX_HEADER, isNoindex, siteFor } from './src/site';
 
 const site = siteFor(process.env.SITE_ENV);
 // Fails the build here, before any page renders, when a contact setting is missing or malformed.
 const contact = readContactSettings(process.env);
+
+// A build never depends on GitHub: without a token, or when GitHub fails, it uses the saved numbers.
+async function countersForBuild(): Promise<Counters> {
+  try {
+    const counters = await fetchCounters({ endpoint: GITHUB_GRAPHQL, token: process.env.COUNTERS_GITHUB_TOKEN });
+    console.log('Counters: from GitHub.');
+    return counters;
+  } catch (error) {
+    console.log(`Counters: saved numbers from src/content/counters.json (${(error as Error).message})`);
+    return saved;
+  }
+}
+const counters = await countersForBuild();
 
 export default defineConfig({
   site,
@@ -17,7 +32,10 @@ export default defineConfig({
   session: false,
   // pt/404.astro must become pt/404.html, the file Cloudflare serves for unknown addresses under /pt/.
   build: { format: 'preserve' },
-  vite: { plugins: [tailwindcss()], define: { __CONTACT__: JSON.stringify(contact) } },
+  vite: {
+    plugins: [tailwindcss()],
+    define: { __CONTACT__: JSON.stringify(contact), __COUNTERS__: JSON.stringify(counters) },
+  },
   integrations: [
     {
       name: 'noindex-headers',
