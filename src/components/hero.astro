@@ -1,5 +1,4 @@
 ---
-import counters from '../content/counters.json';
 import type { HeroContent } from '../content/types';
 
 interface Props {
@@ -11,8 +10,16 @@ const { content, htmlLang } = Astro.props;
 const { title, headline, lead, portraitAlt, intro } = content;
 const { since, allTimeContributions, activeDaysLastYear } = content.counters;
 const { format } = new Intl.NumberFormat(htmlLang);
-const allTimeCount = format(counters.allTimeContributions);
-const activeDaysCount = format(counters.activeDaysLastYear);
+// Numbers from the build (src/counters.ts, or the saved file); the script below swaps in fresh ones.
+const numbered = (name: keyof typeof __COUNTERS__, text: (count: string) => string) => {
+  const MARK = '\u0000';
+  const [before, after] = text(MARK).split(MARK);
+  return { name, before, after, count: format(__COUNTERS__[name]) };
+};
+const counted = [
+  numbered('allTimeContributions', allTimeContributions),
+  numbered('activeDaysLastYear', activeDaysLastYear),
+];
 
 // Web-sized copies of the approved portrait (resized and compressed only), 3344 × 1882 originally.
 const PORTRAIT_WIDTHS = [800, 1280, 1920, 2600];
@@ -56,7 +63,22 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
   <p class="max-w-[58ch] text-body">{intro}</p>
   <ul class="-ml-[calc(var(--spacing-gutter)*0.435)] text-[15px] leading-[1.9] text-dim tabular-nums max-desk:ml-0">
     <li>{since}</li>
-    <li>{allTimeContributions(allTimeCount)}</li>
-    <li>{activeDaysLastYear(activeDaysCount)}</li>
+    {counted.map(({ name, before, after, count }) => <li>{before}<span data-counter={name}>{count}</span>{after}</li>)}
   </ul>
 </div>
+
+<script>
+  // Fresh numbers from the counter function; on any failure the page keeps the ones it has.
+  async function refresh() {
+    const response = await fetch('/api/counters');
+    // Read even a failure's body: an unread one keeps the request open.
+    const counters: Record<string, unknown> = await response.json();
+    if (!response.ok) return;
+    const { format } = new Intl.NumberFormat(document.documentElement.lang);
+    for (const span of document.querySelectorAll<HTMLElement>('[data-counter]')) {
+      const value = counters[span.dataset.counter ?? ''];
+      if (Number.isInteger(value)) span.textContent = format(value as number);
+    }
+  }
+  refresh().catch(() => {});
+</script>

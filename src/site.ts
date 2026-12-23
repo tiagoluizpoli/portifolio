@@ -22,6 +22,9 @@ export const NOINDEX_HEADER = { name: 'X-Robots-Tag', value: 'noindex' } as cons
 
 /** Function routes return their response through this, so the test address keeps "noindex" on every response. */
 export function withSiteHeaders(response: Response): Response {
-  if (isNoindex(import.meta.env.SITE)) response.headers.set(NOINDEX_HEADER.name, NOINDEX_HEADER.value);
-  return response;
+  if (!isNoindex(import.meta.env.SITE)) return response;
+  // A copy, because a response from Cloudflare's cache or fetch has headers that can't be changed.
+  const copy = new Response(response.body, response);
+  copy.headers.set(NOINDEX_HEADER.name, NOINDEX_HEADER.value);
+  return copy;
 }
