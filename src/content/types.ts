@@ -53,6 +53,17 @@ export interface WorkContent {
   projects: WorkProject[];
 }
 
+// What a search result and a shared link show; the title is the Hero's name and title.
+export interface SeoContent {
+  description: string;
+  imageAlt: string;
+}
+
+export interface NotFoundContent {
+  text: string;
+  home: string;
+}
+
 export interface OfferContent {
   title: string;
   text: string;
@@ -76,6 +87,8 @@ export interface OffersContent {
 
 export interface Content {
   shell: ShellContent;
+  seo: SeoContent;
+  notFound: NotFoundContent;
   hero: HeroContent;
   work: WorkContent;
   offers: OffersContent;

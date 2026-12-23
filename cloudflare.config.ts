@@ -8,5 +8,7 @@ export default defineConfig({
     domains: ['develop.tiagopoli.dev'],
     workersDev: false,
     previewUrls: false,
+    // Unknown addresses get the nearest 404.html with status 404: pt/404.html under /pt/, 404.html elsewhere.
+    assets: { notFoundHandling: '404-page' },
   },
 });

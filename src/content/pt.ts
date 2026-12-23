@@ -10,6 +10,12 @@ export default {
     ],
     otherLanguage: { label: 'EN', name: 'English' },
   },
+  seo: {
+    description:
+      'Engenheiro de software sênior em backend, frontend e infraestrutura. Veja meus trabalhos e fale comigo.',
+    imageAlt: 'Tiago Poli, Engenheiro de Software Sênior',
+  },
+  notFound: { text: 'Essa página não existe.', home: 'Ir para o início' },
   hero: {
     name: 'Tiago Poli',
     title: 'Engenheiro de Software Sênior',
