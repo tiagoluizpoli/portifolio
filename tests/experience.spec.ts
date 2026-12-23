@@ -92,6 +92,23 @@ for (const { path, heading, jobs, dates, coforge, tivit, now, skills, skill, edu
   });
 }
 
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  for (const { path, jobs, dates, coforge } of pages) {
+    test(`${path} shows the roles, their dates and text, and the bars drawn`, async ({ page }) => {
+      await page.goto(path);
+      const band = section(page);
+      await expect(band.locator('article h3')).toHaveText(jobs);
+      for (const date of dates) await expect(band.getByText(date)).toBeVisible();
+      await expect(band.getByText(coforge)).toBeVisible();
+      const clips = await band
+        .locator('[data-bar]')
+        .evaluateAll((els) => els.map((el) => getComputedStyle(el).clipPath));
+      expect(clips).toEqual(jobs.map(() => 'inset(0px)'));
+    });
+  }
+});
+
 test('draws the bars to scale, with the current role reaching today', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

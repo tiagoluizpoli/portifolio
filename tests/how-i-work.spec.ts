@@ -35,6 +35,9 @@ const pages = [
   },
 ];
 
+// How long the example's dots run (1.3 s in the section's script), with room to spare.
+const RUN_MS = 1500;
+
 const section = (page: Page, heading: string) =>
   page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: heading }) });
 
@@ -51,17 +54,21 @@ for (const p of pages) {
     });
 
     test('starts on before and switches by mouse or touch, announcing the outcome', async ({ page, isMobile }) => {
+      // "Opening…" shows only while the dots run, so the test moves the page's clock itself.
+      await page.clock.install();
       await page.goto(p.path);
       const how = section(page, p.heading);
       const group = how.getByRole('radiogroup', { name: p.labels[3] });
       await expect(group.getByRole('radio', { name: p.before })).toBeChecked();
       await how.scrollIntoViewIfNeeded();
+      await page.clock.runFor(RUN_MS);
       await expect(how.getByText(p.error, { exact: true })).toBeVisible();
 
       const after = group.getByText(p.after, { exact: true });
       await (isMobile ? after.tap() : after.click());
       await expect(group.getByRole('radio', { name: p.after })).toBeChecked();
       await expect(how.getByText(p.opening, { exact: true }).first()).toBeVisible();
+      await page.clock.runFor(RUN_MS);
       await expect(how.getByRole('status')).toHaveText(`${p.labels[0]}: ${p.opens}. ${p.labels[1]}: ${p.opens}.`);
       await expect(how.getByText(p.error, { exact: true })).toBeHidden();
       await expect(how.getByText(p.opening, { exact: true })).toHaveCount(2);

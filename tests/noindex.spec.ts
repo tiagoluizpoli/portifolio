@@ -7,15 +7,18 @@ test('every response carries "noindex" on the test address only, and robots.txt 
   page,
   request,
 }) => {
-  const responses: { url: string; robots: string | null }[] = [];
-  page.on('response', async (response) => {
-    responses.push({ url: response.url(), robots: await response.headerValue('x-robots-tag') });
+  // Each handler reads its header asynchronously; keep the reads, so none is still running at the check.
+  const reads: Promise<{ url: string; robots: string | null }>[] = [];
+  page.on('response', (response) => {
+    const url = response.url();
+    reads.push(response.headerValue('x-robots-tag').then((robots) => ({ url, robots })));
   });
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.goto('/pt/', { waitUntil: 'networkidle' });
 
   const robots = await request.get('/robots.txt');
   const missing = await request.get('/no-such-page');
+  const responses = await Promise.all(reads);
   responses.push(
     { url: robots.url(), robots: robots.headers()['x-robots-tag'] ?? null },
     { url: missing.url(), robots: missing.headers()['x-robots-tag'] ?? null },

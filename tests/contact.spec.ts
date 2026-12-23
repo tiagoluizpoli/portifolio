@@ -37,3 +37,17 @@ for (const { path, first, heading, order } of pages) {
     );
   });
 }
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  for (const { path, heading } of pages) {
+    test(`${path} shows the contact text and links`, async ({ page }) => {
+      await page.goto(path);
+      const contact = page.locator('#contact');
+      await expect(contact.getByRole('heading', { level: 2, name: heading })).toBeVisible();
+      await expect(contact.locator('p').first()).toHaveText(/\S/);
+      await expect(contact.getByRole('link')).toHaveCount(4);
+      for (const link of await contact.getByRole('link').all()) await expect(link).toBeVisible();
+    });
+  }
+});

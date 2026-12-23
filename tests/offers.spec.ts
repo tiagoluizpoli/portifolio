@@ -53,7 +53,10 @@ for (const { path, heading, offers, firstText, card, name, filled, madeUp } of p
       // Later sections (How I work, Experience) sit between it and Contact, the last h2.
       expect(order.indexOf(heading)).toBeGreaterThan(-1);
       expect(order.indexOf(heading)).toBeLessThan(order.length - 1);
-      for (const img of await offersBand.getByRole('img').all()) await expect(img).toHaveAttribute('alt', /\S/);
+      // Every picture, so an empty alt (which drops it from the img role) still fails.
+      const images = offersBand.locator('img');
+      await expect(images).not.toHaveCount(0);
+      for (const img of await images.all()) await expect(img).toHaveAttribute('alt', /\S/);
     });
 
     test('marks the identity card as made up, with the brief labels', async ({ page }) => {

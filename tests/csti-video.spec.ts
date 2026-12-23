@@ -17,6 +17,17 @@ const videoRequests = (page: Page) => {
 // The still keeps the description; the video over it is decoration with its own button.
 const clip = (page: Page) => page.locator('video');
 const paused = (page: Page) => clip(page).evaluate((video: HTMLVideoElement) => video.paused);
+const time = (page: Page) => clip(page).evaluate((video: HTMLVideoElement) => video.currentTime);
+// Playing means the picture moves, not just that the element says so.
+const expectPlaying = async (page: Page) => {
+  const start = await time(page);
+  await expect.poll(() => time(page)).toBeGreaterThan(start);
+};
+// Scrolling can glide, so wait until the video is really out of view.
+const scrollAway = async (page: Page) => {
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(clip(page)).not.toBeInViewport();
+};
 
 test('the video is not requested on load, and is once the visitor gets near it', async ({ page }) => {
   const seen = videoRequests(page);
@@ -35,7 +46,7 @@ for (const { path, alt, pause, play } of pages) {
     await expect(page.locator('[data-clip]').getByRole('img', { name: alt })).toBeAttached();
     await video.scrollIntoViewIfNeeded();
     expect(await video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(true);
-    await expect.poll(() => paused(page)).toBe(false);
+    await expectPlaying(page);
 
     // Keyboard: focus the button and press Enter.
     const button = page.getByRole('button', { name: pause });
@@ -45,28 +56,30 @@ for (const { path, alt, pause, play } of pages) {
     await expect(page.getByRole('button', { name: play })).toBeVisible();
 
     // Scrolling away and back doesn't restart it.
-    await page.evaluate(() => scrollTo(0, 0));
+    await scrollAway(page);
     await video.scrollIntoViewIfNeeded();
+    const stopped = await time(page);
     await page.waitForTimeout(500);
     expect(await paused(page)).toBe(true);
+    expect(await time(page)).toBe(stopped);
 
     await page.getByRole('button', { name: play }).press('Space');
-    await expect.poll(() => paused(page)).toBe(false);
+    await expectPlaying(page);
   });
 }
 
 test('plays when the visitor jumps straight to it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await clip(page).evaluate((video) => video.scrollIntoView());
-  await expect.poll(() => paused(page)).toBe(false);
+  await clip(page).evaluate((video) => video.scrollIntoView({ behavior: 'instant' }));
+  await expectPlaying(page);
 });
 
 test('pauses while scrolled out of view', async ({ page }) => {
   await page.goto('/');
   await clip(page).scrollIntoViewIfNeeded();
-  await expect.poll(() => paused(page)).toBe(false);
-  await page.evaluate(() => scrollTo(0, 0));
+  await expectPlaying(page);
+  await scrollAway(page);
   await expect.poll(() => paused(page)).toBe(true);
 });
 
@@ -79,6 +92,7 @@ test.describe('reduced motion', () => {
     await expect(page.getByRole('button', { name: play })).toBeVisible();
     await page.waitForTimeout(500);
     expect(await paused(page)).toBe(true);
+    expect(await time(page)).toBe(0);
   });
 });
 
