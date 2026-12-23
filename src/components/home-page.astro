@@ -4,6 +4,7 @@ import Contact from './contact.astro';
 import Footer from './footer.astro';
 import Hero from './hero.astro';
 import Layout from './layout.astro';
+import Offers from './offers.astro';
 import SiteHeader from './site-header.astro';
 
 interface Props {
@@ -24,6 +25,7 @@ const { hero, contact } = content;
         href="#contact">{hero.getInTouch}</a
       >
     </Hero>
+    <Offers content={content.offers} />
     <Contact content={contact} />
   </main>
   <Footer name={hero.name} />
