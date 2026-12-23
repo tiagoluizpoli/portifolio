@@ -34,8 +34,21 @@ export interface ContactContent {
   apps: [{ app: ContactApp; label: string }, { app: ContactApp; label: string }];
 }
 
+// What a search result and a shared link show; the title is the Hero's name and title.
+export interface SeoContent {
+  description: string;
+  imageAlt: string;
+}
+
+export interface NotFoundContent {
+  text: string;
+  home: string;
+}
+
 export interface Content {
   shell: ShellContent;
+  seo: SeoContent;
+  notFound: NotFoundContent;
   hero: HeroContent;
   contact: ContactContent;
 }

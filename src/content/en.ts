@@ -7,6 +7,12 @@ export default {
     links: [{ href: '#contact', label: 'Contact' }],
     otherLanguage: { label: 'PT', name: 'Português' },
   },
+  seo: {
+    description:
+      'Senior software engineer working across backend, frontend and infrastructure. See my work and get in touch.',
+    imageAlt: 'Tiago Poli, Senior Software Engineer',
+  },
+  notFound: { text: "This page doesn't exist.", home: 'Go to the home page' },
   hero: {
     name: 'Tiago Poli',
     title: 'Senior Software Engineer',

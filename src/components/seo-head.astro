@@ -1,0 +1,48 @@
+---
+import { LINKEDIN_URL } from '../contact';
+import { type Lang, languages } from '../content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { content } = languages[lang];
+const { hero, seo } = content;
+const url = (path: string) => new URL(path, Astro.site).href;
+const title = `${hero.name} · ${hero.title}`;
+const canonical = url(languages[lang].path);
+const image = url(`/images/preview-${lang}.jpg`);
+const ogLocale = { en: 'en_US', pt: 'pt_BR' }[lang];
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: hero.name,
+  jobTitle: hero.title,
+  url: canonical,
+  image,
+  sameAs: [LINKEDIN_URL],
+};
+// Escape "<" so no text in the data can close the script tag.
+const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
+---
+
+<meta name="description" content={seo.description} />
+<link rel="canonical" href={canonical} />
+{
+  Object.values(languages).map((l) => (
+    <link rel="alternate" hreflang={l.htmlLang} href={url(l.path)} />
+  ))
+}
+<link rel="alternate" hreflang="x-default" href={url(languages.en.path)} />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={seo.description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={seo.imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" set:html={personJson} />

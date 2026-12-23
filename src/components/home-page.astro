@@ -4,6 +4,7 @@ import Contact from './contact.astro';
 import Footer from './footer.astro';
 import Hero from './hero.astro';
 import Layout from './layout.astro';
+import SeoHead from './seo-head.astro';
 import SiteHeader from './site-header.astro';
 
 interface Props {
@@ -15,6 +16,7 @@ const { hero, contact } = content;
 ---
 
 <Layout htmlLang={htmlLang} title={`${hero.name} · ${hero.title}`}>
+  <SeoHead slot="head" lang={Astro.props.lang} />
   <SiteHeader lang={Astro.props.lang} />
   <main id="main">
     <Hero content={hero} htmlLang={htmlLang}>
