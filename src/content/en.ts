@@ -43,6 +43,7 @@ export default {
       phone: 'Church on a phone: a volunteer’s next shift',
       csti: 'CSTI home page with the 3D office',
     },
+    video: { pause: 'Pause video', play: 'Play video' },
     card: {
       title: 'Identity card',
       specimen: 'Specimen',

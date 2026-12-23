@@ -1,12 +1,12 @@
 ---
 import type { OffersContent } from '../content/types';
-import CstiStill from './csti-still.astro';
+import CstiVideo from './csti-video.astro';
 
 interface Props {
   content: OffersContent;
 }
 
-const { heading, offers, alts, card } = Astro.props.content;
+const { heading, offers, alts, video, card } = Astro.props.content;
 const [product, website, ai] = offers;
 
 const offerTitle = 'mt-[22px] mb-2';
@@ -32,7 +32,7 @@ const sheet = 'rounded-2xl shadow-[0_18px_40px_-22px_#000a]';
       <p class={offerText}>{product.text}</p>
     </article>
     <article>
-      <CstiStill alt={alts.csti} />
+      <CstiVideo alt={alts.csti} labels={video} />
       <h3 class={offerTitle}>{website.title}</h3>
       <p class={offerText}>{website.text}</p>
     </article>

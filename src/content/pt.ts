@@ -43,6 +43,7 @@ export default {
       phone: 'Church no celular: próxima escala do voluntário',
       csti: 'Página inicial da CSTI com o escritório 3D',
     },
+    video: { pause: 'Pausar vídeo', play: 'Reproduzir vídeo' },
     card: {
       title: 'RG',
       specimen: 'Modelo',
