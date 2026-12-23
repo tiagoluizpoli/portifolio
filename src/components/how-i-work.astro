@@ -13,10 +13,14 @@ const said = (second: string) => `${leaders[0]}: ${opens}. ${leaders[1]}: ${seco
 // The radios drive the look (the `fixed` and `failed` variants in global.css), so the finished state shows
 // without JavaScript; the script below only plays the dots (`running`) and announces the outcome.
 const choice =
-  'cursor-pointer rounded-[9px] px-4 py-2 text-[15px] font-semibold text-dim transition-colors duration-250 has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-mark';
-const wire = 'relative h-0.5 rounded-xs bg-soft max-desk:hidden';
+  'cursor-pointer rounded-[9px] px-4 py-2 text-[15px] font-semibold text-dim transition-colors duration-250 not-has-checked:hover:text-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-mark';
+const wire = 'relative h-0.5 rounded-xs bg-dim/35 max-desk:hidden';
 const dot = 'absolute -top-[5px] size-3 rounded-full bg-mark opacity-0';
 const waiting = 'hidden text-dim running:inline';
+// On phones each leader gets a short upright line, over its name, up to the schedule card above.
+const rise = 'absolute bottom-full h-10 w-0.5 rounded-xs bg-dim/35 desk:hidden';
+const riser = 'absolute -left-[5px] bottom-0 size-3 rounded-full bg-mark opacity-0 running:animate-wire-up';
+const arrived = 'fixed:bottom-[calc(100%-12px)] fixed:opacity-100';
 // The schedule's day cells; every third one is filled in once a leader opens it.
 const SCHEDULE_CELLS = 20;
 ---
@@ -34,9 +38,10 @@ const SCHEDULE_CELLS = 20;
       <label class={choice}><input type="radio" name="clash" value="after" class="sr-only" />{after}</label>
     </div>
     <div
-      class="mt-[34px] grid grid-cols-2 items-center gap-5 desk:grid-cols-[minmax(96px,auto)_1fr_minmax(120px,190px)_1fr_minmax(96px,auto)] desk:gap-3.5"
+      class="mt-[34px] grid grid-cols-2 items-center gap-5 max-desk:gap-y-10 desk:grid-cols-[minmax(96px,auto)_1fr_minmax(120px,clamp(140px,14vw,190px))_1fr_minmax(96px,auto)] desk:gap-3.5"
     >
-      <div class="grid gap-1 text-[16px]">
+      <div class="relative grid gap-1 text-[16px]">
+        <i class={`${rise} left-4`} aria-hidden="true"><i class={`${riser} ${arrived} failed:bottom-[calc(100%-12px)] failed:opacity-100`}></i></i>
         <b class="font-semibold">{leaders[0]}</b>
         <span class="min-h-[1.6em] text-[15px]"><span class={waiting}>{opening}</span><span class="running:hidden">{opens}</span></span>
       </div>
@@ -48,9 +53,13 @@ const SCHEDULE_CELLS = 20;
         </span>
       </div>
       <i
-        class={`${wire} failed:bg-[repeating-linear-gradient(90deg,var(--color-bad)_0_6px,transparent_6px_12px)]`}
+        class={`${wire} failed:bg-transparent failed:bg-[repeating-linear-gradient(90deg,var(--color-bad)_0_6px,transparent_6px_12px)]`}
       ><i class={`${dot} right-0 running:animate-wire-r fixed:right-[calc(100%-12px)] fixed:opacity-100 failed:right-[45%] failed:bg-bad failed:opacity-100`}></i></i>
-      <div class="grid gap-1 text-right text-[16px]">
+      <div class="relative grid gap-1 text-right text-[16px]">
+        <i
+          class={`${rise} right-4 failed:bg-transparent failed:bg-[repeating-linear-gradient(180deg,var(--color-bad)_0_6px,transparent_6px_12px)]`}
+          aria-hidden="true"
+        ><i class={`${riser} ${arrived} failed:bottom-[30%] failed:bg-bad failed:opacity-100`}></i></i>
         <b class="font-semibold">{leaders[1]}</b>
         <span class="min-h-[1.6em] text-[15px]"
           ><span class={waiting}>{opening}</span><span class="hidden fixed:inline">{opens}</span><span class="hidden font-semibold text-bad failed:inline">{error}</span></span

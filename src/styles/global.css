@@ -28,6 +28,8 @@
   /* The Church example's dots, each running along its wire to the schedule. */
   --animate-wire-l: wire-l 1.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
   --animate-wire-r: wire-r 1.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+  /* The same run upright, for the phone layout's shorter lines. */
+  --animate-wire-up: wire-up 1.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
   @keyframes wire-l {
     from {
       left: 0;
@@ -45,6 +47,16 @@
     }
     to {
       right: calc(100% - 12px);
+      opacity: 1;
+    }
+  }
+  @keyframes wire-up {
+    from {
+      bottom: 0;
+      opacity: 1;
+    }
+    to {
+      bottom: calc(100% - 12px);
       opacity: 1;
     }
   }
