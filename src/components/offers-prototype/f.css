@@ -9,6 +9,12 @@
   .set {
     color: var(--color-ink);
   }
+  .offer:has([value="book"]:checked) [data-scene="book"],
+  .offer:has([value="orders"]:checked) [data-scene="orders"],
+  .offer:has([value="site"]:checked) [data-scene="site"],
+  .offer:has([value="shop"]:checked) [data-scene="shop"] {
+    visibility: inherit;
+  }
   /* The surface, lit from above the display. */
   .room {
     --wall: #e2e8e8;
@@ -18,13 +24,9 @@
       content: none;
     }
   }
-  [data-scene="csti"] .room {
+  .room[data-room="sites"] {
     --wall: #e2e4e6;
     --deep: #bdc2c8;
-  }
-  [data-scene="graziago"] .room {
-    --wall: #e0e7df;
-    --deep: #b9c8bc;
   }
   .room[data-room="ai"] {
     --wall: #e6e4e0;
@@ -143,6 +145,32 @@
     }
   }
 
+  /* A phone that changes sides passes over the window, and both under the new scene's words. */
+  [data-room="system"] .stack {
+    @apply isolate;
+    [data-ghost]:not([data-ghost="phone"], [data-ghost="photo"]) {
+      @apply -z-1;
+    }
+  }
+
+  /* The invented businesses: a phone and a window, also in ems. */
+  .ex {
+    font-size: var(--s);
+    @apply flex h-full flex-col gap-6 leading-[1.4];
+    .handset {
+      @apply rounded-[2em];
+      box-shadow: 0 0 0 0.38em #15161a, 0 0 0 0.44em #ffffff40, 0 26px 44px -10px #0009;
+    }
+    .window {
+      @apply rounded-[0.8em];
+      box-shadow: 0 0 0 1px #0000001f, 0 2px 4px #0000001a, 0 26px 44px -22px #0009;
+    }
+    .finger {
+      @apply pointer-events-none absolute top-0 left-0 z-1 size-[2.4em] rounded-full border-2 border-white bg-black/35 opacity-0;
+      box-shadow: 0 2px 8px #0006;
+    }
+  }
+
   /* Every example is a button; the one on screen is filled, and its fill shows how far it has played. */
   .picker label {
     @apply isolate min-h-11 overflow-hidden rounded-[10px] bg-ink/7 px-3.5 py-1.5 text-[15px] leading-tight text-ink hover:bg-ink/14 active:bg-ink/20 has-checked:transition-none has-focus-visible:outline-ink;
@@ -213,11 +241,11 @@
     .offer > .picker {
       @apply grid;
       gap: calc(var(--u) * 0.01);
-      margin: calc(var(--u) * 0.018) 0 calc(var(--u) * 0.06);
+      margin: calc(var(--u) * 0.018) 0 calc(var(--u) * 0.0475);
       label {
         @apply py-0;
         font-size: max(15px, var(--u) * 0.034);
-        min-height: calc(var(--u) * 0.0887);
+        min-height: calc(var(--u) * 0.0795);
       }
     }
     .offer:has([name="offer"]:checked) > .picker label:has(:checked) {
@@ -246,8 +274,8 @@
     .text {
       @apply z-2 col-start-2 row-start-2 row-end-[-1] self-start;
       margin-top: calc(var(--u) + clamp(16px, 2.2svh, 28px));
-      width: calc(var(--u) * 1.6);
-      transition: opacity 0.5s 0.55s, visibility 0s;
+      width: calc(var(--u) * 1.5);
+      transition: opacity 0.5s 0.55s, visibility 0s, translate 0.95s cubic-bezier(0.6, 0, 0.12, 1);
       p {
         @apply max-w-[82ch] text-[clamp(16px,1.12vw,20px)] leading-[1.5] text-body;
       }
@@ -274,6 +302,30 @@
       .left {
         height: var(--u);
       }
+    }
+    .ex {
+      --s: calc(var(--u) * 0.034);
+      --pw: calc(var(--high) * 0.462);
+      @apply grid gap-x-[calc(var(--u)*0.05)];
+      height: var(--high);
+      .handset {
+        height: var(--high);
+      }
+      .window {
+        height: var(--u);
+      }
+    }
+    .book {
+      grid-template-columns: var(--pw) minmax(0, 1fr);
+    }
+    .orders,
+    .site,
+    .shop {
+      grid-template-columns: minmax(0, 1fr) var(--pw);
+    }
+    /* Under the window, which is on the phone's right here. */
+    .offer:has([value="book"]:checked) .text {
+      translate: calc(var(--high) * 0.462 + var(--u) * 0.05) 0;
     }
     [data-offer="ai"] .text {
       width: calc((100cqw - 2 * var(--spacing-gutter) - var(--list) - var(--between)) * 0.47);
@@ -329,17 +381,33 @@
         @apply block;
       }
     }
-    [data-offer="ai"] {
+    .offer:not(:has(.devices)) {
       > .picker {
-        @apply flex flex-wrap;
+        @apply row-start-2 mb-5 flex flex-wrap self-auto;
+      }
+      > .set {
+        @apply row-start-3;
       }
       /* The page's own surface: there is no picture here to give it another. */
       .room {
         @apply bg-bg bg-none pt-6 pb-16;
       }
     }
+    .stack {
+      @apply w-full;
+    }
     .pause {
       @apply size-11 bg-ink/10 text-ink focus-visible:outline-current;
+    }
+    .ex {
+      --s: 14px;
+      @apply w-full max-w-[640px] gap-5;
+      .handset {
+        @apply mx-1.5;
+      }
+      .window {
+        @apply grow;
+      }
     }
     .ai-scene {
       --s: 15px;
@@ -361,9 +429,21 @@
     }
   }
 }
+/* Wide enough for the phone and the window side by side, still in the phone layout's order and text size. */
+@media (600px <= width < 1120px) {
+  .offers-look[data-look="f"] .ex {
+    @apply grid max-w-none gap-x-7;
+    &.book {
+      grid-template-columns: 17em minmax(0, 1fr);
+    }
+    &:not(.book) {
+      grid-template-columns: minmax(0, 1fr) 17em;
+    }
+  }
+}
 @media (width < 600px) {
   /* Above the examples' names, which can fill the gap beside the phone. */
-  .offers-look[data-look="f"] .offer:not([data-offer="ai"]) .pause {
+  .offers-look[data-look="f"] .offer:has(.devices) .pause {
     @apply right-auto bottom-36 left-gutter;
   }
 }

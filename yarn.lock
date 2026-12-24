@@ -568,10 +568,30 @@
   dependencies:
     tslib "^2.4.0"
 
+"@fontsource-variable/archivo@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/archivo/-/archivo-5.3.1.tgz#aa2c9bc25035c27a91a917248190ff6ea145990d"
+  integrity sha512-kslyKExv7f1/M2puYDcNKh7cqWIBkkjKguP4cX2luuXuAW4Ogzz9DFvm6g8p92sozdTBUaxum0KNyrLvZt+DYg==
+
+"@fontsource-variable/familjen-grotesk@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/familjen-grotesk/-/familjen-grotesk-5.3.1.tgz#27e059be9da123b18e5b5cbbafccc4115b4bbec6"
+  integrity sha512-BePmNYuVVU2kAVccQLLwEFksm/yCPQr8AElWWJ8Jt/O7sU+tTLNFRBpru4wd5JzGTLvh3jULAQ6dCsY08+t+eA==
+
+"@fontsource-variable/gabarito@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/gabarito/-/gabarito-5.3.1.tgz#ab51b5fbefbce0b91e2a91a6ca8a23963d630f1b"
+  integrity sha512-jQLTDOGzJ/45XxKIVjtjzznNn9Q2f5X8LAYkFTrjP0jPd9BYL6RAxTkbLUCQ6r5S0z0Ebmvjqw9654qzN96EHQ==
+
 "@fontsource-variable/hanken-grotesk@^5.3.1":
   version "5.3.1"
   resolved "https://registry.yarnpkg.com/@fontsource-variable/hanken-grotesk/-/hanken-grotesk-5.3.1.tgz#c7d5703afa475ccc181f89235a80cded5f0ee93a"
   integrity sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA==
+
+"@fontsource-variable/instrument-sans@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/instrument-sans/-/instrument-sans-5.3.1.tgz#8da08fbe73e953d973e8271b5fbe4b438e7eae61"
+  integrity sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A==
 
 "@img/colour@^1.1.0":
   version "1.1.0"

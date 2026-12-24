@@ -46,6 +46,347 @@ function press(add: Add, button: HTMLElement, pointer: HTMLElement, from: number
 }
 
 const POP = 'cubic-bezier(.2,1.25,.4,1)';
+const TRAVEL = 520;
+const PRESS = 140;
+
+/** A finger, or a pointer by its tip, goes to each target and presses it at its time. */
+function point(add: Add, hand: HTMLElement, stops: [target: HTMLElement, at: number][], tip = false) {
+  const home = hand.getBoundingClientRect();
+  const spots = stops.map(([target, at]) => {
+    const box = target.getBoundingClientRect();
+    const x = box.left + box.width / 2 - home.left - (tip ? 0 : home.width / 2);
+    const y = box.top + box.height / 2 - home.top - (tip ? 0 : home.height / 2);
+    return { at, translate: `${x}px ${y}px`, near: `${x + 40}px ${y + 60}px` };
+  });
+  const [{ at: first, near }] = spots;
+  const steps: Parameters<Add>[1] = [
+    [first - PRESS - TRAVEL, { opacity: 0, translate: near, scale: 1, easing: FLIGHT }],
+  ];
+  spots.forEach(({ at, translate }, i) => {
+    const next = spots[i + 1];
+    steps.push(
+      [at - PRESS, { opacity: 1, translate, scale: 1 }],
+      [at, { opacity: 1, translate, scale: 0.8 }],
+      [at + PRESS, { opacity: 1, translate, scale: 1 }],
+      next
+        ? [next.at - PRESS - TRAVEL, { opacity: 1, translate, scale: 1, easing: FLIGHT }]
+        : [at + 500, { opacity: 0, translate, scale: 1 }],
+    );
+  });
+  add(hand, steps);
+}
+
+/** Something that looks like another until `at`, and like itself from then on. */
+function become(add: Add, element: HTMLElement, like: HTMLElement, at: number) {
+  const look = (of: HTMLElement) => {
+    const { backgroundColor, color } = getComputedStyle(of);
+    return { backgroundColor, color };
+  };
+  add(element, [
+    [at, look(like)],
+    [at + 200, look(element)],
+  ]);
+}
+
+/** An empty box lifts off `source`, at its size, and grows into its own place. */
+function land(add: Add, box: HTMLElement, source: DOMRect, at: number, took: number) {
+  const to = box.getBoundingClientRect();
+  const { borderRadius } = getComputedStyle(box);
+  const there = { translate: `${source.left - to.left}px ${source.top - to.top}px` };
+  const size = ({ width, height }: DOMRect) => ({ width: `${width}px`, height: `${height}px` });
+  add(box, [
+    [at, { opacity: 0, ...there, ...size(source), borderRadius }],
+    [at + 120, { opacity: 1, ...there, ...size(source), borderRadius, easing: FLIGHT }],
+    [at + took, { opacity: 1, translate: '0px 0px', ...size(to), borderRadius }],
+  ]);
+}
+
+/** A phone shakes for a moment. */
+function buzz(add: Add, phone: HTMLElement, at: number) {
+  const shakes = [3, -3, 3, -3, 2, -2].map((x, i): [number, Keyframe] => [at + i * 55, { translate: `${x}px 0` }]);
+  add(phone, [[at - 1, { translate: '0 0' }], ...shakes, [at + 330, { translate: '0 0' }]]);
+}
+
+/** A button that is there from `from` until it is pressed. */
+function button(add: Add, element: HTMLElement, from: number, press: number) {
+  add(element, [
+    [from, { opacity: 0, scale: 1 }],
+    [from + 350, { opacity: 1, scale: 1 }],
+    [press - PRESS, { opacity: 1, scale: 1 }],
+    [press, { opacity: 1, scale: 0.97 }],
+    [press + PRESS, { opacity: 1, scale: 1 }],
+    [press + 400, { opacity: 0, scale: 1 }],
+  ]);
+}
+
+// A customer picks what, when and at what time; the visit lands in the week and its hour is struck off.
+SCENES.book = {
+  length: 11_000,
+  frames(find, add) {
+    const SERVICE = 1600;
+    const DAY = 2600;
+    const TIME = 3900;
+    const BOOK = 5000;
+    const service = find('[data-service="1"]');
+    const day = find('[data-day="4"]');
+    const time = find('[data-time="14:30"]');
+    const press = find('[data-press]');
+    point(add, find('[data-finger]'), [
+      [service, SERVICE],
+      [day, DAY],
+      [time, TIME],
+      [press, BOOK],
+    ]);
+    become(add, service, find('[data-service="0"]'), SERVICE);
+    become(add, day, find('[data-day="3"]'), DAY);
+    const { backgroundColor, color } = getComputedStyle(find('[data-time="10:30"]'));
+    const free = { backgroundColor, color, textDecorationColor: 'transparent' };
+    const plum = getComputedStyle(service);
+    const picked = { ...free, backgroundColor: plum.backgroundColor, color: plum.color };
+    const struck = getComputedStyle(time);
+    add(time, [
+      [TIME, free],
+      [TIME + 200, picked],
+      [BOOK + 250, picked],
+      [BOOK + 600, { backgroundColor: struck.backgroundColor, color: struck.color, textDecorationColor: struck.color }],
+    ]);
+    add(press, [
+      [500, { opacity: 0, scale: 1 }],
+      [850, { opacity: 0.3, scale: 1 }],
+      [TIME, { opacity: 0.3, scale: 1 }],
+      [TIME + 250, { opacity: 1, scale: 1 }],
+      [BOOK - PRESS, { opacity: 1, scale: 1 }],
+      [BOOK, { opacity: 1, scale: 0.97 }],
+      [BOOK + PRESS, { opacity: 1, scale: 1 }],
+      [BOOK + 450, { opacity: 0, scale: 1 }],
+    ]);
+    land(add, find('[data-land]'), time.getBoundingClientRect(), BOOK + 250, 1150);
+    add(find('[data-carried]'), [
+      [BOOK + 250, { opacity: 1 }],
+      [BOOK + 1150, { opacity: 1 }],
+      [BOOK + 1400, { opacity: 0 }],
+    ]);
+  },
+};
+
+// The order is dragged to the last stage, and the customer's phone buzzes with the news.
+SCENES.orders = {
+  length: 10_000,
+  frames(find, add) {
+    const GRAB = 2100;
+    const DROP = 3700;
+    const NEWS = 4300;
+    const card = find('[data-moved]');
+    const pointer = find('[data-pointer]');
+    const to = card.getBoundingClientRect();
+    const from = find('[data-part="c1"]').getBoundingClientRect();
+    const own = find('[data-part="c2"]').getBoundingClientRect();
+    const x = from.left - own.left;
+    const start = `${x}px 0`;
+    const half = `${x * 0.45}px -${to.height * 0.09}px`;
+    const flat = '0 0 0 0 #0000';
+    const lifted = '0 24px 34px -12px #000c';
+    add(card, [
+      [660, { opacity: 0, translate: start, rotate: '0deg', scale: 1, boxShadow: flat, zIndex: 1 }],
+      [1010, { opacity: 1, translate: start, rotate: '0deg', scale: 1, boxShadow: flat, zIndex: 1 }],
+      [GRAB, { opacity: 1, translate: start, rotate: '0deg', scale: 1, boxShadow: flat, zIndex: 1 }],
+      [
+        GRAB + 220,
+        { opacity: 1, translate: start, rotate: '-2deg', scale: 1.04, boxShadow: lifted, zIndex: 1, easing: 'ease-in' },
+      ],
+      [
+        2900,
+        { opacity: 1, translate: half, rotate: '3deg', scale: 1.04, boxShadow: lifted, zIndex: 1, easing: 'ease-out' },
+      ],
+      [
+        DROP - 120,
+        { opacity: 1, translate: '0 0', rotate: '1deg', scale: 1.04, boxShadow: lifted, zIndex: 1, easing: 'ease-out' },
+      ],
+      [DROP + 160, { opacity: 1, translate: '0 0', rotate: '0deg', scale: 1, boxShadow: flat, zIndex: 1 }],
+    ]);
+    // The pointer holds the card by its middle all the way.
+    const home = pointer.getBoundingClientRect();
+    const px = to.left + to.width * 0.6 - home.left;
+    const py = to.top + to.height * 0.45 - home.top;
+    const at = (dx: number, dy = 0) => `${px + dx}px ${py + dy}px`;
+    add(pointer, [
+      [GRAB - 750, { opacity: 0, translate: at(x + 60, 90), scale: 1, easing: FLIGHT }],
+      [GRAB - 120, { opacity: 1, translate: at(x), scale: 1 }],
+      [GRAB, { opacity: 1, translate: at(x), scale: 0.86 }],
+      [GRAB + 220, { opacity: 1, translate: at(x), scale: 0.86, easing: 'ease-in' }],
+      [2900, { opacity: 1, translate: at(x * 0.45, -to.height * 0.09), scale: 0.86, easing: 'ease-out' }],
+      [DROP - 120, { opacity: 1, translate: at(0), scale: 0.86 }],
+      [DROP + 60, { opacity: 1, translate: at(0), scale: 1, easing: FLIGHT }],
+      [DROP + 700, { opacity: 0, translate: at(30, 50), scale: 1 }],
+    ]);
+    for (const [i, when] of [
+      [1, GRAB + 500],
+      [2, DROP],
+    ]) {
+      add(find(`[data-after="${i}"]`), [
+        [when, { opacity: 0 }],
+        [when + 200, { opacity: 1 }],
+      ]);
+      add(find(`[data-before="${i}"]`), [
+        [when, { opacity: 1 }],
+        [when + 200, { opacity: 0 }],
+      ]);
+    }
+
+    buzz(add, find('.handset'), NEWS);
+    add(find('[data-working]'), [
+      [500, { opacity: 0, translate: '0 0' }],
+      [850, { opacity: 1, translate: '0 0' }],
+      [NEWS + 200, { opacity: 1, translate: '0 0', easing: FLIGHT }],
+      [NEWS + 650, { opacity: 0, translate: '0 -100%' }],
+    ]);
+    add(find('[data-ready]'), [
+      [NEWS + 300, { opacity: 0, translate: '0 100%', easing: 'cubic-bezier(.16,1,.3,1)' }],
+      [NEWS + 1000, { opacity: 1, translate: '0 0' }],
+    ]);
+    add(find('[data-line="1"]'), [
+      [NEWS + 500, { scale: '1 0', easing: FLIGHT }],
+      [NEWS + 1000, { scale: '1 1' }],
+    ]);
+    const dot = find('[data-dot="2"]');
+    add(dot, [
+      [NEWS + 950, { backgroundColor: '#cfd4d3', scale: 1 }],
+      [NEWS + 1080, { backgroundColor: getComputedStyle(dot).backgroundColor, scale: 1.3 }],
+      [NEWS + 1350, { backgroundColor: getComputedStyle(dot).backgroundColor, scale: 1 }],
+    ]);
+    add(find('[data-done="2"]'), [
+      [NEWS + 980, { opacity: 0 }],
+      [NEWS + 1100, { opacity: 1 }],
+    ]);
+    add(find('[data-when="2"]'), [
+      [NEWS + 1050, { opacity: 0 }],
+      [NEWS + 1350, { opacity: 1 }],
+    ]);
+  },
+};
+
+const RISE = 'cubic-bezier(.16,1,.3,1)';
+
+// An outline is drawn and turns into the finished site on both screens; then a visitor writes, and the owner gets it.
+SCENES.site = {
+  length: 13_000,
+  frames(find, add) {
+    const DRAWN = 450;
+    const SEND = 7900;
+    const all = (selector: string) => [...find('.ex').querySelectorAll<HTMLElement>(selector)];
+    const later = (element: Element) => (element.closest('.handset') ? 220 : 0);
+    // Lines of the outline are drawn one by one, and each goes as its part of the page comes.
+    const drawn = { '.window': 0, '.handset': 0 };
+    for (const wire of all('[data-wire]')) {
+      const screen = wire.closest('.handset') ? '.handset' : '.window';
+      const at = DRAWN + drawn[screen]++ * 80;
+      const gone = Number(wire.dataset.wire) + later(wire);
+      add(wire, [
+        [at, { opacity: 0, clipPath: 'inset(0 100% 0 0)', easing: RISE }],
+        [at + 500, { opacity: 1, clipPath: 'inset(0 0% 0 0)' }],
+        [gone, { opacity: 1, clipPath: 'inset(0 0% 0 0)' }],
+        [gone + 260, { opacity: 0, clipPath: 'inset(0 0% 0 0)' }],
+      ]);
+    }
+    for (const sheet of all('[data-sheet]')) {
+      const { backgroundColor } = getComputedStyle(sheet);
+      add(sheet, [
+        // The browser's page is over a white window, and must not hide what it is turning from.
+        [
+          2500 + later(sheet),
+          { backgroundColor: sheet.matches('.handset') ? '#ffffff' : '#ffffff00', easing: 'ease-in-out' },
+        ],
+        [3500 + later(sheet), { backgroundColor }],
+      ]);
+    }
+    all('[data-rise]').forEach((word, i) => {
+      const at = 1900 + later(word) + i * 55;
+      add(word, [
+        [at, { clipPath: 'inset(0 0 100% 0)', translate: '0 60%', easing: RISE }],
+        [at + 800, { clipPath: 'inset(-10% -10% -20% -10%)', translate: '0 0' }],
+      ]);
+    });
+    // The photo rises inside its frame, and the frame opens to the edges.
+    for (const photo of all('[data-open]')) {
+      const at = 2500 + later(photo);
+      add(photo, [
+        [at, { clipPath: 'inset(94% 6% 6% 6% round 10px)', easing: FLIGHT }],
+        [at + 750, { clipPath: 'inset(6% 6% 6% 6% round 10px)', easing: FLIGHT }],
+        [at + 1450, { clipPath: 'inset(0% 0% 0% 0% round 0px)' }],
+      ]);
+      add(photo.firstElementChild!, [
+        [at, { scale: 1.18, easing: RISE }],
+        [at + 2200, { scale: 1 }],
+      ]);
+    }
+    const press = find('[data-press]');
+    point(add, find('[data-finger]'), [
+      [find('[data-message]'), 5300],
+      [press, SEND],
+    ]);
+    button(add, press, 3700, SEND);
+    land(add, find('[data-land]'), find('[data-message]').getBoundingClientRect(), SEND + 200, 1100);
+  },
+};
+
+// A lamp goes from the shelf to the cart and is paid for, and the shop's phone gets the order.
+SCENES.shop = {
+  length: 11_500,
+  frames(find, add) {
+    const ADD = 2000;
+    const PAY = 5300;
+    const ORDER = 6300;
+    const plus = find('[data-add]');
+    const press = find('[data-press]');
+    point(
+      add,
+      find('[data-pointer]'),
+      [
+        [plus, ADD],
+        [press, PAY],
+      ],
+      true,
+    );
+    add(plus, [
+      [ADD - PRESS, { scale: 1 }],
+      [ADD, { scale: 0.86, easing: POP }],
+      [ADD + 260, { scale: 1 }],
+    ]);
+    add(find('[data-drawer]'), [
+      [ADD + 100, { translate: '104% 0', easing: RISE }],
+      [ADD + 900, { translate: '0 0' }],
+    ]);
+    land(add, find('[data-land]'), find('[data-chosen]').getBoundingClientRect(), ADD + 60, 1050);
+    add(find('[data-badge]'), [
+      [ADD + 900, { scale: 0, easing: POP }],
+      [ADD + 1250, { scale: 1 }],
+    ]);
+    button(add, press, 3500, PAY);
+    add(find('[data-method]'), [
+      [3300, { opacity: 0 }],
+      [3650, { opacity: 1 }],
+      [PAY + 300, { opacity: 1 }],
+      [PAY + 600, { opacity: Number(getComputedStyle(find('[data-method]')).opacity) }],
+    ]);
+    add(find('[data-paid]'), [
+      [PAY + 380, { scale: 0, easing: POP }],
+      [PAY + 780, { scale: 1 }],
+    ]);
+    // The new order drops in at the top of the list and the older ones make room.
+    const fresh = find('[data-fresh]');
+    const older = find('[data-older]');
+    const up = fresh.getBoundingClientRect().top - older.getBoundingClientRect().top;
+    buzz(add, find('.handset'), ORDER);
+    add(older, [
+      [ORDER, { translate: `0 ${up}px`, easing: FLIGHT }],
+      [ORDER + 650, { translate: '0 0' }],
+    ]);
+    add(fresh, [
+      [ORDER + 380, { opacity: 0, translate: '0 -40%', scale: 0.94, easing: RISE }],
+      [ORDER + 1300, { opacity: 1, translate: '0 0', scale: 1 }],
+    ]);
+  },
+};
 
 // The customer writes, the policy is searched, a person approves the draft, and it lands in the chat.
 SCENES['reply-f'] = {

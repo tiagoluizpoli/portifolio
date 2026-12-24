@@ -1,0 +1,13 @@
+Photos used by the invented businesses in the examples. All from StockSnap.io under CC0 1.0 (public domain dedication,
+https://creativecommons.org/publicdomain/zero/1.0/), found through Openverse, cropped and converted to WebP.
+
+dog.webp             Studio 7042         https://stocksnap.io/photo/photogenic-dachshund-AQ4CJTQCWJ
+bike.webp            donterase           https://stocksnap.io/photo/bicycle-road-MWL2LBZHBB
+bike-handlebar.webp  Paul Filitchkin     https://stocksnap.io/photo/speedbike-bicycle-6B6C7FF9C1
+bike-gears.webp      Wayne Bishop        https://stocksnap.io/photo/bicycle-bike-2DBKEPM2OT
+bike-city.webp       Alisa Anton         https://stocksnap.io/photo/bicycle-bike-Y2KCFMGHD1
+bike-saddle.webp     Milada Vigerova     https://stocksnap.io/photo/bike-bicycle-4Q0M9W0FTP
+garden.webp          Torsten Dettlaff    https://stocksnap.io/photo/nature-garden-V9EPBXFQX9
+lamp-floor.webp      David van Dijk      https://stocksnap.io/photo/lamp-light-6QHJ61570D
+lamp-desk.webp       Eneida Nieves       https://stocksnap.io/photo/black-lamp-G8H5ZG3PAN
+lamp-pendant.webp    Adrianna Calvo      https://stocksnap.io/photo/lamp-light-41XIBQTX5B

@@ -220,7 +220,7 @@
       @apply top-0 bottom-auto;
     }
   }
-  .offers-look .offer:not([data-offer="ai"]) {
+  .offers-look .offer:has(.devices) {
     .room {
       @apply py-7;
     }
