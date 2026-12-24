@@ -1,0 +1,23 @@
+---
+// Someone's initials in a circle, always in the same colour.
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: extra, ...rest } = Astro.props;
+const colours: Record<string, string> = { Rafael: '#2f5d73', Paula: '#4b6a50', Lia: '#5a514b' };
+const initials = name
+  .split(' ')
+  .map((word) => word[0])
+  .join('');
+---
+
+<i
+  aria-hidden="true"
+  class:list={['grid size-[2.3em] shrink-0 place-items-center rounded-full font-semibold text-white not-italic', extra]}
+  style={`background: ${colours[name] ?? '#4f756b'}`}
+  {...rest}
+>
+  <span class="text-[0.85em] leading-none">{initials}</span>
+</i>

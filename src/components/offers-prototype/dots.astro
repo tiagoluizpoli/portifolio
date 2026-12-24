@@ -1,0 +1,12 @@
+---
+// Three dots while an answer is on its way; finished scenes don't show them.
+interface Props {
+  class?: string;
+}
+
+const { class: extra } = Astro.props;
+---
+
+<span data-dots aria-hidden="true" class:list={['flex gap-[0.3em] opacity-0', extra]}>
+  {[0, 1, 2].map(() => <i class="size-[0.45em] rounded-full bg-[#5f676b]"></i>)}
+</span>

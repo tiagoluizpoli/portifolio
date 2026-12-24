@@ -17,7 +17,7 @@ export function keyframes(steps: Frames, length: number): Keyframe[] {
   return all.map(([at, style]) => ({ ...style, offset: at / length }));
 }
 
-type Add = (element: Element, steps: Frames) => void;
+export type Add = (element: Element, steps: Frames) => void;
 
 /** The empty Church schedule slides off the full one, behind a light. */
 export function fillBoard(root: Element, from: number, to: number): [Element, Frames][] {
@@ -102,13 +102,13 @@ const LEAVE = 320;
 const MORPH_STEP = 40;
 const MORPH_EASE = 'cubic-bezier(.6,0,.12,1)';
 const FADE_IN = 350;
-const SMOOTH = 'cubic-bezier(.45,.05,.55,.95)';
-const FLIGHT = 'cubic-bezier(.5,0,.15,1)';
+export const SMOOTH = 'cubic-bezier(.45,.05,.55,.95)';
+export const FLIGHT = 'cubic-bezier(.5,0,.15,1)';
 const BLUE = '#2a5d82';
 const INK = '#1a1917';
 
 /** A light passes down over the element's parent. */
-function beam(add: Add, element: Element, from: number, to: number) {
+export function beam(add: Add, element: Element, from: number, to: number) {
   add(element, [
     [from - 1, { translate: '0 -100%', opacity: 0 }],
     [from, { translate: '0 -100%', opacity: 1, easing: SMOOTH }],
@@ -118,7 +118,7 @@ function beam(add: Add, element: Element, from: number, to: number) {
 }
 
 /** `element` lifts off from where the same words stand at `source` and lands in its own place 950 ms later. */
-function fly(add: Add, element: Element, source: Element, at: number) {
+export function fly(add: Add, element: Element, source: Element, at: number) {
   const [from] = source.getClientRects();
   const zoom = element.currentCSSZoom ?? 1;
   const to = element.getBoundingClientRect();
@@ -135,7 +135,7 @@ function fly(add: Add, element: Element, source: Element, at: number) {
 }
 
 /** Marks words with the colour they keep. */
-function mark(add: Add, element: Element, at: number) {
+export function mark(add: Add, element: Element, at: number) {
   add(element, [
     [at, { backgroundColor: 'transparent' }],
     [at + 250, { backgroundColor: getComputedStyle(element).backgroundColor }],
@@ -143,7 +143,7 @@ function mark(add: Add, element: Element, at: number) {
 }
 
 /** A slot lights up as something lands in it. */
-function receive(add: Add, slot: Element, land: number) {
+export function receive(add: Add, slot: Element, land: number) {
   const { backgroundColor } = getComputedStyle(slot);
   add(slot, [
     [land - 150, { backgroundColor }],
@@ -152,7 +152,7 @@ function receive(add: Add, slot: Element, land: number) {
   ]);
 }
 
-const SCENES: Record<string, Scene> = {
+export const SCENES: Record<string, Scene> = {
   // The schedule is cleared and filled again, then the volunteer opens it on the phone.
   church: {
     length: 10_000,
@@ -281,10 +281,6 @@ const SCENES: Record<string, Scene> = {
   },
 };
 
-/** The scene's box that a ghost stands for; the task list has three rows, so its last stands for two. */
-const part = (scene: Element, ghost: HTMLElement) =>
-  scene.querySelector(`[data-part="${ghost.dataset.ghost}"]`) ?? scene.querySelector('[data-part="2"]')!;
-
 export interface ExamplesPlayer extends Player {
   /** Goes to a scene from its start. */
   start(scene: number): void;
@@ -306,7 +302,9 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
   let running = false;
   // The first one fills the scene's bar in the picker, and its end brings the next scene.
   let animations: Animation[] = [];
-  let frozen: Animation[] = [];
+  // Scenes on their way out: what holds each as it was, and what takes it away.
+  let exits: { scene: HTMLElement; held: Animation[]; fading: Animation[] }[] = [];
+  const moving = () => [...animations, ...exits.flatMap(({ fading }) => fading)];
 
   const look = (element: Element): Keyframe => {
     const { left, top } = stage.getBoundingClientRect();
@@ -325,26 +323,40 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
     };
   };
 
+  /** The scene's box that a ghost stands for. Without one it splits from, or joins, its `data-or` box, under that one's
+      shadow; the task list has three rows, so its last stands for two. */
+  const part = (scene: Element, { dataset: { ghost, or = '2' } }: HTMLElement): Keyframe => {
+    const own = scene.querySelector(`[data-part="${ghost}"]`);
+    return own ? look(own) : { ...look(scene.querySelector(`[data-part="${or}"]`)!), boxShadow: 'none' };
+  };
+
   /** Shows a scene: finished and still, or playing from its start, with the boxes coming from the one before. */
-  const show = (next: number, moving: boolean) => {
+  const show = (next: number, playing: boolean) => {
     const leaving = scenes[current];
     const arriving = scenes[next];
     const whole = arriving.matches('[data-sweep]');
-    const morph = leaving !== arriving && (moving || whole);
+    const morph = leaving !== arriving && (playing || whole);
     // A visitor can jump while the boxes are still on their way: they go on from where they are.
     const starts = morph
-      ? ghosts.map((ghost) => look(getComputedStyle(ghost).opacity === '1' ? ghost : part(leaving, ghost)))
+      ? ghosts.map((ghost) => (getComputedStyle(ghost).opacity === '1' ? look(ghost) : part(leaving, ghost)))
       : [];
     // The old scene stays as it was while it leaves.
     const kept = morph ? animations.filter(({ effect }) => leaving.contains((effect as KeyframeEffect).target)) : [];
     for (const animation of kept) animation.pause();
-    for (const animation of [...animations, ...frozen]) if (!kept.includes(animation)) animation.cancel();
-    frozen = kept;
+    for (const animation of animations) if (!kept.includes(animation)) animation.cancel();
+    // One still fading out goes on doing so, unless it is the one coming back.
+    exits = exits.filter(({ scene, held, fading }) => {
+      const going = playing && scene !== arriving && fading.some(({ playState }) => playState === 'running');
+      if (!going) for (const animation of [...held, ...fading]) animation.cancel();
+      return going;
+    });
+    const fading: Animation[] = [];
+    if (morph) exits.push({ scene: leaving, held: kept, fading });
     animations = [];
     current = next;
     radios[next].checked = true;
     leaving.querySelector('video')?.pause();
-    if (!moving) return;
+    if (!playing) return;
     const video = arriving.querySelector('video');
     if (video) {
       video.src ||= video.dataset.src!;
@@ -352,7 +364,7 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
       if (running) film();
     }
 
-    const { length, frames } = SCENES[arriving.dataset.scene!];
+    const { length, frames } = SCENES[(arriving.dataset.play ?? arriving.dataset.scene)!];
     const animate = (element: Element, steps: Frames, duration: number) => {
       animations.push(element.animate(keyframes(steps, duration), duration));
     };
@@ -381,23 +393,22 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
           ghost,
           [
             [i * MORPH_STEP, { ...starts[i], opacity: 1, easing: MORPH_EASE }],
-            [MORPH - (ghosts.length - 1 - i) * MORPH_STEP, { ...look(part(arriving, ghost)), opacity: 1 }],
+            [MORPH - (ghosts.length - 1 - i) * MORPH_STEP, { ...part(arriving, ghost), opacity: 1 }],
           ],
           MORPH,
         );
       });
       for (const box of arriving.querySelectorAll('[data-part]')) animate(box, bare, MORPH);
-      for (const box of leaving.querySelectorAll('[data-part]')) animate(box, bare, LEAVE);
-      animate(
-        leaving,
-        [
-          [0, { opacity: 1, visibility: 'visible' }],
-          [LEAVE, { opacity: 0, visibility: 'visible' }],
-        ],
-        LEAVE,
-      );
+      // Inherited, so it doesn't stay behind if the whole picture is left meanwhile.
+      const gone: Frames = [
+        [0, { opacity: 1, visibility: 'inherit' }],
+        [LEAVE, { opacity: 0, visibility: 'inherit' }],
+      ];
+      fading.push(leaving.animate(keyframes(gone, LEAVE), LEAVE));
+      for (const box of leaving.querySelectorAll('[data-part]'))
+        fading.push(box.animate(keyframes(bare, LEAVE), LEAVE));
     }
-    if (!running) for (const animation of animations) animation.pause();
+    if (!running) for (const animation of moving()) animation.pause();
   };
 
   /** Goes to a scene as a visitor sees it. */
@@ -430,12 +441,12 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
       film();
       if (!animations.length) show(current, true);
       else if (ended()) advance();
-      else for (const animation of animations) if (animation.playState === 'paused') animation.play();
+      else for (const animation of moving()) if (animation.playState === 'paused') animation.play();
     },
     pause() {
       running = false;
       scenes[current].querySelector('video')?.pause();
-      for (const animation of animations) if (animation.playState === 'running') animation.pause();
+      for (const animation of moving()) if (animation.playState === 'running') animation.pause();
     },
   };
 }

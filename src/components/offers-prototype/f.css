@@ -120,9 +120,32 @@
     }
   }
 
+  /* F's own AI scenes: things lying on the surface, in ems so they grow with the picture. */
+  .ai-scene {
+    font-size: var(--s);
+    @apply flex h-full flex-col gap-5 leading-[1.4] text-[#1a1917];
+    .object {
+      @apply rounded-[1em];
+      box-shadow: 0 0 0 1px #00000012, 0 2px 4px #0000001a, 0 26px 44px -22px #0009;
+    }
+    .top {
+      @apply rounded-t-[1em];
+    }
+    .paper {
+      @apply rounded-[0.25em];
+    }
+    .bubble {
+      @apply rounded-[1.1em] px-[0.95em] py-[0.6em];
+      box-shadow: 0 1px 2px #0000001f;
+      small {
+        @apply mt-[0.15em] flex items-center justify-end gap-[0.35em] text-[0.8em] leading-tight tabular-nums;
+      }
+    }
+  }
+
   /* Every example is a button; the one on screen is filled, and its fill shows how far it has played. */
   .picker label {
-    @apply isolate min-h-11 overflow-hidden rounded-[10px] bg-ink/7 px-3.5 py-1.5 text-[15px] leading-tight text-ink hover:bg-ink/14 active:bg-ink/20 has-focus-visible:outline-ink;
+    @apply isolate min-h-11 overflow-hidden rounded-[10px] bg-ink/7 px-3.5 py-1.5 text-[15px] leading-tight text-ink hover:bg-ink/14 active:bg-ink/20 has-checked:transition-none has-focus-visible:outline-ink;
   }
   .line {
     @apply inset-0 -z-1 hidden h-auto rounded-none bg-transparent;
@@ -167,6 +190,13 @@
     .offer,
     .words {
       @apply contents;
+    }
+    /* Layers of their own all the time, or their letters are redrawn slightly thinner while a picture moves below. */
+    .head,
+    h3,
+    .text,
+    .offer > .picker {
+      @apply will-change-transform;
     }
     h3,
     .offer > .picker {
@@ -236,6 +266,18 @@
       @apply right-gutter bottom-auto size-9 bg-ink/10 text-ink hover:bg-ink/20 focus-visible:outline-current;
       top: calc(var(--top) / 2 - 18px);
     }
+    /* The AI scenes: the left side as tall as a desktop screen, the right as tall as the phone beside it. */
+    .ai-scene {
+      --s: calc(var(--u) * 0.036);
+      @apply grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-[6%];
+      height: var(--high);
+      .left {
+        height: var(--u);
+      }
+    }
+    [data-offer="ai"] .text {
+      width: calc((100cqw - 2 * var(--spacing-gutter) - var(--list) - var(--between)) * 0.47);
+    }
     [data-example] {
       --t: calc(var(--u) * 0.049);
       @apply w-full;
@@ -299,11 +341,22 @@
     .pause {
       @apply size-11 bg-ink/10 text-ink focus-visible:outline-current;
     }
+    .ai-scene {
+      --s: 15px;
+      @apply max-w-[640px];
+      .left {
+        @apply grow;
+      }
+    }
     [data-example] {
       --t: 16px;
       @apply w-full max-w-[640px] justify-self-start;
       > div {
         @apply gap-5;
+      }
+      /* One field a line, so the form fills the height the other scenes need. */
+      &[data-example="document"] [data-part="panel"] {
+        @apply grid-cols-1;
       }
     }
   }

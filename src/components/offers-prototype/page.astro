@@ -10,9 +10,12 @@ import MotionButton from '../motion-button.astro';
 import OfferVideo from '../offer-video.astro';
 import Offers from '../offers.astro';
 import AiExample from './ai-example.astro';
+import ChartScene from './chart-scene.astro';
 import { copyF } from './copy-f';
 import Desk from './desk.astro';
 import Picker from './picker.astro';
+import ReplyScene from './reply-scene.astro';
+import TasksScene from './tasks-scene.astro';
 import WorkApp from './work-app.astro';
 import './shared.css';
 import './d.css';
@@ -95,14 +98,23 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
                 {id === 'ai' && look === 'e' && (
                   <WorkApp content={content}><Picker group="ai" items={ai} label={pick} /></WorkApp>
                 )}
-                {id === 'ai' && look !== 'e' && (
-                  <div data-stage class="stack">
-                    {ai.map(({ id: example }) => look === 'f' ? (
-                      <div data-scene={example} data-sweep class="scene">
-                        <div data-wipe class="room" data-room="ai"><AiExample id={example} content={content} /></div>
-                        <i data-seam aria-hidden="true"></i>
+                {id === 'ai' && copy && (
+                  <div data-sweep class="scene">
+                    <div data-wipe class="room" data-room="ai">
+                      <div data-stage class="stack">
+                        {[['panel'], ['source'], ['top', 'source'], ['paper', 'panel']].map(([ghost, or]) => <i data-ghost={ghost} data-or={or} aria-hidden="true" class="pointer-events-none absolute top-0 left-0 opacity-0"></i>)}
+                        <div data-scene="reply" data-play="reply-f"><ReplyScene reply={examples.reply} copy={copy.scenes.reply} /></div>
+                        <div data-scene="tasks" data-play="tasks-f"><TasksScene tasks={examples.tasks} copy={copy.scenes.tasks} lang={lang} /></div>
+                        <div data-scene="chart" data-play="chart-f"><ChartScene chart={examples.chart} copy={copy.scenes.chart} /></div>
+                        <div data-scene="document" data-play="document-f"><AiExample id="document" content={content} /></div>
                       </div>
-                    ) : (
+                    </div>
+                    <i data-seam aria-hidden="true"></i>
+                  </div>
+                )}
+                {id === 'ai' && look === 'd' && (
+                  <div data-stage class="stack">
+                    {ai.map(({ id: example }) => (
                       <WorkApp content={content} only={example}>
                         <div aria-hidden="true" class="icons">
                           {Object.entries(icons).map(([name, path]) => <svg data-on={name === example || undefined} viewBox="0 0 20 20"><path d={path} /></svg>)}

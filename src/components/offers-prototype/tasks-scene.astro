@@ -1,0 +1,87 @@
+---
+// Layout F: a meeting's call and what was said in it, and the tasks that come out of it, each on its day.
+// `data-in` is when something appears, in ms; scenes-f.ts moves the rest.
+import type { Lang } from '../../content';
+import type { ExamplesContent } from '../../content/types';
+import type { SceneCopy } from './copy-f';
+import Person from './person.astro';
+
+interface Props {
+  tasks: ExamplesContent['tasks'];
+  copy: SceneCopy['tasks'];
+  lang: Lang;
+}
+
+const { tasks, copy, lang } = Astro.props;
+const { lines } = tasks;
+const said = 'rounded-[4px] bg-[#c6dfec] -mx-px box-decoration-clone px-px py-px';
+const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
+const weekday = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' });
+// The week of the dates in the text: 1 March 2027 is a Monday.
+const week = [1, 2, 3, 4, 5].map((day) => ({
+  day,
+  name: weekday.format(Date.UTC(2027, 2, day)).replace('.', ''),
+  due: lines.findIndex(({ date }) => Number(date.match(/\d+/)![0]) === day),
+}));
+---
+
+<div class="ai-scene">
+  <div data-part="source" class="left object flex flex-col bg-[#f4f4f1]">
+    <div data-part="top" class="top bg-[#20282c] p-[0.8em] text-white">
+      <p data-in="450" class="flex items-center justify-between px-[0.2em] leading-tight">
+        <b class="font-semibold">{tasks.meeting}</b>
+        <span class="flex items-center gap-[0.4em] text-[0.85em] text-[#c3cacd] tabular-nums"><i aria-hidden="true" class="size-[0.6em] rounded-full bg-[#d0584f]"></i>{copy.recorded}</span>
+      </p>
+      <div aria-hidden="true" class="mt-[0.7em] grid grid-cols-3 gap-[0.6em]">
+        {lines.map(({ who }, i) => (
+          <div data-in={500 + i * 70} class="relative grid h-[5.6em] place-items-center rounded-[0.6em] bg-[#384348]">
+            <Person name={who} class="text-[1.25em]" />
+            <i data-speaking={i} class="absolute inset-0 rounded-[0.6em] opacity-0 shadow-[inset_0_0_0_2px_#9fd0e6]"></i>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="flex grow flex-col justify-evenly gap-[0.7em] px-[1.1em] py-[0.8em]">
+      {
+        lines.map(({ who, before, task, when }, i) => (
+          <div data-in={900 + i * 1700} class="flex items-start gap-[0.75em]">
+            <Person name={who} />
+            <p class="text-[1.1em]">
+              <span class="flex items-baseline gap-[0.5em]"><b class="font-semibold">{who}</b><small class="text-[0.8em] text-[#5a5650] tabular-nums">{copy.times[i]}</small></span>
+              {before}<span data-from={i} class={said}>{task}</span>{' '}<span data-when={i} class={said}>{when}</span>.
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <div data-part="panel" class="right object relative z-1 flex flex-col bg-[#fbfaf8] px-[1.6em] py-[1.5em]">
+    <b data-in="600" class="text-[1.3em] leading-tight font-semibold">{tasks.heading}</b>
+    <div class="mt-[0.9em] flex grow flex-col">
+      {
+        lines.map(({ who, task, date }, i) => (
+          <div data-slot={i} class="relative -mx-[1.6em] flex grow items-center gap-[0.9em] px-[1.6em] py-[0.7em]">
+            <i data-in="650" aria-hidden="true" class="absolute inset-x-[1.6em] top-0 h-px bg-[#1a1917]/12"></i>
+            <i data-in={650 + i * 60} aria-hidden="true" class="size-[1.25em] shrink-0 rounded-[0.35em] border-[1.5px] border-[#5a5650]"></i>
+            <p class="min-w-0 grow">
+              <b data-to={i} class="block w-fit origin-top-left text-[1.35em] leading-[1.35] font-semibold wide:whitespace-nowrap">{capital(task)}</b>
+              <span class="mt-[0.2em] flex justify-between gap-[1em] text-[1.05em] text-[#4a4641]"><span data-in={2600 + i * 1700}>{who}</span><span data-day={i} class="origin-top-left font-medium whitespace-nowrap tabular-nums">{date}</span></span>
+            </p>
+          </div>
+        ))
+      }
+    </div>
+    <div aria-hidden="true" class="relative grid grid-cols-5 pt-[1.1em] text-center">
+      <i data-in="650" class="absolute inset-x-0 top-0 h-px bg-[#1a1917]/12"></i>
+      {
+        week.map(({ day, name, due }) => (
+          <div class="flex flex-col items-center gap-[0.15em]">
+            <small data-in="700" class="text-[0.85em] text-[#5a5650]">{name}</small>
+            <b data-in="700" class="text-[1.15em] font-semibold tabular-nums">{day}</b>
+            <span class="mt-[0.25em] h-[2.1em]">{due >= 0 && <Person name={lines[due].who} class="size-[2.1em]" data-due={due} />}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
