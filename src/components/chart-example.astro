@@ -1,0 +1,45 @@
+---
+// A question about sales, answered with a sentence and the bars behind it.
+// `data-in` is when something appears, in ms; examples-player.ts moves the rest.
+import type { ExamplesContent } from '../content/types';
+import { PANEL, SHEET } from './classes';
+
+interface Props {
+  chart: ExamplesContent['chart'];
+}
+
+const { chart } = Astro.props;
+const { products } = chart;
+const words = chart.question.split(' ');
+const longest = Math.max(...products.flatMap(([, last, now]) => [last, now]));
+const share = (sold: number) => (sold / longest) * 100;
+---
+
+<div class="flex h-full flex-col gap-2.5 short:wide:gap-2">
+  <div data-part="source" class:list={[SHEET, 'rounded-2xl px-4 py-3 text-[15px] leading-[1.4]']}>
+    <p>{words.map((word, i) => <><span data-in={600 + i * 90}>{word}</span>{' '}</>)}</p>
+  </div>
+  <div data-part="panel" class:list={[SHEET, PANEL, 'flex grow flex-col justify-between gap-2']}>
+    <p data-in="3600" class="text-[13px] leading-[1.45] text-[#3b3834]"><b class="block text-[17px] leading-tight font-semibold text-[#1a1917]">{chart.answer}</b>{chart.detail}</p>
+    {
+      products.map(([name, last, now], i) => (
+        <div class="text-[13px] leading-[1.5]">
+          <p data-in={1900 + i * 110} class:list={['flex justify-between', i === 0 && 'font-semibold']}><span>{name}</span><span class="tabular-nums">{now}</span></p>
+          <div class="relative">
+            <div data-part={i} class="h-3 overflow-hidden rounded-[4px] bg-[#eceae6]">
+              <div data-bar={i} class="relative h-full overflow-hidden rounded-r-[4px] bg-[#a9a59d]" style={`transform: translateX(${share(now) - 100}%)`}>
+                {i === 0 && <div data-lit class="absolute inset-0 bg-[#2a5d82]"></div>}
+              </div>
+            </div>
+            <i data-in={2900 + i * 60} class="absolute -inset-y-[3px] w-0.5 rounded-xs bg-[#1a1917] shadow-[0_0_0_1px_#fbfaf8]" style={`left: calc(${share(last)}% - 1px)`} />
+          </div>
+        </div>
+      ))
+    }
+    <p data-in="3000" class="flex flex-wrap items-center gap-x-3 text-[12px] leading-[1.5] text-[#5a5650]">
+      <span class="flex items-center gap-1.5"><i class="h-2 w-3.5 rounded-[2px] bg-[#a9a59d]"></i>{chart.now}</span>
+      <span class="flex items-center gap-1.5"><i class="h-3 w-0.5 bg-[#1a1917]"></i>{chart.last}</span>
+      <span class="ml-auto">{chart.source}</span>
+    </p>
+  </div>
+</div>

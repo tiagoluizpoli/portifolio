@@ -1,0 +1,41 @@
+---
+// What people said in a meeting, and the task list that comes out of it.
+// `data-in` is when something appears, in ms; examples-player.ts moves the rest.
+import type { ExamplesContent } from '../content/types';
+import { PANEL, PANEL_TITLE, SHEET, SLOT } from './classes';
+
+interface Props {
+  tasks: ExamplesContent['tasks'];
+}
+
+const { tasks } = Astro.props;
+const { lines } = tasks;
+const said = 'rounded-[4px] bg-[#cfe4ef] -mx-px box-decoration-clone px-px py-px';
+const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
+---
+
+<div class="flex h-full flex-col gap-2.5 short:wide:gap-2">
+  <div data-part="source" class:list={[SHEET, 'relative flex grow flex-col justify-between gap-2 rounded-2xl px-4 py-3 text-[14px] leading-[1.45]']}>
+    <b data-in="450" class={PANEL_TITLE}>{tasks.meeting}</b>
+    {
+      lines.map(({ who, before, task, when }, i) => (
+        <p data-in={600 + i * 250}>
+          <b class="block text-[12px] leading-[1.4] font-semibold text-[#5a5650]">{who}</b>
+          {before}<span data-from={i} class={said}>{task}</span>{' '}<span data-when={i} class={said}>{when}</span>.
+        </p>
+      ))
+    }
+  </div>
+  <div data-part="panel" class:list={[SHEET, PANEL, 'relative grid gap-y-1.5']}>
+    <b data-in="600" class={PANEL_TITLE}>{tasks.heading}</b>
+    {
+      lines.map(({ who, task, date }, i) => (
+        <div data-part={i} data-slot={i} class:list={[SLOT, 'grid grid-cols-[auto_1fr] items-center gap-x-2.5 py-1']}>
+          <i data-in={2600 + i * 1050} aria-hidden="true" class="row-span-2 size-4 rounded-[5px] border-[1.5px] border-[#5a5650]" />
+          <span data-to={i} class="w-fit origin-top-left text-[14px] leading-[1.4] font-semibold whitespace-nowrap">{capital(task)}</span>
+          <span data-in={2850 + i * 1050} class="flex justify-between text-[12px] leading-[1.4] text-[#5a5650] tabular-nums"><span>{who}</span><span>{date}</span></span>
+        </div>
+      ))
+    }
+  </div>
+</div>

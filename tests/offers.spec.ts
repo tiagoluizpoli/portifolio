@@ -1,4 +1,4 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 const pages = [
   {
@@ -7,14 +7,18 @@ const pages = [
     offers: [
       'Build a web product from start to finish',
       'Build a fast website for your business',
-      'Put AI to work inside your product',
+      'Put AI to work in your company',
     ],
     firstText:
       'From the first screen to the deployed system, including accounts, permissions and separate data for each customer. I led the build of a platform like this at TIVIT and am building Church on my own.',
     card: ['Identity card', 'Specimen', 'New customer', 'Name', 'Date of birth', 'Number', 'Valid until'],
     name: 'Ana Martins',
-    filled: 'Filled in from the document',
-    madeUp: 'Made-up document and data',
+    examples: [
+      { tab: 'Customers', caption: 'Answering a customer (made-up data)', shows: 'Approved and sent by Paula' },
+      { tab: 'Meetings', caption: 'From a meeting to tasks (made-up data)', shows: 'Call the supplier' },
+      { tab: 'Numbers', caption: 'Asking your own numbers (made-up data)', shows: 'The blender' },
+      { tab: 'Documents', caption: 'From a document to data (made-up data)', shows: 'Filled in from the document' },
+    ],
     pause: 'Pause animation',
     play: 'Play animation',
   },
@@ -24,14 +28,22 @@ const pages = [
     offers: [
       'Criar um produto web do começo ao fim',
       'Criar um site rápido para a sua empresa',
-      'Colocar IA para trabalhar dentro do seu produto',
+      'Levar IA para a sua empresa',
     ],
     firstText:
       'Da primeira tela ao sistema publicado, com contas, permissões e dados separados por cliente. Liderei o desenvolvimento de uma plataforma assim na TIVIT e estou construindo o Church por conta própria.',
     card: ['RG', 'Modelo', 'Cadastro de cliente', 'Nome', 'Data de nascimento', 'Número', 'Validade'],
     name: 'Ana Martins',
-    filled: 'Preenchido a partir do documento',
-    madeUp: 'Documento e dados fictícios',
+    examples: [
+      { tab: 'Clientes', caption: 'Resposta para um cliente (dados fictícios)', shows: 'Aprovado e enviado por Paula' },
+      { tab: 'Reuniões', caption: 'Da reunião às tarefas (dados fictícios)', shows: 'Ligar para o fornecedor' },
+      { tab: 'Números', caption: 'Pergunta sobre as vendas (dados fictícios)', shows: 'O liquidificador' },
+      {
+        tab: 'Documentos',
+        caption: 'Do documento ao cadastro (dados fictícios)',
+        shows: 'Preenchido a partir do documento',
+      },
+    ],
     pause: 'Pausar animação',
     play: 'Reproduzir animação',
   },
@@ -40,15 +52,21 @@ const pages = [
 const section = (page: Page, heading: string) =>
   page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: heading }) });
 
-// The form's copy of the name: invisible until the card is read, and again once it goes back.
-const isEmpty = (page: Page, heading: string, name: string) =>
-  section(page, heading)
-    .locator('figure')
-    .getByText(name, { exact: true })
-    .last()
-    .evaluate((el) => getComputedStyle(el).opacity === '0');
+// The radio itself is invisible; its label is what a visitor clicks.
+const pick = (page: Page, tab: string) => page.locator('[data-examples] label', { hasText: tab }).click();
 
-for (const { path, heading, offers, firstText, card, name, filled, madeUp, pause, play } of pages) {
+const moving = (page: Page) =>
+  page.locator('[data-stage]').evaluate((el) => el.getAnimations({ subtree: true }).length);
+
+// How solid the text looks, counting everything around it.
+const solidity = (text: Locator) =>
+  text.evaluate((el) => {
+    let opacity = getComputedStyle(el).visibility === 'visible' ? 1 : 0;
+    for (let at: Element | null = el; at; at = at.parentElement) opacity *= Number(getComputedStyle(at).opacity);
+    return opacity;
+  });
+
+for (const { path, heading, offers, firstText, card, name, examples, pause, play } of pages) {
   test.describe(path, () => {
     test('shows the three offers with the approved copy, before Contact', async ({ page }) => {
       await page.goto(path);
@@ -66,40 +84,80 @@ for (const { path, heading, offers, firstText, card, name, filled, madeUp, pause
       for (const img of await images.all()) await expect(img).toHaveAttribute('alt', /\S/);
     });
 
-    test('marks the identity card as made up, with the brief labels', async ({ page }) => {
+    test('labels the identity card, and every example as made up', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);
       const figure = section(page, heading).locator('figure');
+      for (const { tab, caption } of examples) {
+        await pick(page, tab);
+        await expect(figure.getByText(caption, { exact: true })).toBeVisible();
+      }
       for (const label of card) await expect(figure.getByText(label, { exact: true }).first()).toBeVisible();
-      await expect(figure.getByText(madeUp, { exact: true })).toBeVisible();
     });
 
-    test('fills in the form, takes it back, and stops when paused', async ({ page }) => {
+    test('plays the examples one after the other, and starts again after the last', async ({ page }) => {
+      test.setTimeout(60_000);
       await page.goto(path);
       const figure = section(page, heading).locator('figure');
-      const empty = () => isEmpty(page, heading, name);
       await figure.scrollIntoViewIfNeeded();
-      await expect.poll(empty).toBe(true);
-      await expect.poll(empty, { timeout: 8000 }).toBe(false);
-      await expect.poll(empty, { timeout: 12_000 }).toBe(true);
+      for (const { tab, shows } of [...examples, examples[0]]) {
+        await expect(figure.getByRole('radio', { name: tab })).toBeChecked({ timeout: 12_000 });
+        // It starts without its result and gets there.
+        const result = figure.getByText(shows, { exact: true });
+        await expect.poll(() => solidity(result)).toBe(0);
+        await expect.poll(() => solidity(result), { timeout: 9000 }).toBe(1);
+      }
+    });
+
+    test('jumps to an example, fills in the form, and holds when paused', async ({ page }) => {
+      await page.goto(path);
+      const figure = section(page, heading).locator('figure');
+      const { tab, shows } = examples[3];
+      const value = figure.locator('[data-to="0"]', { hasText: name });
+      await figure.scrollIntoViewIfNeeded();
+      await pick(page, tab);
+      await expect.poll(() => solidity(value)).toBe(0);
+      await expect.poll(() => solidity(value), { timeout: 8000 }).toBe(1);
 
       await figure.getByRole('button', { name: pause }).press('Enter');
-      const time = () => figure.locator('[data-to="0"]').evaluate((el) => Number(el.getAnimations()[0].currentTime));
+      const time = () => figure.locator('[data-filled]').evaluate((el) => Number(el.getAnimations()[0]?.currentTime));
       // A pause settles on the next frame.
-      await figure.locator('[data-to="0"]').evaluate(async (el) => {
+      await figure.locator('[data-filled]').evaluate(async (el) => {
         await el.getAnimations()[0].ready;
       });
       const stopped = await time();
       await page.waitForTimeout(500);
       expect(await time()).toBe(stopped);
+
+      // Still paused, another example shows finished and stays.
+      await pick(page, examples[1].tab);
+      expect(await solidity(figure.getByText(examples[1].shows, { exact: true }))).toBe(1);
+      expect(await moving(page)).toBe(0);
+      await expect(figure.getByRole('button', { name: play })).toBeVisible();
+
+      await pick(page, tab);
       await figure.getByRole('button', { name: play }).press('Enter');
-      await expect.poll(time).toBeGreaterThan(stopped);
+      await expect.poll(() => solidity(figure.getByText(shows, { exact: true }))).toBe(0);
+      await expect.poll(time).toBeGreaterThan(0);
     });
 
-    test('shows the filled form at once with reduced motion', async ({ page }) => {
+    test('keeps every example still and finished with reduced motion, by mouse or keyboard', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);
-      expect(await isEmpty(page, heading, name)).toBe(false);
-      await expect(section(page, heading).getByText(filled, { exact: true })).toBeVisible();
+      const figure = section(page, heading).locator('figure');
+      await figure.scrollIntoViewIfNeeded();
+      await figure.getByRole('radio', { name: examples[0].tab }).focus();
+      const { height } = (await figure.boundingBox())!;
+      for (const { tab, shows } of examples) {
+        await expect(figure.getByRole('radio', { name: tab })).toBeChecked();
+        expect(await solidity(figure.getByText(shows, { exact: true }))).toBe(1);
+        expect((await figure.boundingBox())?.height).toBe(height);
+        expect(await moving(page)).toBe(0);
+        await page.keyboard.press('ArrowRight');
+      }
+      await expect(figure.getByRole('radio', { name: examples[0].tab })).toBeChecked();
+      await pick(page, examples[2].tab);
+      expect(await solidity(figure.getByText(examples[2].shows, { exact: true }))).toBe(1);
     });
 
     test('offers no prices, packages, automation or .NET', async ({ page }) => {
@@ -110,12 +168,35 @@ for (const { path, heading, offers, firstText, card, name, filled, madeUp, pause
   });
 }
 
+test('waits on an example picked with the keyboard until the visitor leaves the picker', async ({ page }) => {
+  await page.goto('/');
+  const figure = page.locator('[data-examples]');
+  const example = (name: string) => figure.getByRole('radio', { name });
+  await figure.scrollIntoViewIfNeeded();
+  const clock = figure.locator('label', { hasText: 'Customers' }).locator('[data-clock]');
+  await expect.poll(() => clock.evaluate((el) => Number(el.getAnimations()[0]?.currentTime))).toBeGreaterThan(0);
+  await example('Customers').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(example('Meetings')).toBeChecked();
+  await figure
+    .locator('label', { hasText: 'Meetings' })
+    .locator('[data-clock]')
+    .evaluate((el) => el.getAnimations()[0].finish());
+  await page.waitForTimeout(300);
+  await expect(example('Meetings')).toBeChecked();
+  await page.keyboard.press('Tab');
+  await expect(example('Numbers')).toBeChecked();
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  for (const { path, heading, name } of pages) {
-    test(`${path} shows the filled form`, async ({ page }) => {
+  for (const { path, heading, examples } of pages) {
+    test(`${path} shows each example finished`, async ({ page }) => {
       await page.goto(path);
-      expect(await isEmpty(page, heading, name)).toBe(false);
+      for (const { tab, shows } of examples) {
+        await pick(page, tab);
+        expect(await solidity(section(page, heading).locator('figure').getByText(shows, { exact: true }))).toBe(1);
+      }
     });
   }
 });
@@ -138,7 +219,7 @@ test('fills the Church schedule, empties it, and stops when paused', async ({ pa
   expect(states).toEqual(['paused', 'paused']);
 });
 
-test('puts the three offers side by side on desktop, with the card in the middle, and stacks them on phones', async ({
+test('puts the three offers side by side on desktop, with the AI examples in the middle, and stacks them on phones', async ({
   page,
 }) => {
   const boxes = () =>
@@ -155,6 +236,27 @@ test('puts the three offers side by side on desktop, with the card in the middle
   expect(second.top).toBeGreaterThan(first.bottom);
   expect(third.top).toBeGreaterThan(second.bottom);
 });
+
+for (const { path, examples } of pages) {
+  test(`${path} keeps every example inside a small phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    for (const { tab } of examples) {
+      await pick(page, tab);
+      const outside = await page
+        .locator('[data-examples]')
+        .evaluate(
+          (el) =>
+            [...el.querySelectorAll('p, b, span, label')].filter(
+              (text) => text.getBoundingClientRect().right > el.getBoundingClientRect().right + 1,
+            ).length,
+        );
+      expect(outside).toBe(0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+}
 
 for (const { path, heading } of pages) {
   test(`${path} fits the offers on one laptop screen, with both pictures whole`, async ({ page }) => {

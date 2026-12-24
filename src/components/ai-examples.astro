@@ -1,0 +1,59 @@
+---
+// The AI offer's picture: four examples in one place, one after the other. The radios decide which one shows, finished,
+// so all four can be reached without JavaScript or motion; examples-player.ts plays them. Every scene shares one grid
+// cell, so the slot always has the size of the tallest.
+import type { OffersContent } from '../content/types';
+import ChartExample from './chart-example.astro';
+import DocumentExample from './document-example.astro';
+import MotionButton from './motion-button.astro';
+import ReplyExample from './reply-example.astro';
+import TasksExample from './tasks-example.astro';
+
+interface Props {
+  examples: OffersContent['examples'];
+  card: OffersContent['card'];
+  labels: OffersContent['motion'];
+}
+
+const { examples, card, labels } = Astro.props;
+const { names, pick, madeUp } = examples;
+const scenes = [
+  { id: 'reply', shown: 'group-has-[[value=reply]:checked]/motion:visible' },
+  { id: 'tasks', shown: 'group-has-[[value=tasks]:checked]/motion:visible' },
+  { id: 'chart', shown: 'group-has-[[value=chart]:checked]/motion:visible' },
+  { id: 'document', shown: 'group-has-[[value=document]:checked]/motion:visible' },
+] as const;
+const stacked = 'invisible col-start-1 row-start-1';
+---
+
+<figure data-motion data-examples class="group/motion mx-auto w-full max-w-[500px]">
+  <div data-stage class="relative grid grid-cols-[minmax(0,1fr)]">
+    {['panel', 'source', '0', '1', '2', '3'].map((ghost) => <i data-ghost={ghost} aria-hidden="true" class="pointer-events-none absolute top-0 left-0 opacity-0"></i>)}
+    {
+      scenes.map(({ id, shown }) => (
+        <div data-scene={id} class:list={[stacked, shown, 'relative']}>
+          {id === 'reply' && <ReplyExample reply={examples.reply} />}
+          {id === 'tasks' && <TasksExample tasks={examples.tasks} />}
+          {id === 'chart' && <ChartExample chart={examples.chart} />}
+          {id === 'document' && <DocumentExample card={card} />}
+        </div>
+      ))
+    }
+  </div>
+  <div role="radiogroup" aria-label={pick} class="mt-2 flex justify-between short:wide:mt-1">
+    {
+      scenes.map(({ id }, i) => (
+        <label class="relative cursor-pointer py-1.5 max-desk:py-2.5 short:wide:py-1 text-[13px] leading-normal font-semibold text-dim transition-colors hover:text-ink has-checked:text-ink has-focus-visible:rounded-[6px] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-mark">
+          <input type="radio" name="example" value={id} checked={i === 0} class="peer sr-only" />
+          {names[id][0]}
+          <i aria-hidden="true" class="absolute inset-x-0 bottom-0.5 h-0.5 rounded-xs bg-ink/18" />
+          <i data-clock aria-hidden="true" class="absolute inset-x-0 bottom-0.5 h-0.5 origin-left scale-x-0 rounded-xs bg-ink peer-checked:scale-x-100" />
+        </label>
+      ))
+    }
+  </div>
+  <figcaption class="mt-0.5 flex min-h-8 items-center justify-between gap-2 text-[13px] leading-normal text-dim">
+    <span class="grid">{scenes.map(({ id, shown }) => <span class:list={[stacked, shown]}>{names[id][1]} ({madeUp})</span>)}</span>
+    <MotionButton labels={labels} class="text-ink focus-visible:outline-current" />
+  </figcaption>
+</figure>

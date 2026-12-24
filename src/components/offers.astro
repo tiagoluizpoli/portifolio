@@ -1,15 +1,14 @@
 ---
 import type { OffersContent } from '../content/types';
+import AiExamples from './ai-examples.astro';
 import ChurchBoard from './church-board.astro';
-import IdCard from './id-card.astro';
-import MotionButton from './motion-button.astro';
 import OfferVideo from './offer-video.astro';
 
 interface Props {
   content: OffersContent;
 }
 
-const { heading, offers, alts, video, motion, card } = Astro.props.content;
+const { heading, offers, alts, video, motion, card, examples } = Astro.props.content;
 const [product, website, ai] = offers;
 const offer = 'grid content-start gap-y-5 wide:row-start-2';
 const offerTitle = 'mb-2';
@@ -17,7 +16,7 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
 ---
 
 <section id="offers" class="band-stone px-gutter py-room desk:min-h-screenful desk:flex desk:flex-col desk:justify-center">
-  <!-- On wide screens the upright identity card stands between the two whole, horizontal pictures. -->
+  <!-- On wide screens the upright AI examples stand between the two whole, horizontal pictures. -->
   <div class="grid gap-x-[clamp(28px,4vw,80px)] gap-y-12 max-desk:grid-cols-[minmax(0,1fr)] desk:max-wide:grid-cols-2 wide:grid-cols-[minmax(0,1fr)_clamp(338px,26vw,420px)_minmax(0,1fr)] wide:grid-rows-[auto_1fr] wide:gap-y-0">
     <h2 class="max-wide:col-span-full max-wide:-mb-6 wide:mb-room-title">{heading}</h2>
     <article class={`${offer} wide:col-start-1`}>
@@ -32,37 +31,17 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
       <div><h3 class={offerTitle}>{website.title}</h3><p class={offerText}>{website.text}</p></div>
     </article>
     <article class="max-wide:col-span-full desk:max-wide:grid desk:max-wide:grid-cols-2 desk:max-wide:items-center desk:max-wide:gap-10 wide:col-start-2 wide:row-span-2 wide:row-start-1 wide:self-center">
-      <figure data-motion data-reader class="group/motion mx-auto w-full max-w-[500px] perspective-[1100px]">
-        <IdCard card={card} class="relative z-1 mx-auto w-[96%]" />
-        <div class="relative z-2 -mt-3 grid grid-cols-[1.3fr_1fr] gap-x-2.5 gap-y-2 rounded-2xl bg-[#fbfaf8] px-4 py-3 text-[#1a1917] shadow-[0_18px_40px_-22px_#000a] short:wide:gap-y-1.5 short:wide:py-2.5">
-          <b class="col-span-full text-[15px] leading-tight font-semibold">{card.form}</b>
-          {
-            card.fields.map(([label, value], i) => (
-              <div>
-                <small class="block text-[12px] leading-[1.5] whitespace-nowrap text-[#5a5650]">{label}</small>
-                <span data-slot={i} class="block rounded-[7px] bg-[#eceae6] px-2.5 py-1 text-[14px] leading-[1.45] tabular-nums">
-                  <span data-to={i} class="inline-block origin-top-left whitespace-nowrap">{value}</span>
-                </span>
-              </div>
-            ))
-          }
-          <p data-filled class="col-span-full flex items-center gap-1.5 text-[13px] leading-tight font-semibold text-[#2a5d82]">
-            <svg viewBox="0 0 14 14" aria-hidden="true" class="size-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path data-tick pathLength="1" stroke-dasharray="1" d="M2 7.500l3.500 3.500L12 3.500"></path></svg>{card.filled}
-          </p>
-        </div>
-        <figcaption class="mt-1 flex min-h-8 items-center justify-between gap-2 text-[13px] leading-normal text-dim">
-          <span>{card.madeUp}</span>
-          <MotionButton labels={motion} class="text-ink focus-visible:outline-current" />
-        </figcaption>
-      </figure>
-      <div class="max-w-[500px] max-wide:mt-5 wide:mt-1"><h3 class={offerTitle}>{ai.title}</h3><p class={offerText}>{ai.text}</p></div>
+      <AiExamples examples={examples} card={card} labels={motion} />
+      <div class="max-w-[500px] max-wide:mt-5 wide:mt-1 short:wide:mt-0"><h3 class={offerTitle}>{ai.title}</h3><p class={offerText}>{ai.text}</p></div>
     </article>
   </div>
 </section>
 
 <script>
-  // The three pictures share one 12 s rhythm: rest 1 s, go 2.5 s, hold 5 s, come back 2.5 s, rest 1 s. The CSTI
-  // recording is cut to it; the other two play half of it and then the same half backwards.
+  import { type Frames, type Player, examplesPlayer, keyframes } from '../examples-player';
+
+  // Church and CSTI share one 12 s rhythm: rest 1 s, go 2.5 s, hold 5 s, come back 2.5 s, rest 1 s. The CSTI recording
+  // is cut to it; Church plays half of it and then the same half backwards. The AI examples keep their own time.
   const HALF = 6000;
   const GO = 1000;
   // Side by side, each starts a little after its neighbour, left to right.
@@ -71,13 +50,6 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
   const VISIBLE = 0.3;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wide = matchMedia('(min-width: 1120px)');
-
-  interface Player {
-    /** Gets it ready to start, once the visitor is near. */
-    load(): void;
-    play(): Promise<void> | void;
-    pause(): void;
-  }
 
   function videoPlayer(root: HTMLElement): Player {
     const video = root.querySelector('video')!;
@@ -94,8 +66,6 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
     };
   }
 
-  type Frames = [time: number, style: Keyframe][];
-
   /** Plays keyframes, written as [time in ms, style] within the first half, there and back without end. */
   function boomerang(root: HTMLElement, frames: () => [HTMLElement, Frames][]): Player {
     let animations: Animation[] = [];
@@ -106,11 +76,11 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
       // Out of the way first: some frames are measured.
       for (const animation of animations) animation.cancel();
       animations = frames().map(([element, steps]) => {
-        const all: Frames = [[0, steps[0][1]], ...steps, [HALF, steps[steps.length - 1][1]]];
-        const animation = element.animate(
-          all.map(([at, style]) => ({ ...style, offset: at / HALF })),
-          { duration: HALF, iterations: Number.POSITIVE_INFINITY, direction: 'alternate' },
-        );
+        const animation = element.animate(keyframes(steps, HALF), {
+          duration: HALF,
+          iterations: Number.POSITIVE_INFINITY,
+          direction: 'alternate',
+        });
         animation.currentTime = time;
         if (!running) animation.pause();
         return animation;
@@ -171,66 +141,11 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
     ]);
   }
 
-  // The light passes over the card; each field is read as it gets there, and its value flies to the form.
-  function cardPlayer(root: HTMLElement): Player {
-    const $ = (selector: string) => root.querySelector<HTMLElement>(selector)!;
-    const card = $('[data-card]');
-    return boomerang(root, () => {
-      const frames: [HTMLElement, Frames][] = [];
-      const add = (element: HTMLElement, steps: Frames) => frames.push([element, steps]);
-      const box = card.getBoundingClientRect();
-      const SWEEP = 1900;
-      add($('[data-beam]'), [
-        [GO - 1, { translate: '0 -100%', opacity: 0 }],
-        [GO, { translate: '0 -100%', opacity: 1, easing: 'cubic-bezier(.45,.05,.55,.95)' }],
-        [GO + SWEEP, { translate: '0 300%', opacity: 1 }],
-        [GO + SWEEP + 1, { translate: '0 300%', opacity: 0 }],
-      ]);
-      card.querySelectorAll<HTMLElement>('[data-read]').forEach((read, order) => {
-        const i = read.dataset.read;
-        const value = $(`[data-to="${i}"]`);
-        const from = $(`[data-from="${i}"]`).getBoundingClientRect();
-        const to = value.getBoundingClientRect();
-        const depth = (from.top + from.height / 2 - box.top) / box.height;
-        const at = GO + SWEEP * (0.1 + depth * 0.62) + (order === 3 ? 120 : 0);
-        const land = at + 950;
-        const lift = (up: number, scale: number) =>
-          `translate(${from.left - to.left}px,${from.top - to.top - up}px) scale(${(from.height / to.height) * scale})`;
-        add(read, [
-          [at, { background: '#2f8fc400', boxShadow: '0 0 0 1.5px #2f669000' }],
-          [at + 200, { background: '#2f8fc452', boxShadow: '0 0 0 1.5px #2f6690' }],
-          [at + 800, { background: '#2f8fc452', boxShadow: '0 0 0 1.5px #2f6690' }],
-          [at + 1200, { background: '#2f8fc400', boxShadow: '0 0 0 1.5px #2f669000' }],
-        ]);
-        add(value, [
-          [at + 80, { transform: lift(0, 1), opacity: 0, color: '#2a5d82' }],
-          [at + 230, { transform: lift(7, 1.06), opacity: 1, color: '#2a5d82', easing: 'cubic-bezier(.5,0,.15,1)' }],
-          [land, { transform: 'none', opacity: 1, color: '#2a5d82' }],
-          [land + 200, { transform: 'none', opacity: 1, color: '#1a1917' }],
-        ]);
-        add($(`[data-slot="${i}"]`), [
-          [land - 150, { background: '#eceae6' }],
-          [land + 50, { background: '#bfdcec' }],
-          [land + 600, { background: '#eceae6' }],
-        ]);
-      });
-      add($('[data-filled]'), [
-        [3350, { opacity: 0 }],
-        [3600, { opacity: 1 }],
-      ]);
-      add($('[data-tick]'), [
-        [3450, { strokeDashoffset: 1 }],
-        [3850, { strokeDashoffset: 0 }],
-      ]);
-      return frames;
-    });
-  }
-
   const pictures = [...document.querySelectorAll<HTMLElement>('#offers [data-motion]')].sort(
     (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left,
   );
   pictures.forEach((root, place) => {
-    const player = (root.matches('[data-reader]') ? cardPlayer : root.matches('[data-board]') ? boardPlayer : videoPlayer)(root);
+    const player = (root.matches('[data-examples]') ? examplesPlayer : root.matches('[data-board]') ? boardPlayer : videoPlayer)(root);
     const button = root.querySelector('button')!;
     // Once the visitor pauses it, it stays paused; under reduced motion it starts that way.
     let held = calm;

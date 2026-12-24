@@ -85,7 +85,45 @@ export interface OffersContent {
     form: string;
     fields: [string, string][];
     filled: string;
-    madeUp: string;
+  };
+  examples: ExamplesContent;
+}
+
+// The AI offer's examples, in playing order. All their data is made up.
+export interface ExamplesContent {
+  /** Names the picker for screen readers. */
+  pick: string;
+  madeUp: string;
+  names: Record<'reply' | 'tasks' | 'chart' | 'document', [tab: string, full: string]>;
+  reply: {
+    customer: string;
+    message: string;
+    /** The company's own document: what stands around the passage that answers, and the passage. */
+    document: string;
+    before: string;
+    passage: string;
+    after: string;
+    heading: string;
+    draft: string;
+    source: string;
+    approve: string;
+    sent: string;
+  };
+  tasks: {
+    meeting: string;
+    /** `before` + `task` + `when` is the sentence said; the list shows `task` with a capital, `who` and `date`. */
+    lines: { who: string; before: string; task: string; when: string; date: string }[];
+    heading: string;
+  };
+  chart: {
+    question: string;
+    answer: string;
+    detail: string;
+    /** Units sold last month and this month; `answer` names the first one. */
+    products: [name: string, last: number, now: number][];
+    last: string;
+    now: string;
+    source: string;
   };
 }
 

@@ -1,0 +1,37 @@
+---
+// An identity card read into a form.
+// `data-in` is when something appears, in ms; examples-player.ts moves the rest.
+import type { OffersContent } from '../content/types';
+import { PANEL, PANEL_TITLE, SHEET, SLOT } from './classes';
+import IdCard from './id-card.astro';
+
+interface Props {
+  card: OffersContent['card'];
+}
+
+const { card } = Astro.props;
+---
+
+<div class="flex h-full flex-col gap-2.5 short:wide:gap-2">
+  <div class="relative z-1 mx-auto w-[96%] short:wide:w-[90%]">
+    <!-- The box alone, never seen: the card leans, so it would show behind it. -->
+    <i data-part="source" class="absolute inset-0 rounded-[14px] bg-[#d9e7da] opacity-0"></i>
+    <div data-in="450" class="perspective-[1100px]"><IdCard card={card} /></div>
+  </div>
+  <div data-part="panel" class:list={[SHEET, PANEL, 'relative z-2 grid grow content-between grid-cols-[1.3fr_1fr] gap-x-2.5 gap-y-2 short:wide:gap-y-1.5 short:wide:py-2.5']}>
+    <b data-in="750" class:list={[PANEL_TITLE, 'col-span-full']}>{card.form}</b>
+    {
+      card.fields.map(([label, value], i) => (
+        <div>
+          <small data-in={800 + i * 60} class="block text-[12px] leading-[1.5] whitespace-nowrap text-[#5a5650]">{label}</small>
+          <span data-part={i} data-slot={i} class:list={[SLOT, 'block py-1 text-[14px] leading-[1.45] tabular-nums']}>
+            <span data-to={i} class="inline-block origin-top-left whitespace-nowrap">{value}</span>
+          </span>
+        </div>
+      ))
+    }
+    <p data-filled class="col-span-full flex items-center gap-1.5 text-[13px] leading-tight font-semibold text-[#2a5d82]">
+      <svg viewBox="0 0 14 14" aria-hidden="true" class="size-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path data-tick pathLength="1" stroke-dasharray="1" d="M2 7.500l3.500 3.500L12 3.500"></path></svg>{card.filled}
+    </p>
+  </div>
+</div>
