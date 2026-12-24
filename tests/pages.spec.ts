@@ -6,13 +6,13 @@ const pages = [
     path: '/',
     lang: 'en',
     title: 'Senior Software Engineer',
-    headline: 'I help companies run better with technology, and I care how it turns out.',
+    headline: 'Hi, I’m Tiago. If it matters to you, it matters to me.',
   },
   {
     path: '/pt/',
     lang: 'pt-BR',
     title: 'Engenheiro de Software Sênior',
-    headline: 'Ajudo empresas a funcionar melhor com tecnologia e me importo com o resultado.',
+    headline: 'Oi, eu sou o Tiago. Se importa para você, importa para mim.',
   },
 ];
 

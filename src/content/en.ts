@@ -22,13 +22,20 @@ export default {
   hero: {
     name: 'Tiago Poli',
     title: 'Senior Software Engineer',
-    headline: 'I help companies run better with technology, and I care how it turns out.',
-    lead: 'I build web products and websites from start to finish. When the right tool already exists, I help you put it to work.',
+    headline: {
+      opening: 'Hi, I’m Tiago.',
+      endings: [
+        'If it matters to you, it matters to me.',
+        'Whatever the project, you get my best.',
+        'I’m with you from start to finish.',
+      ],
+    },
+    lead: 'I build websites and web applications. I use AI to work faster and spend the time I save on the details that matter.',
     portraitAlt: 'Portrait of Tiago Poli',
     getInTouch: 'Get in touch',
     downloadCv: 'Download CV',
     intro:
-      'I work on the backend, the frontend and the infrastructure, so you talk to the same person from the first idea to the running system. I use AI agents every day, with clear specs, automated tests and review before anything ships. I answer for the result.',
+      'I take care of the whole thing. I help you shape the idea, plan the work, build what you see on the screen (frontend), develop what happens behind the scenes (backend) and put it all online (infrastructure). I’m your one point of contact, and the work goes through testing and review before it reaches you.',
     counters: {
       since: 'Building software since 2015',
       allTimeContributions: (count) => `${count} GitHub contributions`,
@@ -161,7 +168,7 @@ export default {
   how: {
     heading: 'AI agents write and review the code. I set the rules and make the decisions.',
     paragraphs: [
-      'Every change starts from a written spec. AI builds it, AI reviews it, and automated tests run before it ships. I designed this process and I answer for what comes out of it.',
+      'Every change starts from a written spec. AI builds it, AI reviews it, and automated tests run before it ships. I designed this process myself.',
       'A real example: while working on Church’s speed, an agent noticed that if two leaders opened the same new schedule at the same moment, one of them would get an error. The product hadn’t even been released. The agent brought the decision to me, and the fix came with a test that recreates that exact moment.',
       'I run my work and my life with AI every day.',
     ],

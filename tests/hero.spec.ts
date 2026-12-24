@@ -124,6 +124,52 @@ for (const { path, other, action, counters } of pages) {
   });
 }
 
+const LOOPS = [
+  {
+    path: '/',
+    endings: [
+      'If it matters to you, it matters to me.',
+      'Whatever the project, you get my best.',
+      'I’m with you from start to finish.',
+    ],
+  },
+  {
+    path: '/pt/',
+    endings: [
+      'Se importa para você, importa para mim.',
+      'Seja qual for o projeto, dou o meu melhor.',
+      'Fico do seu lado do começo ao fim.',
+    ],
+  },
+];
+
+for (const { path, endings } of LOOPS)
+  test(`${path} the headline types its three endings in turn`, async ({ page }) => {
+    await page.clock.install();
+    await page.goto(path);
+    const heading = page.getByRole('heading', { level: 1 });
+    const typed = heading.locator('[data-typed]');
+    // Screen readers get all three at once.
+    for (const ending of endings) await expect(heading).toHaveAccessibleName(new RegExp(ending));
+    const { height } = (await heading.boundingBox())!;
+    for (const ending of [...endings.slice(1), endings[0]]) {
+      await expect(async () => {
+        await page.clock.runFor(200);
+        expect(await typed.textContent()).toBe(ending);
+      }).toPass({ intervals: [10] });
+      // Nothing below moves, whichever ending shows.
+      expect((await heading.boundingBox())!.height).toBe(height);
+    }
+  });
+
+test('the headline stays still under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await page.goto('/');
+  await page.clock.runFor(10_000);
+  await expect(page.locator('[data-typed]')).toHaveText('If it matters to you, it matters to me.');
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   for (const { path, counters } of pages) {

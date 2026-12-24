@@ -22,13 +22,20 @@ export default {
   hero: {
     name: 'Tiago Poli',
     title: 'Engenheiro de Software Sênior',
-    headline: 'Ajudo empresas a funcionar melhor com tecnologia e me importo com o resultado.',
-    lead: 'Crio produtos web e sites do começo ao fim. Quando a ferramenta certa já existe, ajudo a colocar para funcionar.',
+    headline: {
+      opening: 'Oi, eu sou o Tiago.',
+      endings: [
+        'Se importa para você, importa para mim.',
+        'Seja qual for o projeto, dou o meu melhor.',
+        'Fico do seu lado do começo ao fim.',
+      ],
+    },
+    lead: 'Crio sites e aplicações web. Uso IA para ganhar tempo no dia a dia e dedicar esse tempo aos detalhes que fazem diferença.',
     portraitAlt: 'Retrato de Tiago Poli',
     getInTouch: 'Fale comigo',
     downloadCv: 'Baixar currículo',
     intro:
-      'Trabalho no backend, no frontend e na infraestrutura, então você fala com a mesma pessoa da primeira ideia ao sistema funcionando. Uso agentes de IA todos os dias, com especificações claras, testes automatizados e revisão antes de qualquer entrega. Quem responde pelo resultado sou eu.',
+      'Eu cuido de tudo. Ajudo a amadurecer a ideia, faço o planejamento, crio o que aparece na tela (frontend), desenvolvo o que acontece nos bastidores (backend) e coloco tudo no ar (infraestrutura). Sou seu único ponto de contato, e o trabalho passa por testes e revisão antes de chegar até você.',
     counters: {
       since: 'Desenvolvo software desde 2015',
       allTimeContributions: (count) => `${count} contribuições no GitHub`,
@@ -161,7 +168,7 @@ export default {
   how: {
     heading: 'Agentes de IA escrevem e revisam o código. Eu defino as regras e tomo as decisões.',
     paragraphs: [
-      'Toda mudança começa com uma especificação escrita. A IA constrói, a IA revisa e testes automatizados rodam antes da entrega. Eu criei esse processo e respondo pelo que sai dele.',
+      'Toda mudança começa com uma especificação escrita. A IA constrói, a IA revisa e testes automatizados rodam antes da entrega. Fui eu que criei esse processo.',
       'Um exemplo real: enquanto trabalhava na velocidade do Church, um agente percebeu que, se dois líderes abrissem a mesma escala nova no mesmo instante, um deles receberia um erro. O produto nem tinha sido lançado. O agente trouxe a decisão para mim, e a correção veio com um teste que recria exatamente esse momento.',
       'Uso IA todos os dias, no trabalho e na vida pessoal.',
     ],

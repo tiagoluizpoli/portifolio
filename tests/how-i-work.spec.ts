@@ -6,7 +6,7 @@ const pages = [
     experience: 'Experience',
     heading: 'AI agents write and review the code. I set the rules and make the decisions.',
     paragraphs: [
-      'Every change starts from a written spec. AI builds it, AI reviews it, and automated tests run before it ships. I designed this process and I answer for what comes out of it.',
+      'Every change starts from a written spec. AI builds it, AI reviews it, and automated tests run before it ships. I designed this process myself.',
       'A real example: while working on Church’s speed, an agent noticed that if two leaders opened the same new schedule at the same moment, one of them would get an error. The product hadn’t even been released. The agent brought the decision to me, and the fix came with a test that recreates that exact moment.',
       'I run my work and my life with AI every day.',
     ],
@@ -22,7 +22,7 @@ const pages = [
     experience: 'Experiência',
     heading: 'Agentes de IA escrevem e revisam o código. Eu defino as regras e tomo as decisões.',
     paragraphs: [
-      'Toda mudança começa com uma especificação escrita. A IA constrói, a IA revisa e testes automatizados rodam antes da entrega. Eu criei esse processo e respondo pelo que sai dele.',
+      'Toda mudança começa com uma especificação escrita. A IA constrói, a IA revisa e testes automatizados rodam antes da entrega. Fui eu que criei esse processo.',
       'Um exemplo real: enquanto trabalhava na velocidade do Church, um agente percebeu que, se dois líderes abrissem a mesma escala nova no mesmo instante, um deles receberia um erro. O produto nem tinha sido lançado. O agente trouxe a decisão para mim, e a correção veio com um teste que recria exatamente esse momento.',
       'Uso IA todos os dias, no trabalho e na vida pessoal.',
     ],

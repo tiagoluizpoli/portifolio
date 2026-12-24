@@ -8,6 +8,7 @@ interface Props {
 
 const { content, htmlLang } = Astro.props;
 const { title, headline, lead, portraitAlt, intro } = content;
+const { opening, endings } = headline;
 const { since, allTimeContributions, activeDaysLastYear } = content.counters;
 const { format } = new Intl.NumberFormat(htmlLang);
 // Numbers from the build (src/counters.ts, or the saved file); the script below swaps in fresh ones.
@@ -49,8 +50,17 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
     class="relative px-gutter max-desk:-mt-24 max-desk:pb-12 desk:my-auto desk:ml-[56.5vw] desk:not-short:py-8 desk:pl-0 short:py-0 desk:[@media(max-aspect-ratio:3/2)]:ml-[58vw]"
   >
     <div class="max-w-[570px] min-[2200px]:max-w-[720px]">
-      <p class="mb-[18px] text-base text-skin">{title}</p>
-      <h1 class="text-[clamp(30px,2.9vw,46px)] max-[359px]:text-[26px] min-[2200px]:text-[56px] leading-[1.16] font-medium tracking-[-0.018em]">{headline}</h1>
+      <div data-endings={JSON.stringify(endings)}>
+        <p class="mb-[18px] text-base text-skin">{title}</p>
+        <h1 class="grid text-[clamp(30px,2.9vw,46px)] max-[359px]:text-[26px] min-[2200px]:text-[56px] leading-[1.16] font-medium tracking-[-0.018em]" aria-label={[opening, ...endings].join(' ')}>
+          {/* The letters still to come keep their place, so words never jump lines while they are typed.
+              The cursor is a word joiner of no width, so it can't move to a line of its own. */}
+          <span>{opening}</span>{' '}
+          <span class="col-start-1 row-start-2"><span class="scripted:after:mr-[calc(-2px-0.06em)] scripted:after:ml-[0.06em] scripted:after:animate-caret scripted:after:bg-[linear-gradient(var(--color-skin),var(--color-skin))] scripted:after:bg-[length:2px_0.95em] scripted:after:bg-left scripted:after:bg-no-repeat scripted:after:pl-0.5 scripted:after:content-['\2060'] motion-reduce:after:hidden" data-typed>{endings[0]}</span><span class="invisible" data-rest></span></span>
+          {/* Every ending, unseen, so the tallest one sets the height and nothing below moves. */}
+          {endings.map((ending) => <span class="invisible col-start-1 row-start-2 before:content-[attr(data-text)]" data-text={ending} />)}
+        </h1>
+      </div>
       <p class="mt-[22px] max-w-[46ch] text-lg text-balance text-body desk:max-w-none desk:text-pretty">{lead}</p>
       {
         /* The action row: "Get in touch" and "Download CV", filled in by the page. */
@@ -85,4 +95,47 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
     }
   }
   refresh().catch(() => {});
+
+  // The headline's ending is erased and typed again as the next one, round and round. Under reduced motion it stays put.
+  const TYPE = 55;
+  const ERASE = 25;
+  const READ = 4000;
+  const BREATHE = 350;
+  const root = document.querySelector<HTMLElement>('[data-endings]')!;
+  const typed = root.querySelector<HTMLElement>('[data-typed]')!;
+  const rest = root.querySelector<HTMLElement>('[data-rest]')!;
+  const endings: string[] = JSON.parse(root.dataset.endings!);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = 0;
+  let length = endings[0].length;
+  let erasing = true;
+  let timer = 0;
+
+  const draw = () => {
+    typed.textContent = endings[current].slice(0, length);
+    rest.textContent = endings[current].slice(length);
+  };
+  const step = () => {
+    length += erasing ? -1 : 1;
+    let wait = erasing ? ERASE : TYPE;
+    if (erasing && length === 0) {
+      current = (current + 1) % endings.length;
+      erasing = false;
+      wait = BREATHE;
+    } else if (!erasing && length === endings[current].length) {
+      erasing = true;
+      wait = READ;
+    }
+    draw();
+    timer = window.setTimeout(step, wait);
+  };
+  // Out of view it stops on a whole sentence.
+  new IntersectionObserver(([entry]) => {
+    if (calm) return;
+    clearTimeout(timer);
+    length = endings[current].length;
+    erasing = true;
+    draw();
+    if (entry.isIntersecting) timer = window.setTimeout(step, READ);
+  }).observe(root);
 </script>

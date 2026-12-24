@@ -3,7 +3,8 @@
 export interface HeroContent {
   name: string;
   title: string;
-  headline: string;
+  /** One opening, and the endings that take turns after it. */
+  headline: { opening: string; endings: string[] };
   lead: string;
   portraitAlt: string;
   getInTouch: string;

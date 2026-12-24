@@ -33,6 +33,12 @@
   --breakpoint-wide: 1120px;
   /* The portrait's short zoom-out on load; use it as `motion-safe:animate-settle`. */
   --animate-settle: settle 1.8s var(--ease-settle);
+  --animate-caret: caret 1.1s step-end infinite;
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
   /* The Church example's dots, each running along its wire to the schedule. */
   --animate-wire-l: wire-l 1.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
   --animate-wire-r: wire-r 1.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
