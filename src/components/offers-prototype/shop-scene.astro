@@ -66,8 +66,8 @@ const cells = Array.from({ length: SIDE * SIDE }, (_, i) => [i % SIDE, Math.floo
           </div>
         ))
       }
-      <i data-drawer aria-hidden="true" class="absolute inset-y-0 right-0 w-[44%] bg-[#f3f5f3] shadow-[-1.2em_0_2.4em_-0.8em_#1a211e59] max-wide:w-[64%]"></i>
-      <div class="absolute inset-y-0 right-0 flex w-[44%] flex-col p-[1.2em] max-wide:w-[64%] max-wide:p-[0.9em]">
+      <i data-drawer aria-hidden="true" class="absolute inset-y-0 right-0 w-[44%] bg-[#f3f5f3] shadow-[-1.2em_0_2.4em_-0.8em_#1a211e59] max-wide:w-2/3"></i>
+      <div class="absolute inset-y-0 right-0 flex w-[44%] flex-col p-[1.2em] max-wide:w-2/3 max-wide:p-[0.9em]">
         <b data-in="2500" class="text-[1.3em] leading-tight font-semibold tracking-[-0.02em]">{copy.cart}</b>
         <div class="mt-[0.8em] flex items-center gap-[0.8em]">
           <div class="relative h-[4.4em] w-[3.9em] shrink-0"><div data-land class="absolute top-0 left-0 z-1 h-[4.4em] w-[3.9em] overflow-hidden rounded-[0.5em]"><img src={photos[CHOSEN]} {...image} /></div></div>
@@ -82,7 +82,7 @@ const cells = Array.from({ length: SIDE * SIDE }, (_, i) => [i % SIDE, Math.floo
           ) : (
             <div data-method aria-hidden="true" class="flex h-[8.6em] w-[13.6em] max-w-full flex-col justify-between rounded-[0.8em] bg-[#2f5a4c] p-[1em] text-white opacity-15">
               <svg viewBox="0 0 26 20" class="h-[1.7em] self-start" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="24" height="18" rx="3.500"></rect><path d="M1 7h8v6H1M25 7h-8v6h8M9 4.500v11M17 4.500v11"></path></svg>
-              <span class="flex items-center justify-between text-[1.1em] tabular-nums"><span class="flex gap-[0.8em]">{[0, 1, 2].map((group) => <span class:list={['flex items-center gap-[0.2em]', group === 0 && 'max-[359px]:hidden']}>{[0, 1, 2, 3].map(() => <i class="size-[0.32em] rounded-full bg-current"></i>)}</span>)}<span>4242</span></span></span>
+              <span data-digits class="flex items-center justify-between text-[1.1em] tabular-nums opacity-0"><span class="flex gap-[0.8em]">{[0, 1, 2].map((group) => <span class:list={['flex items-center gap-[0.2em]', group === 0 && 'max-[361px]:hidden']}>{[0, 1, 2, 3].map(() => <i class="size-[0.32em] rounded-full bg-current"></i>)}</span>)}<span>4242</span></span></span>
             </div>
           )}
           <span data-paid aria-hidden="true" class="absolute grid size-[4.2em] place-items-center rounded-full bg-[#2f5a4c] text-white"><Check class="size-[1.9em]" /></span>
@@ -97,9 +97,9 @@ const cells = Array.from({ length: SIDE * SIDE }, (_, i) => [i % SIDE, Math.floo
   </div>
   <div data-part="phone" class="handset relative flex flex-col overflow-hidden bg-[#1f2422] p-[1em] pt-[1.3em] text-[#eef1ef]">
     <p data-in="500" class="flex items-baseline justify-between px-[0.2em] leading-tight"><b class="text-[1.6em] font-semibold tracking-[-0.02em]">{copy.orders}</b><span class="text-[#b4bdb8]">{brand}</span></p>
-    <div data-fresh class="mt-[0.9em] flex grow flex-col overflow-hidden rounded-[1em] bg-[#eef1ef] text-[#232625] max-[599px]:flex-row">
-      <div class="relative min-h-[6em] grow bg-[#d9d3cf] max-[599px]:max-w-[34%]"><div class="absolute inset-0"><img src={photos[CHOSEN]} {...image} /></div></div>
-      <div class="p-[0.95em] leading-[1.35] max-[599px]:grow">
+    <div data-fresh class="mt-[0.9em] flex grow flex-col overflow-hidden rounded-[1em] bg-[#eef1ef] text-[#232625] max-[600px]:flex-row">
+      <div class="relative min-h-[6em] grow bg-[#d9d3cf] max-[600px]:max-w-[34%]"><div class="absolute inset-0"><img src={photos[CHOSEN]} {...image} /></div></div>
+      <div class="p-[0.95em] leading-[1.35] max-[600px]:grow">
         <p class="flex justify-between"><b class="font-semibold text-[#2f5a4c]">{copy.fresh}</b><span class="text-[#56605b]">{copy.now}</span></p>
         <p class="mt-[0.2em] text-[1.25em] leading-[1.2] font-semibold tracking-[-0.01em]">{chosen}</p>
         <p class="mt-[0.2em]">{buyers[0]}</p>
@@ -108,7 +108,7 @@ const cells = Array.from({ length: SIDE * SIDE }, (_, i) => [i % SIDE, Math.floo
     </div>
     <div data-older class="mt-[0.6em] flex flex-col gap-[0.6em]">
       {older.map(({ product, buyer, at }, i) => (
-        <div data-in={600 + i * 80} class:list={['flex items-center gap-[0.8em] rounded-[1em] bg-[#2d3431] p-[0.6em]', i > 0 && 'max-[599px]:hidden']}>
+        <div data-in={600 + i * 80} class:list={['flex items-center gap-[0.8em] rounded-[1em] bg-[#2d3431] p-[0.6em]', i > 0 && 'max-[600px]:hidden']}>
           <span class="size-[2.9em] shrink-0 overflow-hidden rounded-[0.6em]"><img src={photos[product]} {...image} /></span>
           <p class="min-w-0 grow leading-[1.3]"><span class="flex justify-between gap-[0.5em]"><b class="font-semibold">{products[product][0]}</b><span class="text-[#b4bdb8] tabular-nums">{at}</span></span><span class="text-[#b4bdb8]">{buyer}</span></p>
         </div>

@@ -21,6 +21,8 @@ const panels = show.dataset.look === 'e';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let held = calm;
 let open = choices.findIndex((choice) => choice.checked);
+// The offer that is playing: behind `open` while a crossing is still on its way.
+let live = open;
 let waiting = false;
 const seen = new Set<number>();
 
@@ -39,9 +41,19 @@ const players = offers.map((offer, i) =>
       waiting = !!show.querySelector('input:focus-visible');
       if (!waiting) go((i + 1) % offers.length);
     },
-    (...change) => (panels || !wide.matches ? frames[i] : stage)(...change),
+    (leaving, arriving, begin) =>
+      (panels || !wide.matches ? frames[i] : stage)(leaving, arriving, () => enter(i, begin)),
   ),
 );
+
+/** Begins a scene of an offer. The offer may only now be taking over: its own beginning is dropped when another of its
+    examples is chosen while it waits to cross. */
+function enter(offer: number, begin: () => void) {
+  if (wide.matches && live !== offer) players[live].pause();
+  live = offer;
+  begin();
+  update();
+}
 
 function update() {
   players.forEach((player, i) => {
@@ -63,13 +75,10 @@ function go(next: number, example = 0) {
   waiting = false;
   choices[next].checked = true;
   examples[next][example].checked = true;
-  const begin = () => {
-    players[from].pause();
-    players[next].start(example);
-    update();
-  };
   const turn = panels ? frames[next] : stage;
-  turn(players[panels ? next : from].scene(), players[next].scene(example), begin);
+  turn(players[panels ? next : from].scene(), players[next].scene(example), () =>
+    enter(next, () => players[next].start(example)),
+  );
 }
 
 offers.forEach((offer, i) => {

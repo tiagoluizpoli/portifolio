@@ -368,6 +368,13 @@ SCENES.shop = {
       [PAY + 300, { opacity: 1 }],
       [PAY + 600, { opacity: Number(getComputedStyle(find('[data-method]')).opacity) }],
     ]);
+    // The number goes once it is paid, as it couldn't be read on the faded card. Pix has none.
+    const digits = find('[data-digits]') as HTMLElement | null;
+    if (digits)
+      add(digits, [
+        [PAY + 300, { opacity: 1 }],
+        [PAY + 600, { opacity: 0 }],
+      ]);
     add(find('[data-paid]'), [
       [PAY + 380, { scale: 0, easing: POP }],
       [PAY + 780, { scale: 1 }],

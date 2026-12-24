@@ -171,7 +171,7 @@ export const copyF: Record<Lang, Copy> = {
       },
       {
         title: 'Fazer um site',
-        text: 'Um site que explica o que você faz, carrega rápido, aparece no Google e deixa fácil falar com você ou comprar de você.',
+        text: 'Um site que explica o que você faz, carrega rápido, pode ser encontrado no Google e deixa fácil falar com você ou comprar de você.',
       },
       {
         title: 'Usar IA no dia a dia',
