@@ -4,7 +4,7 @@
 /* Only the checked example of an offer shows; finished, so every one can be reached without JavaScript or motion. */
 .offers-look {
   .stack {
-    @apply relative grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)];
+    @apply relative isolate grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)];
   }
   [data-scene] {
     @apply invisible relative col-start-1 row-start-1;
@@ -160,7 +160,8 @@
         @apply mt-2 max-w-[60ch];
       }
     }
-    .set {
+    /* Through .offer, to win over devices.css in whatever order a build puts the two. */
+    .offer .set {
       @apply -mx-gutter;
       container-type: inline-size;
     }

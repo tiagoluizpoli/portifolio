@@ -1,6 +1,6 @@
 // Runs the AI offer's four examples in one place. Each scene's markup is its finished state; the frames here only say
-// how it gets there. Between two scenes the boxes marked `data-part` turn into each other: plain boxes (`data-ghost`)
-// take their look, move to the next scene's and hand over to it.
+// how it gets there. Between two scenes the boxes marked `data-part` turn into each other, in examples-morph.ts.
+import { boxMorph } from './examples-morph';
 
 export interface Player {
   /** Gets it ready to start, once the visitor is near. */
@@ -85,12 +85,9 @@ interface Scene {
   frames(find: (selector: string) => HTMLElement, add: Add): void;
 }
 
-// The boxes have settled by MORPH; the old scene's text is gone by LEAVE.
-const MORPH = 950;
-const LEAVE = 320;
-const MORPH_STEP = 40;
-const MORPH_EASE = 'cubic-bezier(.6,0,.12,1)';
 const FADE_IN = 350;
+// What is still fading out when another scene is chosen goes this much faster.
+const HURRY = 3;
 export const SMOOTH = 'cubic-bezier(.45,.05,.55,.95)';
 export const FLIGHT = 'cubic-bezier(.5,0,.15,1)';
 const BLUE = '#2a5d82';
@@ -249,7 +246,7 @@ export type Turn = (leaving: HTMLElement, arriving: HTMLElement, begin: () => vo
 export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Turn): ExamplesPlayer {
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
   const scenes = [...stage.querySelectorAll<HTMLElement>('[data-scene]')];
-  const ghosts = [...stage.querySelectorAll<HTMLElement>('[data-ghost]')];
+  const morphing = boxMorph(stage);
   const picker = root.querySelector<HTMLElement>('[role=radiogroup]')!;
   const radios = [...picker.querySelectorAll('input')];
   let current = radios.findIndex((radio) => radio.checked);
@@ -260,40 +257,13 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
   let exits: { scene: HTMLElement; held: Animation[]; fading: Animation[] }[] = [];
   const moving = () => [...animations, ...exits.flatMap(({ fading }) => fading)];
 
-  const look = (element: Element): Keyframe => {
-    const { left, top } = stage.getBoundingClientRect();
-    const box = element.getBoundingClientRect();
-    // Boxes are measured on the screen but sized inside the stage, which a layout may zoom.
-    const zoom = stage.currentCSSZoom ?? 1;
-    const { backgroundColor, borderRadius, boxShadow } = getComputedStyle(element);
-    return {
-      transform: `translate(${(box.left - left) / zoom}px,${(box.top - top) / zoom}px)`,
-      // Real sizes, as scaling would squash the corners; these boxes are empty and out of the page's flow.
-      width: `${box.width / zoom}px`,
-      height: `${box.height / zoom}px`,
-      backgroundColor,
-      borderRadius,
-      boxShadow,
-    };
-  };
-
-  /** The scene's box that a ghost stands for. Without one it splits from, or joins, its `data-or` box, under that one's
-      shadow; the task list has three rows, so its last stands for two. */
-  const part = (scene: Element, { dataset: { ghost, or = '2' } }: HTMLElement): Keyframe => {
-    const own = scene.querySelector(`[data-part="${ghost}"]`);
-    return own ? look(own) : { ...look(scene.querySelector(`[data-part="${or}"]`)!), boxShadow: 'none' };
-  };
-
   /** Shows a scene: finished and still, or playing from its start, with the boxes coming from the one before. */
   const show = (next: number, playing: boolean) => {
     const leaving = scenes[current];
     const arriving = scenes[next];
     const whole = arriving.matches('[data-sweep]');
     const morph = leaving !== arriving && (playing || whole);
-    // A visitor can jump while the boxes are still on their way: they go on from where they are.
-    const starts = morph
-      ? ghosts.map((ghost) => (getComputedStyle(ghost).opacity === '1' ? look(ghost) : part(leaving, ghost)))
-      : [];
+    const turnInto = morph && !whole ? morphing(leaving, arriving) : undefined;
     // The old scene stays as it was while it leaves.
     const kept = morph ? animations.filter(({ effect }) => leaving.contains((effect as KeyframeEffect).target)) : [];
     for (const animation of kept) animation.pause();
@@ -301,7 +271,8 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
     // One still fading out goes on doing so, unless it is the one coming back.
     exits = exits.filter(({ scene, held, fading }) => {
       const going = playing && scene !== arriving && fading.some(({ playState }) => playState === 'running');
-      if (!going) for (const animation of [...held, ...fading]) animation.cancel();
+      if (going) for (const animation of fading) animation.updatePlaybackRate(HURRY);
+      else for (const animation of [...held, ...fading]) animation.cancel();
       return going;
     });
     const fading: Animation[] = [];
@@ -319,18 +290,14 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
     }
 
     const { length, frames } = SCENES[(arriving.dataset.play ?? arriving.dataset.scene)!];
-    const animate = (element: Element, steps: Frames, duration: number) => {
-      animations.push(element.animate(keyframes(steps, duration), duration));
-    };
-    const add: Add = (element, steps) => animate(element, steps, length);
-    add(radios[next].parentElement!.querySelector('[data-clock]')!, [
+    // Everything is read off the finished scene before the first animation changes it.
+    const queue: [Element, Frames][] = [];
+    const add: Add = (element, steps) => queue.push([element, steps]);
+    const clock = radios[next].parentElement!.querySelector('[data-clock]')!;
+    add(clock, [
       [0, { transform: 'scaleX(0)' }],
       [length, { transform: 'scaleX(1)' }],
     ]);
-    animations[0].onfinish = () => {
-      // A keyboard user choosing a scene keeps it until they leave the picker.
-      if (!picker.querySelector(':focus-visible')) advance();
-    };
     for (const element of arriving.querySelectorAll<HTMLElement>('[data-in]')) {
       const at = Number(element.dataset.in);
       add(element, [
@@ -340,28 +307,15 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
     }
     frames((selector) => arriving.querySelector<HTMLElement>(selector)!, add);
 
-    if (morph && !whole) {
-      const bare: Frames = [[0, { backgroundColor: 'transparent', boxShadow: 'none' }]];
-      ghosts.forEach((ghost, i) => {
-        animate(
-          ghost,
-          [
-            [i * MORPH_STEP, { ...starts[i], opacity: 1, easing: MORPH_EASE }],
-            [MORPH - (ghosts.length - 1 - i) * MORPH_STEP, { ...part(arriving, ghost), opacity: 1 }],
-          ],
-          MORPH,
-        );
-      });
-      for (const box of arriving.querySelectorAll('[data-part]')) animate(box, bare, MORPH);
-      // Inherited, so it doesn't stay behind if the whole picture is left meanwhile.
-      const gone: Frames = [
-        [0, { opacity: 1, visibility: 'inherit' }],
-        [LEAVE, { opacity: 0, visibility: 'inherit' }],
-      ];
-      fading.push(leaving.animate(keyframes(gone, LEAVE), LEAVE));
-      for (const box of leaving.querySelectorAll('[data-part]'))
-        fading.push(box.animate(keyframes(bare, LEAVE), LEAVE));
-    }
+    animations = queue.map(([element, steps]) => element.animate(keyframes(steps, length), length));
+    animations[0].onfinish = () => {
+      // A keyboard user choosing a scene keeps it until they leave the picker.
+      if (!picker.querySelector(':focus-visible')) advance();
+    };
+    turnInto?.(
+      (...[element, ...rest]) => animations.push(element.animate(...rest)),
+      (...[element, ...rest]) => fading.push(element.animate(...rest)),
+    );
     if (!running) for (const animation of moving()) animation.pause();
   };
 

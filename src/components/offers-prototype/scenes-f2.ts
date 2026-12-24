@@ -157,7 +157,7 @@ SCENES.visit = {
       [DONE + 350, { translate: '101% 0', easing: RISE }],
       [DONE + 1100, { translate: '0 0' }],
     ]);
-    for (const news of every(find, '[data-after="1"], [data-after="2"], [data-part="c2"]')) show(add, news, NEWS);
+    for (const news of every(find, '[data-after="1"], [data-after="2"]')) show(add, news, NEWS);
     for (const old of every(find, '[data-before], [data-was]'))
       add(old, [
         [600, { opacity: 0 }],
@@ -292,50 +292,72 @@ SCENES.event = {
   },
 };
 
-// Filter by filter the homes that don't fit go and the others close up, on both screens, until the last one opens.
+// Filter by filter the homes that don't fit go and the others grow into the room they leave, on both screens, until the
+// last one opens.
 SCENES.homes = {
   length: 11_500,
   frames(find, add) {
     const CLICKS = [1900, 3300, 4700];
-    const OPEN = 6100;
-    const MOVE = 600;
-    // Which homes are left after each filter, in their order on the page.
-    const left = [[0, 1, 2, 3, 4, 5], [0, 2, 3], [0, 3], [3]];
+    const OPEN = 5700;
+    const MOVE = 700;
+    // Which homes are left after each filter, placed so that none crosses another on its way.
+    const left = [[0, 1, 2, 3, 4, 5], [0, 3, 2], [0, 3], [3]];
+    const screens = [
+      { screen: '.window', across: [3, 3, 2, 1] },
+      { screen: '.handset', across: [2, 1, 1, 1] },
+    ].filter(({ screen }) => find(screen).offsetWidth);
+    const [{ screen: used }] = screens;
+    const alone = screens.length === 1;
     point(
       add,
-      find('[data-pointer]'),
-      CLICKS.map((at, i): [HTMLElement, number] => [find(`.window [data-filter="${i}"]`), at]),
-      true,
+      find(alone ? '[data-finger]' : '[data-pointer]'),
+      CLICKS.map((at, i): [HTMLElement, number] => [find(`${used} [data-filter="${i}"]`), at]),
+      !alone,
     );
-    for (const [screen, lag] of [
-      ['.window', 0],
-      ['.handset', 150],
-    ] as const) {
+    screens.forEach(({ screen, across }, s) => {
+      const lag = s * 150;
       const homes = every(find, `${screen} [data-home]`);
       const cells = homes.map((home) => home.getBoundingClientRect());
-      const at = (home: number, cell: number) =>
-        `${cells[cell].left - cells[home].left}px ${cells[cell].top - cells[home].top}px`;
+      const gap = cells[1].left - cells[0].right;
+      const [{ left: x, top: y }, { right, bottom }] = [cells[0], cells[cells.length - 1]];
+      /** Where a home is among those left, which always fill the page. */
+      const at = (home: number, step: number) => {
+        const cell = left[step].indexOf(home);
+        const columns = across[step];
+        const rows = Math.ceil(left[step].length / columns);
+        const width = (right - x - gap * (columns - 1)) / columns;
+        const height = (bottom - y - gap * (rows - 1)) / rows;
+        const toX = x + (cell % columns) * (width + gap) - cells[home].left;
+        const toY = y + Math.floor(cell / columns) * (height + gap) - cells[home].top;
+        return { translate: `${toX}px ${toY}px`, width: `${width}px`, height: `${height}px` };
+      };
       homes.forEach((home, i) => {
         const from = 550 + i * 60 + lag;
+        const place = at(i, 0);
         const steps: Parameters<Add>[1] = [
-          [from, { opacity: 0, translate: '0 5px', scale: 1, easing: RISE }],
-          [from + 350, { opacity: 1, translate: '0 0', scale: 1 }],
+          [from, { ...place, opacity: 0, scale: 1 }],
+          [from + 350, { ...place, opacity: 1, scale: 1 }],
         ];
-        let cell = i;
+        const gone = left.findIndex((homesLeft) => !homesLeft.includes(i));
         CLICKS.forEach((click, step) => {
-          const next = left[step + 1].indexOf(i);
-          if (cell < 0) return;
           const start = click + 100 + lag;
-          steps.push([start, { opacity: 1, translate: at(i, cell), scale: 1, easing: next < 0 ? 'ease-out' : FLIGHT }]);
-          if (next < 0) steps.push([start + 250, { opacity: 0, translate: at(i, cell), scale: 0.92 }]);
-          else steps.push([start + MOVE, { opacity: 1, translate: at(i, next), scale: 1 }]);
-          cell = next;
+          if (gone > 0 && gone <= step) return;
+          const before = { ...at(i, step), scale: 1 };
+          if (gone === step + 1)
+            steps.push(
+              [start, { ...before, opacity: 1, easing: 'ease-out' }],
+              [start + 200, { ...before, opacity: 0, scale: 0.94 }],
+            );
+          else
+            steps.push(
+              [start, { ...before, opacity: 1, easing: FLIGHT }],
+              [start + MOVE, { ...at(i, step + 1), opacity: 1, scale: 1 }],
+            );
         });
-        if (cell >= 0)
-          steps.push(
-            [OPEN + lag, { opacity: 1, translate: at(i, cell), scale: 1 }],
-            [OPEN + lag + 200, { opacity: 0, translate: at(i, cell), scale: 1 }],
-          );
+        if (gone < 0) {
+          const last = { ...at(i, CLICKS.length), scale: 1 };
+          steps.push([OPEN + lag + 120, { ...last, opacity: 1 }], [OPEN + lag + 320, { ...last, opacity: 0 }]);
+        }
         add(home, steps);
       });
       CLICKS.forEach((click, i) => {
@@ -348,14 +370,14 @@ SCENES.homes = {
       });
       const times = [700, ...CLICKS.map((click) => click + 150 + lag)];
       times.forEach((time, i) => during(add, find(`${screen} [data-count="${i}"]`), time, times[i + 1]));
-      // The photo grows out of the first place on the page, where the last home has moved to.
-      const photo = homes[0].querySelector('[data-photo]')!.getBoundingClientRect();
-      land(add, find(`${screen} [data-land]`), photo, OPEN + lag, 1100);
+      // The photo of the last home, by now as wide as the page, makes room for what there is to know about it.
+      const words = homes[0].querySelector('p')!.offsetHeight;
+      land(add, find(`${screen} [data-land]`), new DOMRect(x, y, right - x, bottom - y - words), OPEN + lag, 900);
       add(find(`${screen} [data-details]`), [
-        [OPEN + 550 + lag, { opacity: 0, translate: '0 1em', easing: RISE }],
+        [OPEN + 600 + lag, { opacity: 0, translate: '0 1em', easing: RISE }],
         [OPEN + 1250 + lag, { opacity: 1, translate: '0 0' }],
       ]);
-    }
+    });
   },
 };
 

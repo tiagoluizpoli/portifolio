@@ -44,7 +44,7 @@ const older = [
       {
         products.map(([name, cost], i) => (
           <div class="flex flex-col">
-            <div data-part={i === 0 ? 'photo' : `p${i}`} class:list={['relative grow overflow-hidden', ['bg-[#9db3a6]', 'bg-[#d9d3cf]', 'bg-[#dfd0c6]'][i]]}>
+            <div class:list={['relative grow overflow-hidden', ['bg-[#9db3a6]', 'bg-[#d9d3cf]', 'bg-[#dfd0c6]'][i]]}>
               <div data-in={500 + i * 80} data-chosen={i === CHOSEN || undefined} class="absolute inset-0"><img src={photos[i]} {...image} /></div>
               <span data-in={700 + i * 80} aria-hidden="true" class="absolute right-[0.7em] bottom-[0.7em] max-wide:right-[0.4em] max-wide:bottom-[0.4em]"><i data-add={i === CHOSEN || undefined} class="grid size-[2.3em] place-items-center rounded-full bg-white shadow-[0_2px_8px_#0003]"><svg viewBox="0 0 14 14" class="size-[1em]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 2v10M2 7h10"></path></svg></i></span>
             </div>

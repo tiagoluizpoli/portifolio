@@ -36,7 +36,7 @@ const upTo = (level: number) => `clip-path: inset(${100 - level}% 0 0 0)`;
       {
         copy.items.map(([name, count], i) => (
           <div class:list={['flex min-w-0 grow basis-0 flex-col', i === 4 && 'max-[600px]:hidden']}>
-            <div data-part={i < 3 ? `c${i}` : undefined} class="relative grow overflow-hidden rounded-[0.8em] bg-[#eeecf3]">
+            <div class="relative grow overflow-hidden rounded-[0.8em] bg-[#eeecf3]">
               {i === LOW && <div data-coming class="absolute inset-0 opacity-30" style={upTo(COMING)}><img src={`/images/examples/flower-${flowers[i]}.webp`} {...image} /></div>}
               <div data-level={i} class="absolute inset-0" style={upTo(levels[i])}><img src={`/images/examples/flower-${flowers[i]}.webp`} {...image} /></div>
               <i aria-hidden="true" class:list={['absolute inset-x-0 bottom-[25%] border-t-2 border-dashed', i === LOW ? 'border-[#211d2e]/70' : 'border-white']}></i>
@@ -55,7 +55,7 @@ const upTo = (level: number) => `clip-path: inset(${100 - level}% 0 0 0)`;
     </div>
   </div>
   <div data-part="phone" class="handset relative flex flex-col bg-white">
-    <div data-part="photo" class="relative h-[34%] shrink-0 overflow-hidden rounded-t-[inherit] bg-[#3a3796] max-[600px]:h-[7em]">
+    <div class="relative h-[34%] shrink-0 overflow-hidden rounded-t-[inherit] bg-[#3a3796] max-[600px]:h-[7em]">
       <div data-in="450" class="absolute inset-0"><img src="/images/examples/flower-hydrangea.webp" {...image} class="absolute inset-0 size-full object-cover" /></div>
     </div>
     <div data-sales aria-hidden="true" class="absolute inset-x-0 top-[34%] px-[1.15em] pt-[1.1em] opacity-0 max-[600px]:top-[7em]">

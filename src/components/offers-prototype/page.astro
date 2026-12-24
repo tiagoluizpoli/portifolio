@@ -43,7 +43,7 @@ const { offers: original, work } = languages[lang].content;
 const copy = look === 'f' ? copyF[lang] : undefined;
 const content = copy ? { ...original, heading: copy.heading, offers: copy.offers } : original;
 const { heading, offers, motion, examples } = content;
-const [church, csti, graziago] = work.projects;
+const [csti, church, graziago] = work.projects;
 const { names, pick } = examples;
 const icons = {
   reply: 'M3 4.500h14v9H9l-3.500 3v-3H3z',
@@ -95,7 +95,7 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
                   <WorkApp content={content}><Picker group="ai" items={ai} label={pick} /></WorkApp>
                 )}
                 {id === 'system' && copy && (
-                  <Stage room={id} ghosts={[['phone'], ['photo'], ['window'], ['bar'], ['c0'], ['c1'], ['c2'], ['c3', 'c2'], ['c4', 'c2']]}>
+                  <Stage room={id} ghosts={[['window'], ['bar'], ['phone']]}>
                     <div data-scene="book"><BookScene copy={copy.scenes.book} lang={lang} /></div>
                     <div data-scene="orders"><OrdersScene copy={copy.scenes.orders} /></div>
                     <div data-scene="quote"><QuoteScene lang={lang} /></div>
@@ -104,7 +104,7 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
                   </Stage>
                 )}
                 {id === 'sites' && copy && (
-                  <Stage room={id} ghosts={[['window'], ['bar'], ['photo'], ['p1', 'photo'], ['p2', 'photo'], ['phone']]}>
+                  <Stage room={id} ghosts={[['window'], ['bar'], ['phone']]}>
                     <div data-scene="site"><SiteScene copy={copy.scenes.site} /></div>
                     <div data-scene="shop"><ShopScene copy={copy.scenes.shop} lang={lang} /></div>
                     <div data-scene="menu"><MenuScene lang={lang} /></div>
@@ -113,7 +113,7 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
                   </Stage>
                 )}
                 {id === 'ai' && copy && (
-                  <Stage room={id} ghosts={[['panel'], ['source'], ['top', 'source'], ['paper', 'panel']]}>
+                  <Stage room={id} ghosts={[['top', 'source'], ['source'], ['paper', 'panel'], ['panel']]}>
                     <div data-scene="reply" data-play="reply-f"><ReplyScene reply={examples.reply} copy={copy.scenes.reply} /></div>
                     <div data-scene="tasks" data-play="tasks-f"><TasksScene tasks={examples.tasks} copy={copy.scenes.tasks} lang={lang} /></div>
                     <div data-scene="chart" data-play="chart-f"><ChartScene chart={examples.chart} copy={copy.scenes.chart} /></div>

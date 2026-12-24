@@ -33,7 +33,7 @@ const GONE = 3;
     <ul class="flex grow flex-col px-[1.3em] py-[0.4em] max-wide:px-[0.9em]">
       {copy.dishes.map(([name, what, price], i) => (
         <li class="flex grow items-center gap-[1.1em] border-b border-[#231c19]/12 py-[0.6em] last:border-0 max-wide:gap-[0.7em]">
-          <div data-part={i > 0 && i < GONE ? `p${i}` : undefined} class="relative w-[7.6em] shrink-0 self-stretch overflow-hidden rounded-[0.6em] bg-[#3a302b] max-wide:w-[4em]"><div data-in={500 + i * 70} class="absolute inset-0"><img src={photos[i]} {...image} /></div></div>
+          <div class="relative w-[7.6em] shrink-0 self-stretch overflow-hidden rounded-[0.6em] bg-[#3a302b] max-wide:w-[4em]"><div data-in={500 + i * 70} class="absolute inset-0"><img src={photos[i]} {...image} /></div></div>
           <p data-in={560 + i * 70} class="min-w-0 grow leading-[1.35]"><b class="block text-[1.2em] leading-[1.2] font-semibold tracking-[-0.01em] max-wide:text-[1.05em]">{name}</b><span class="text-[#6a5e58] max-wide:hidden">{what}</span></p>
           <span data-in={600 + i * 70} data-field={i === PRICED || undefined} class="relative grid h-[2.5em] w-[5.6em] shrink-0 items-center rounded-[0.5em] bg-[#f1eeec] px-[0.8em] text-[1.05em] font-medium tabular-nums *:[grid-area:1/1] max-wide:w-[4.6em] max-wide:px-[0.5em]">
             <span data-new={i === PRICED || undefined}>{price}</span>
@@ -49,7 +49,7 @@ const GONE = 3;
     <Pointer />
   </div>
   <div data-part="phone" class="handset relative flex flex-col bg-[#17110f] text-[#f8f3ef]">
-    <div data-part="photo" class="relative h-[31%] shrink-0 overflow-hidden rounded-t-[inherit] bg-[#0d0f14] max-[600px]:h-[7em]">
+    <div class="relative h-[31%] shrink-0 overflow-hidden rounded-t-[inherit] bg-[#0d0f14] max-[600px]:h-[7em]">
       <div data-in="450" class="absolute inset-0"><img src={photos[0]} {...image} class="absolute inset-0 size-full scale-125 object-cover object-[50%_40%]" /><i class="absolute inset-0 bg-linear-to-t from-[#17110f] to-55% to-transparent"></i></div>
       <p data-in="520" class="absolute inset-x-[1.1em] bottom-[0.2em] leading-tight"><b class="block text-[2em] font-semibold tracking-[-0.035em]">{copy.brand}</b><span class="text-[#d6cbc4]">{copy.tonight}</span></p>
     </div>

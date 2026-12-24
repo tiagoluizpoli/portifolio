@@ -1,5 +1,6 @@
 ---
 // Layout F: a letting agency's homes, on a computer and a phone. Three filters leave one home, and it opens.
+// On a phone only the phone shows, as big as the screen: the two together are the same list twice.
 // `data-in` is when something appears, in ms; scenes-f2.ts moves the rest.
 import '@fontsource-variable/figtree';
 import type { Lang } from '../../content';
@@ -16,16 +17,16 @@ const { brand, title } = more[lang].homes;
 ---
 
 <div class="ex homes font-['Figtree_Variable'] text-[#1a2732]">
-  <div data-part="window" class="window relative z-1 flex flex-col bg-white max-wide:min-h-[24em]">
+  <div data-part="window" class="window relative z-1 flex flex-col bg-white max-wide:min-h-[24em] max-[600px]:hidden">
     <div data-part="bar" class="flex items-baseline justify-between rounded-t-[inherit] bg-white px-[1.2em] pt-[0.9em] pb-[0.7em] leading-tight max-wide:px-[0.9em]">
       <b data-in="450" class="text-[1.35em] font-bold tracking-[-0.035em]">{brand}</b><span data-in="500">{title}</span>
     </div>
     <HomeSearch lang={lang} />
     <Pointer />
   </div>
-  <div data-part="phone" class="handset relative flex flex-col overflow-hidden bg-white pt-[1.4em] max-[600px]:min-h-[27em]">
+  <div data-part="phone" class="handset relative flex flex-col overflow-hidden bg-white pt-[1.4em] max-[600px]:grow">
     <b data-in="450" class="px-[0.7em] pb-[0.5em] text-[1.35em] leading-tight font-bold tracking-[-0.035em]">{brand}</b>
-    <i data-part="photo" class="absolute inset-x-[0.9em] top-1/2 bottom-[1em] -z-1 rounded-[0.7em] bg-[#c9d3da]"></i>
     <HomeSearch lang={lang} phone />
+    <i data-finger aria-hidden="true" class="finger min-[600px]:hidden"></i>
   </div>
 </div>

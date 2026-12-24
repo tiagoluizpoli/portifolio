@@ -19,11 +19,11 @@ const { card } = Astro.props;
     <div data-in="450" class="perspective-[1100px]"><IdCard card={card} /></div>
   </div>
   <div data-part="panel" class:list={[SHEET, PANEL, 'relative z-2 grid grow content-between grid-cols-[1.3fr_1fr] gap-x-2.5 gap-y-2 short:wide:gap-y-1.5 short:wide:py-2.5']}>
-    <b data-in="750" class:list={[PANEL_TITLE, 'col-span-full']}>{card.form}</b>
+    <b data-in="480" class:list={[PANEL_TITLE, 'col-span-full']}>{card.form}</b>
     {
       card.fields.map(([label, value], i) => (
         <div>
-          <small data-in={800 + i * 60} class="block text-[12px] leading-[1.5] whitespace-nowrap text-[#5a5650]">{label}</small>
+          <small data-in={530 + i * 60} class="block text-[12px] leading-[1.5] whitespace-nowrap text-[#5a5650]">{label}</small>
           <span data-part={i} data-slot={i} class:list={[SLOT, 'block py-1 text-[14px] leading-[1.45] tabular-nums']}>
             <span data-to={i} class="inline-block origin-top-left whitespace-nowrap">{value}</span>
           </span>

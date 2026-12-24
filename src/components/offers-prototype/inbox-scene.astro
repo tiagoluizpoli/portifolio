@@ -36,7 +36,7 @@ const tints: Record<string, string> = {
     </ul>
   </div>
   <div class="right flex flex-col gap-[1.1em]">
-    <div data-part="paper" data-card class="relative rounded-[1em] bg-[#8e2f3c] p-[1.4em] text-white shadow-[0_2px_4px_#0000001a,0_26px_44px_-22px_#0009]">
+    <div data-part="paper" data-card class="rounded-[1em] bg-[#8e2f3c] p-[1.4em] text-white shadow-[0_2px_4px_#0000001a,0_26px_44px_-22px_#0009]">
       <p class="flex justify-between leading-tight font-semibold"><span data-late>{copy.urgent}</span><span data-late class="font-normal text-[#f3d3d6] max-[361px]:hidden">{copy.waiting}</span></p>
       <b data-to={urgent.i} class="mt-[0.75em] block w-fit origin-top-left text-[1.75em] leading-[1.15] font-semibold tracking-[-0.02em]">{urgent.subject}</b>
       <p data-late class="mt-[0.5em] text-[1.1em]"><b class="font-semibold">{urgent.who}.</b> {copy.why}</p>

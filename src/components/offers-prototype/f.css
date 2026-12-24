@@ -153,14 +153,6 @@
     }
   }
 
-  /* A phone that changes sides passes over the window, and both under the new scene's words. */
-  [data-room="system"] .stack {
-    @apply isolate;
-    [data-ghost]:not([data-ghost="phone"], [data-ghost="photo"]) {
-      @apply -z-1;
-    }
-  }
-
   /* The invented businesses: a phone and a window, also in ems. */
   .ex {
     font-size: var(--s);
@@ -297,7 +289,7 @@
       @apply z-2 col-start-2 row-start-2 row-end-[-1] self-start;
       margin-top: calc(var(--u) + clamp(16px, 2.2svh, 28px));
       width: calc(var(--u) * 1.5);
-      transition: opacity 0.5s 0.55s, visibility 0s, translate 0.95s cubic-bezier(0.6, 0, 0.12, 1);
+      transition: opacity 0.5s 0.55s, visibility 0s;
       p {
         @apply max-w-[82ch] text-[clamp(16px,1.12vw,20px)] leading-[1.5] text-body;
       }

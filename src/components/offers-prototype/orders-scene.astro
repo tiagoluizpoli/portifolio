@@ -43,7 +43,7 @@ const before = [2, 2, 1];
     <div class="grid grow grid-cols-3 gap-[0.7em] px-[0.8em] pb-[0.8em] max-wide:gap-[0.4em] max-wide:px-[0.5em] max-wide:pb-[0.5em]">
       {
         columns.map((cards, i) => (
-          <div data-part={`c${i}`} class="flex flex-col rounded-[0.7em] bg-[#292d30] p-[0.6em] max-wide:p-[0.4em]">
+          <div data-column={i} class="flex flex-col rounded-[0.7em] bg-[#292d30] p-[0.6em] max-wide:p-[0.4em]">
             <p data-in={540 + i * 50} class="flex justify-between px-[0.2em] pb-[0.6em] leading-tight font-medium max-wide:text-[0.9em]">
               {stages[i]}
               <span class="relative text-[#b3babb] tabular-nums">
@@ -66,7 +66,7 @@ const before = [2, 2, 1];
     <svg data-pointer viewBox="0 0 20 24" aria-hidden="true" class="pointer-events-none absolute top-0 left-0 w-[1.6em] origin-top-left opacity-0"><path d="M2 1.500v17l4.600-4 2.900 6.800 3.200-1.400-2.900-6.600 6-.5z" fill="#1a1917" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"></path></svg>
   </div>
   <div data-part="phone" class="handset relative flex flex-col bg-[#f7f8f7] text-[#1c1f21] max-[600px]:flex-row">
-    <div data-part="photo" class="relative h-[37%] max-wide:h-[30%] shrink-0 overflow-hidden rounded-t-[inherit] bg-[#dcdcd9] max-[600px]:h-auto max-[600px]:w-[34%] max-[600px]:rounded-l-[inherit] max-[600px]:rounded-tr-none">
+    <div class="relative h-[37%] max-wide:h-[30%] shrink-0 overflow-hidden rounded-t-[inherit] bg-[#dcdcd9] max-[600px]:h-auto max-[600px]:w-[34%] max-[600px]:rounded-l-[inherit] max-[600px]:rounded-tr-none">
       <div data-in="450" class="size-full"><img src="/images/examples/bike.webp" width="720" height="606" {...image} /></div>
     </div>
     <div class="flex grow flex-col justify-between gap-[0.9em] px-[1.2em] pt-[1.1em] pb-[1.8em] max-wide:pt-[0.8em] max-wide:pb-[1.4em] max-[600px]:py-[1.1em]">

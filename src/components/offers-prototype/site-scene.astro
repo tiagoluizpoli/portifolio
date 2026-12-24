@@ -42,7 +42,7 @@ const frame = 'absolute top-[6%] left-[6%] size-[88%] rounded-[10px] border-[1.5
       </span>
     </div>
     <div data-sheet class="relative grow overflow-hidden rounded-b-[inherit] bg-[#d9e7ee]">
-      <div data-part="photo" class="absolute inset-y-0 right-0 w-[60%] bg-white max-wide:w-[56%]">
+      <div class="absolute inset-y-0 right-0 w-[60%] bg-white max-wide:w-[56%]">
         <svg data-wire="2900" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" class={frame} fill="none" stroke="#c6cfd2" stroke-width="1"><path d="M0 0L100 100M100 0L0 100" vector-effect="non-scaling-stroke"></path></svg>
         <div data-open class="absolute inset-0 overflow-hidden"><img {...photo} class="size-full object-cover object-[62%_40%]" /><i class={shade}></i></div>
       </div>
@@ -71,8 +71,8 @@ const frame = 'absolute top-[6%] left-[6%] size-[88%] rounded-[10px] border-[1.5
         </div>
       </div>
     </div>
-    <div data-land class="absolute right-[1.1em] bottom-[1.1em] flex min-h-[6.6em] w-[21em] max-w-[calc(100%-2.2em)] items-center rounded-[1em] bg-white text-[#1a1f1c] shadow-[0_0_0_1px_#0000000f,0_1.2em_2.4em_-0.6em_#0b1a12b3]">
-      <div data-in="8600" class="flex items-center gap-[0.8em] px-[1em] py-[0.6em]">
+    <div data-new class="absolute right-[1.1em] bottom-[1.1em] flex min-h-[6.6em] w-[21em] max-w-[calc(100%-2.2em)] items-center rounded-[1em] bg-white text-[#1a1f1c] shadow-[0_0_0_1px_#0000000f,0_1.2em_2.4em_-0.6em_#0b1a12b3]">
+      <div data-in="8450" class="flex items-center gap-[0.8em] px-[1em] py-[0.6em]">
         <Person name={who} class="size-[2.7em]" />
         <p class="leading-[1.35]"><b class="font-semibold">{copy.inbox}</b><span class="mt-[0.1em] block text-[0.95em] text-[#454d48]">{who}: {message}</span></p>
       </div>

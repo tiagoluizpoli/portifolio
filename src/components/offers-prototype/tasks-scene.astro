@@ -56,13 +56,13 @@ const week = [1, 2, 3, 4, 5].map((day) => ({
     </div>
   </div>
   <div data-part="panel" class="right object relative z-1 flex flex-col bg-[#fbfaf8] px-[1.6em] py-[1.5em]">
-    <b data-in="600" class="text-[1.3em] leading-tight font-semibold">{tasks.heading}</b>
+    <b data-in="480" class="text-[1.3em] leading-tight font-semibold">{tasks.heading}</b>
     <div class="mt-[0.9em] flex grow flex-col">
       {
         lines.map(({ who, task, date }, i) => (
           <div data-slot={i} class="relative -mx-[1.6em] flex grow items-center gap-[0.9em] px-[1.6em] py-[0.7em]">
-            <i data-in="650" aria-hidden="true" class="absolute inset-x-[1.6em] top-0 h-px bg-[#1a1917]/12"></i>
-            <i data-in={650 + i * 60} aria-hidden="true" class="size-[1.25em] shrink-0 rounded-[0.35em] border-[1.5px] border-[#5a5650]"></i>
+            <i data-in="530" aria-hidden="true" class="absolute inset-x-[1.6em] top-0 h-px bg-[#1a1917]/12"></i>
+            <i data-in={530 + i * 60} aria-hidden="true" class="size-[1.25em] shrink-0 rounded-[0.35em] border-[1.5px] border-[#5a5650]"></i>
             <p class="min-w-0 grow">
               <b data-to={i} class="block w-fit origin-top-left text-[1.35em] leading-[1.35] font-semibold wide:whitespace-nowrap">{capital(task)}</b>
               <span class="mt-[0.2em] flex justify-between gap-[1em] text-[1.05em] text-[#4a4641]"><span data-in={2600 + i * 1700}>{who}</span><span data-day={i} class="origin-top-left font-medium whitespace-nowrap tabular-nums">{date}</span></span>
@@ -72,12 +72,12 @@ const week = [1, 2, 3, 4, 5].map((day) => ({
       }
     </div>
     <div aria-hidden="true" class="relative grid grid-cols-5 pt-[1.1em] text-center">
-      <i data-in="650" class="absolute inset-x-0 top-0 h-px bg-[#1a1917]/12"></i>
+      <i data-in="530" class="absolute inset-x-0 top-0 h-px bg-[#1a1917]/12"></i>
       {
         week.map(({ day, name, due }) => (
           <div class="flex flex-col items-center gap-[0.15em]">
-            <small data-in="700" class="text-[0.85em] text-[#5a5650]">{name}</small>
-            <b data-in="700" class="text-[1.15em] font-semibold tabular-nums">{day}</b>
+            <small data-in="580" class="text-[0.85em] text-[#5a5650]">{name}</small>
+            <b data-in="580" class="text-[1.15em] font-semibold tabular-nums">{day}</b>
             <span class="mt-[0.25em] h-[2.1em]">{due >= 0 && <Person name={lines[due].who} class="size-[2.1em]" data-due={due} />}</span>
           </div>
         ))

@@ -27,7 +27,7 @@ const TILT = -9;
   <div data-part="phone" class="handset relative flex flex-col bg-white p-[1.05em] pt-[1.5em]">
     <p data-in="450" class="text-[#4d6468]">{copy.today}</p>
     <b data-in="500" class="text-[1.65em] leading-tight font-semibold tracking-[-0.025em]">{copy.title}</b>
-    <div data-part="photo" class="mt-[0.9em] grid overflow-hidden rounded-[1.1em] bg-[#0f5a63] text-white *:[grid-area:1/1]">
+    <div class="mt-[0.9em] grid overflow-hidden rounded-[1.1em] bg-[#0f5a63] text-white *:[grid-area:1/1]">
       {[NOW - 1, NOW].map((i) => (
         <div data-card={i} aria-hidden={i < NOW || undefined} class:list={['flex flex-col bg-[#0f5a63] p-[1.1em]', i < NOW && 'opacity-0']}>
           <p class="flex justify-between font-medium text-[#bfe0e2]"><span>{i < NOW ? copy.now : copy.next}</span><span class="tabular-nums">{stops[i][0]}</span></p>
@@ -55,7 +55,7 @@ const TILT = -9;
       <span data-in="500" class="ml-auto text-[#4d6468]">{copy.today}</span>
     </div>
     <div class="relative grow overflow-hidden rounded-b-[inherit]">
-      <div data-part="c0" class="absolute inset-0 bg-[#e6ebea]">
+      <div class="absolute inset-0 bg-[#e6ebea]">
         <svg data-in="560" viewBox="0 0 460 270" preserveAspectRatio="xMinYMid slice" aria-hidden="true" class="size-full max-wide:absolute max-wide:top-0 max-wide:h-[62%] max-wide:overflow-visible">
           <g transform={`translate(-51 70) rotate(${TILT}) scale(.8)`}>
             <path d="M188 -60h104v172H188zM78 198h94v50H78z" fill="#cfe0ca"></path>
@@ -76,10 +76,10 @@ const TILT = -9;
           </g>
         </svg>
       </div>
-      <ol data-part="c1" class="absolute inset-y-[0.9em] right-[0.9em] flex w-[15.5em] flex-col justify-between rounded-[0.9em] bg-white p-[0.5em] shadow-[0_0_0_1px_#0000000f,0_0.8em_1.8em_-0.8em_#0b2a2f99] max-wide:top-auto max-wide:left-[0.9em] max-wide:w-auto">
+      <ol data-in="560" class="absolute inset-y-[0.9em] right-[0.9em] flex w-[15.5em] flex-col justify-between rounded-[0.9em] bg-white p-[0.5em] shadow-[0_0_0_1px_#0000000f,0_0.8em_1.8em_-0.8em_#0b2a2f99] max-wide:top-auto max-wide:left-[0.9em] max-wide:w-auto">
         {stops.map(([time, name], i) => (
           <li data-in={620 + i * 60} class="relative flex grow items-center gap-[0.7em] px-[0.7em] py-[0.35em] leading-[1.3]">
-            {i === NOW && <i data-part="c2" class="absolute inset-0 rounded-[0.6em] bg-[#dcebea]"></i>}
+            {i === NOW && <i data-after={i} class="absolute inset-0 rounded-[0.6em] bg-[#dcebea]"></i>}
             {i === NOW - 1 && <i data-was aria-hidden="true" class="absolute inset-0 rounded-[0.6em] bg-[#dcebea] opacity-0"></i>}
             <span class="relative w-[2.7em] text-[#4d6468] tabular-nums">{time}</span>
             <span class="relative grow max-wide:flex max-wide:justify-between"><b class="block font-semibold">{name}</b>

@@ -45,6 +45,7 @@ export function press(add: Add, button: HTMLElement, pointer: HTMLElement, from:
   ]);
 }
 
+export const RISE = 'cubic-bezier(.16,1,.3,1)';
 export const POP = 'cubic-bezier(.2,1.25,.4,1)';
 const TRAVEL = 520;
 export const PRESS = 140;
@@ -101,6 +102,14 @@ export function land(add: Add, box: HTMLElement, source: DOMRect, at: number, to
   ]);
 }
 
+/** What was sent from one screen comes up on another. It never flies there: what is on a screen stays on it. */
+function arrive(add: Add, element: HTMLElement, at: number) {
+  add(element, [
+    [at, { opacity: 0, translate: '0 1.2em', scale: 0.96, easing: RISE }],
+    [at + 700, { opacity: 1, translate: '0 0', scale: 1 }],
+  ]);
+}
+
 /** A phone shakes for a moment. */
 export function buzz(add: Add, phone: HTMLElement, at: number) {
   const shakes = [3, -3, 3, -3, 2, -2].map((x, i): [number, Keyframe] => [at + i * 55, { translate: `${x}px 0` }]);
@@ -119,7 +128,7 @@ export function button(add: Add, element: HTMLElement, from: number, press: numb
   ]);
 }
 
-// A customer picks what, when and at what time; the visit lands in the week and its hour is struck off.
+// A customer picks what, when and at what time; the visit shows up in the week and its hour is struck off.
 SCENES.book = {
   length: 11_000,
   frames(find, add) {
@@ -160,12 +169,7 @@ SCENES.book = {
       [BOOK + PRESS, { opacity: 1, scale: 1 }],
       [BOOK + 450, { opacity: 0, scale: 1 }],
     ]);
-    land(add, find('[data-land]'), time.getBoundingClientRect(), BOOK + 250, 1150);
-    add(find('[data-carried]'), [
-      [BOOK + 250, { opacity: 1 }],
-      [BOOK + 1150, { opacity: 1 }],
-      [BOOK + 1400, { opacity: 0 }],
-    ]);
+    arrive(add, find('[data-new]'), BOOK + 500);
   },
 };
 
@@ -179,8 +183,8 @@ SCENES.orders = {
     const card = find('[data-moved]');
     const pointer = find('[data-pointer]');
     const to = card.getBoundingClientRect();
-    const from = find('[data-part="c1"]').getBoundingClientRect();
-    const own = find('[data-part="c2"]').getBoundingClientRect();
+    const from = find('[data-column="1"]').getBoundingClientRect();
+    const own = find('[data-column="2"]').getBoundingClientRect();
     const x = from.left - own.left;
     const start = `${x}px 0`;
     const half = `${x * 0.45}px -${to.height * 0.09}px`;
@@ -265,8 +269,6 @@ SCENES.orders = {
   },
 };
 
-export const RISE = 'cubic-bezier(.16,1,.3,1)';
-
 // An outline is drawn and turns into the finished site on both screens; then a visitor writes, and the owner gets it.
 SCENES.site = {
   length: 13_000,
@@ -325,7 +327,7 @@ SCENES.site = {
       [press, SEND],
     ]);
     button(add, press, 3700, SEND);
-    land(add, find('[data-land]'), find('[data-message]').getBoundingClientRect(), SEND + 200, 1100);
+    arrive(add, find('[data-new]'), SEND + 500);
   },
 };
 
@@ -403,7 +405,6 @@ SCENES['reply-f'] = {
     const CLICK = 6900;
     const ana = find('[data-ana]');
     const sent = find('[data-sent]');
-    const draft = find('[data-draft]').getBoundingClientRect();
     const to = sent.getBoundingClientRect();
     // Until the reply comes, the question is the last message, right above the input.
     const lower = `0 ${to.bottom - ana.getBoundingClientRect().bottom}px`;
@@ -422,12 +423,7 @@ SCENES['reply-f'] = {
       [CLICK + 250, { translate: lower, easing: FLIGHT }],
       [CLICK + 950, { translate: '0 0' }],
     ]);
-    const there = `${draft.left - to.left}px ${draft.top - to.top}px`;
-    add(sent, [
-      [CLICK + 120, { opacity: 0, translate: there, scale: 1.04 }],
-      [CLICK + 280, { opacity: 1, translate: there, scale: 1.04, easing: FLIGHT }],
-      [CLICK + 1150, { opacity: 1, translate: '0 0', scale: 1 }],
-    ]);
+    arrive(add, sent, CLICK + 550);
   },
 };
 

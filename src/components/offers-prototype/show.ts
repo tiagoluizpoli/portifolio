@@ -9,6 +9,7 @@ import './scenes-f2';
 const VISIBLE = 0.3;
 const NEAR = '600px';
 const HOVER_MS = 130;
+const SETTLE = 950;
 
 const show = document.querySelector<HTMLElement>('[data-show]')!;
 const offers = [...show.querySelectorAll<HTMLElement>('[data-offer]')];
@@ -16,6 +17,9 @@ const sets = offers.map((offer) => offer.querySelector<HTMLElement>('[data-set]'
 const choices = offers.map((offer) => offer.querySelector<HTMLInputElement>('[name=offer]')!);
 const examples = offers.map((offer) => [...offer.querySelectorAll<HTMLInputElement>('.picker input')]);
 const buttons = [...show.querySelectorAll<HTMLButtonElement>('button')];
+const texts = offers.map((offer) => offer.querySelector<HTMLElement>('.text')!);
+const sides = texts.map((text) => getComputedStyle(text).translate);
+const settling: Animation[] = [];
 const wide = matchMedia('(min-width: 1120px)');
 const panels = show.dataset.look === 'e';
 
@@ -50,10 +54,34 @@ const players = offers.map((offer, i) =>
 /** Begins a scene of an offer. The offer may only now be taking over: its own beginning is dropped when another of its
     examples is chosen while it waits to cross. */
 function enter(offer: number, begin: () => void) {
-  if (wide.matches && live !== offer) players[live].pause();
+  const same = live === offer;
+  if (wide.matches && !same) players[live].pause();
   live = offer;
   begin();
+  settle(offer, same);
   update();
+}
+
+/** Where the window changes sides, the words under it go and come back there: moving along, they would cross the phone. */
+function settle(offer: number, seen: boolean) {
+  const text = texts[offer];
+  // Another choice can come while they are still on their way: they go on from how they look then.
+  const { opacity, translate } = getComputedStyle(text);
+  const moving = settling[offer]?.playState === 'running';
+  settling[offer]?.cancel();
+  const to = getComputedStyle(text).translate;
+  const [from, shown] = moving ? [translate, opacity] : [sides[offer], 1];
+  sides[offer] = to;
+  if (!seen || held || (from === to && !moving)) return;
+  settling[offer] = text.animate(
+    [
+      { opacity: shown, translate: from },
+      { opacity: 0, translate: from, offset: 0.3, easing: 'step-end' },
+      { opacity: 0, translate: to, offset: 0.6 },
+      { opacity: 1, translate: to },
+    ],
+    SETTLE,
+  );
 }
 
 function update() {
