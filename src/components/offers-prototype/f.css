@@ -14,7 +14,12 @@
   .offer:has([value="visit"]:checked) [data-scene="visit"],
   .offer:has([value="stock"]:checked) [data-scene="stock"],
   .offer:has([value="quote"]:checked) [data-scene="quote"],
+  .offer:has([value="inbox"]:checked) [data-scene="inbox"],
+  .offer:has([value="product"]:checked) [data-scene="product"],
   .offer:has([value="site"]:checked) [data-scene="site"],
+  .offer:has([value="homes"]:checked) [data-scene="homes"],
+  .offer:has([value="event"]:checked) [data-scene="event"],
+  .offer:has([value="menu"]:checked) [data-scene="menu"],
   .offer:has([value="shop"]:checked) [data-scene="shop"] {
     visibility: inherit;
   }
@@ -174,6 +179,17 @@
     }
   }
 
+  /* A ticket is torn off where its two halves meet. */
+  .notch-below,
+  .notched {
+    --from: 0;
+    mask: radial-gradient(circle 0.6em at 0 var(--from), #0000 96%, #000) intersect,
+      radial-gradient(circle 0.6em at 100% var(--from), #0000 96%, #000);
+  }
+  .notch-below {
+    --from: 100%;
+  }
+
   /* Every example is a chip; the one on screen is filled, and its fill shows how far it has played. */
   .picker label {
     @apply isolate min-h-11 overflow-hidden rounded-full bg-ink/7 px-4 py-1.5 text-[15px] leading-tight whitespace-nowrap text-ink hover:bg-ink/14 active:bg-ink/20 has-checked:transition-none has-focus-visible:rounded-full has-focus-visible:outline-ink;
@@ -329,7 +345,10 @@
     .orders,
     .site,
     .shop,
-    .stock {
+    .stock,
+    .menu,
+    .event,
+    .homes {
       grid-template-columns: minmax(0, 1fr) var(--pw);
     }
     /* Under the window, which is on the phone's right here. */

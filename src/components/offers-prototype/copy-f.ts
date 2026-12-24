@@ -4,7 +4,22 @@ import type { OffersContent } from '../../content/types';
 
 /** What each example is called on its chip. */
 type Chips = Record<
-  'book' | 'orders' | 'quote' | 'stock' | 'visit' | 'site' | 'shop' | 'reply' | 'tasks' | 'chart' | 'document',
+  | 'book'
+  | 'orders'
+  | 'quote'
+  | 'stock'
+  | 'visit'
+  | 'site'
+  | 'shop'
+  | 'menu'
+  | 'event'
+  | 'homes'
+  | 'reply'
+  | 'tasks'
+  | 'chart'
+  | 'document'
+  | 'inbox'
+  | 'product',
   string
 >;
 type Priced = [name: string, price: string];
@@ -83,7 +98,7 @@ export const copyF: Record<Lang, Copy> = {
       },
       {
         title: 'Putting AI to use',
-        text: 'These are examples of what I can set up, connected to the systems you already use: drafting replies, turning a meeting into tasks, asking about your numbers and reading documents.',
+        text: 'These are examples of what I can set up, connected to the systems you already use: answering and sorting messages, turning a meeting into tasks, asking about your numbers and filling in forms.',
       },
     ],
     chips: {
@@ -94,10 +109,15 @@ export const copyF: Record<Lang, Copy> = {
       visit: 'Field visits',
       site: 'Business site',
       shop: 'Online shop',
+      menu: 'Menu',
+      event: 'Event page',
+      homes: 'Listings',
       reply: 'Customer replies',
       tasks: 'Meeting tasks',
       chart: 'Sales questions',
       document: 'Forms from an ID',
+      inbox: 'Inbox',
+      product: 'Product from a photo',
     },
     scenes: {
       book: {
@@ -179,7 +199,7 @@ export const copyF: Record<Lang, Copy> = {
       },
       {
         title: 'Usar IA no dia a dia',
-        text: 'São exemplos do que eu posso montar junto com os sistemas que você já usa: responder clientes, tirar as tarefas de uma reunião, perguntar sobre os números e ler documentos.',
+        text: 'São exemplos do que eu posso montar junto com os sistemas que você já usa: responder e separar mensagens, tirar as tarefas de uma reunião, perguntar sobre os números e preencher cadastros.',
       },
     ],
     chips: {
@@ -190,10 +210,15 @@ export const copyF: Record<Lang, Copy> = {
       visit: 'Visitas',
       site: 'Site da empresa',
       shop: 'Loja virtual',
+      menu: 'Cardápio',
+      event: 'Evento',
+      homes: 'Imóveis',
       reply: 'Atendimento',
       tasks: 'Reuniões',
       chart: 'Vendas',
       document: 'Cadastros',
+      inbox: 'E-mails',
+      product: 'Foto para produto',
     },
     scenes: {
       book: {

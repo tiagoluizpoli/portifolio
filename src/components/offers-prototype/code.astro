@@ -1,0 +1,23 @@
+---
+// Only looks like a QR code: three corner marks and a scatter that means nothing.
+const SIDE = 25;
+const CORNER = 7;
+const corners = [
+  [0, 0],
+  [SIDE - CORNER, 0],
+  [0, SIDE - CORNER],
+];
+const inCorner = (x: number, y: number) =>
+  corners.some(([cx, cy]) => x >= cx - 1 && x <= cx + CORNER && y >= cy - 1 && y <= cy + CORNER);
+const cells = Array.from({ length: SIDE * SIDE }, (_, i) => [i % SIDE, Math.floor(i / SIDE)])
+  .filter(([x, y]) => !inCorner(x, y) && (x * 7 + y * 13 + x * y * 3 + ((x ^ y) % 5)) % 11 < 5)
+  .map(([x, y]) => `M${x} ${y}h1v1h-1z`)
+  .join('');
+
+const { class: extra, ...rest } = Astro.props;
+---
+
+<svg viewBox="-1 -1 27 27" aria-hidden="true" class={extra} fill="currentColor" {...rest}>
+  <path d={cells}></path>
+  {corners.map(([x, y]) => <path fill-rule="evenodd" d={`M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`}></path>)}
+</svg>

@@ -4,6 +4,7 @@
 import '@fontsource-variable/familjen-grotesk';
 import type { Lang } from '../../content';
 import Check from './check.astro';
+import Code from './code.astro';
 import type { SceneCopy } from './copy-f';
 
 interface Props {
@@ -28,21 +29,6 @@ const older = [
   { product: 2, buyer: buyers[1], at: '11:20' },
   { product: 0, buyer: buyers[2], at: '9:45' },
 ];
-
-// Only looks like a Pix code: three corner marks and a scatter that means nothing.
-const SIDE = 25;
-const CORNER = 7;
-const corners = [
-  [0, 0],
-  [SIDE - CORNER, 0],
-  [0, SIDE - CORNER],
-];
-const inCorner = (x: number, y: number) =>
-  corners.some(([cx, cy]) => x >= cx - 1 && x <= cx + CORNER && y >= cy - 1 && y <= cy + CORNER);
-const cells = Array.from({ length: SIDE * SIDE }, (_, i) => [i % SIDE, Math.floor(i / SIDE)])
-  .filter(([x, y]) => !inCorner(x, y) && (x * 7 + y * 13 + x * y * 3 + ((x ^ y) % 5)) % 11 < 5)
-  .map(([x, y]) => `M${x} ${y}h1v1h-1z`)
-  .join('');
 ---
 
 <div class="ex shop font-['Familjen_Grotesk_Variable'] text-[#232625]">
@@ -75,10 +61,7 @@ const cells = Array.from({ length: SIDE * SIDE }, (_, i) => [i % SIDE, Math.floo
         </div>
         <div class="relative my-auto grid min-h-0 grid-cols-[minmax(0,1fr)] place-items-center py-[0.8em]">
           {lang === 'pt' ? (
-            <svg data-method viewBox="-1 -1 27 27" aria-hidden="true" class="size-[9.6em] rounded-[0.6em] bg-white p-[0.5em] opacity-15" fill="currentColor">
-              <path d={cells}></path>
-              {corners.map(([x, y]) => <path fill-rule="evenodd" d={`M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`}></path>)}
-            </svg>
+            <Code data-method class="size-[9.6em] rounded-[0.6em] bg-white p-[0.5em] opacity-15" />
           ) : (
             <div data-method aria-hidden="true" class="flex h-[8.6em] w-[13.6em] max-w-full flex-col justify-between rounded-[0.8em] bg-[#2f5a4c] p-[1em] text-white opacity-15">
               <svg viewBox="0 0 26 20" class="h-[1.7em] self-start" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="24" height="18" rx="3.500"></rect><path d="M1 7h8v6H1M25 7h-8v6h8M9 4.500v11M17 4.500v11"></path></svg>

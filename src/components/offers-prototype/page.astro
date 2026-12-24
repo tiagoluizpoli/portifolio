@@ -12,8 +12,13 @@ import AiExample from './ai-example.astro';
 import BookScene from './book-scene.astro';
 import ChartScene from './chart-scene.astro';
 import { copyF } from './copy-f';
+import EventScene from './event-scene.astro';
+import HomesScene from './homes-scene.astro';
+import InboxScene from './inbox-scene.astro';
+import MenuScene from './menu-scene.astro';
 import OrdersScene from './orders-scene.astro';
 import Picker from './picker.astro';
+import ProductScene from './product-scene.astro';
 import QuoteScene from './quote-scene.astro';
 import ReplyScene from './reply-scene.astro';
 import ShopScene from './shop-scene.astro';
@@ -55,8 +60,8 @@ const invented = (ids: (keyof typeof copyF.en.chips)[]) => ids.map((id) => ({ id
 const groups = copy
   ? [
       { id: 'system', items: invented(['book', 'orders', 'quote', 'stock', 'visit']) },
-      { id: 'sites', items: invented(['site', 'shop']) },
-      { id: 'ai', items: ai },
+      { id: 'sites', items: invented(['site', 'shop', 'menu', 'event', 'homes']) },
+      { id: 'ai', items: [...ai, ...invented(['inbox', 'product'])] },
     ]
   : [
       { id: 'church', items: [church] },
@@ -102,6 +107,9 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
                   <Stage room={id} ghosts={[['window'], ['bar'], ['photo'], ['p1', 'photo'], ['p2', 'photo'], ['phone']]}>
                     <div data-scene="site"><SiteScene copy={copy.scenes.site} /></div>
                     <div data-scene="shop"><ShopScene copy={copy.scenes.shop} lang={lang} /></div>
+                    <div data-scene="menu"><MenuScene lang={lang} /></div>
+                    <div data-scene="event"><EventScene lang={lang} /></div>
+                    <div data-scene="homes"><HomesScene lang={lang} /></div>
                   </Stage>
                 )}
                 {id === 'ai' && copy && (
@@ -110,6 +118,8 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
                     <div data-scene="tasks" data-play="tasks-f"><TasksScene tasks={examples.tasks} copy={copy.scenes.tasks} lang={lang} /></div>
                     <div data-scene="chart" data-play="chart-f"><ChartScene chart={examples.chart} copy={copy.scenes.chart} /></div>
                     <div data-scene="document" data-play="document-f"><AiExample id="document" content={content} /></div>
+                    <div data-scene="inbox"><InboxScene lang={lang} /></div>
+                    <div data-scene="product"><ProductScene lang={lang} /></div>
                   </Stage>
                 )}
                 {id === 'ai' && look === 'd' && (
