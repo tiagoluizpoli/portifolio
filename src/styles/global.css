@@ -29,8 +29,8 @@
   /* `desk:` is the prototype's desktop layout; `max-desk:` its phone layout. `menu:` fits the menu in a row. */
   --breakpoint-desk: 821px;
   --breakpoint-menu: 680px;
-  /* `wide:` puts the three offers side by side. */
-  --breakpoint-wide: 1120px;
+  /* `wide:` is the offers' desktop layout. */
+  --breakpoint-wide: 1280px;
   /* The portrait's short zoom-out on load; use it as `motion-safe:animate-settle`. */
   --animate-settle: settle 1.8s var(--ease-settle);
   --animate-caret: caret 1.1s step-end infinite;
@@ -111,6 +111,15 @@
 
 /* Desktop windows too short for the roomy spacing, such as a laptop's. */
 @custom-variant short (@media (width >= 821px) and (height < 860px));
+
+/* The offers below `wide`: on tablets an example's two screens are a `pair`, side by side; on phones, either way up,
+   they take turns in one place. src/examples-morph.ts has the same condition. */
+@custom-variant pair (@media (700px <= width < 1280px) and (height >= 500px));
+@custom-variant turns {
+  @media (width < 700px), (width < 1280px) and (height < 500px) {
+    @slot;
+  }
+}
 
 @layer base {
   :root {

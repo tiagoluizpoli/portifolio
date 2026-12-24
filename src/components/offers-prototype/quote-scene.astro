@@ -21,12 +21,12 @@ const LAST = totals.length - 1;
   <div data-part="phone" class="handset relative flex flex-col bg-white px-[1.05em] pt-[1.5em] pb-[1.15em]">
     <p data-in="450" class="text-[0.95em] font-medium text-[#53608a]">{copy.brand}</p>
     <b data-in="500" class="text-[1.55em] leading-tight font-semibold tracking-[-0.025em]">{copy.title}</b>
-    <div class="mt-[0.9em] rounded-[0.7em] bg-[#eef1f7] p-[0.5em]">
-      <div data-in="600"><Plan {rooms} class="block w-full" /></div>
+    <div class="mt-[0.9em] rounded-[0.7em] bg-[#eef1f7] p-[0.5em] turns:mt-[0.7em] turns:flex turns:min-h-0 turns:grow turns:flex-col">
+      <div data-in="600" class="turns:relative turns:min-h-0 turns:grow"><Plan {rooms} class="block w-full turns:absolute turns:inset-0 turns:h-full" /></div>
     </div>
-    <ul class="mt-[0.7em] flex grow flex-col">
+    <ul class="mt-[0.7em] flex grow flex-col turns:grid turns:grow-0 turns:grid-cols-3 turns:gap-[0.6em]">
       {lines.map(([room, , price]) => (
-        <li data-line={room} class="flex items-center gap-[0.6em] py-[0.42em] font-medium"><i class="size-[0.9em] rounded-[0.25em]" style={`background:${swatch[room]}`}></i>{rooms[room as keyof typeof rooms]}<span class="ml-auto tabular-nums">{price}</span></li>
+        <li data-line={room} class="flex items-center gap-[0.6em] py-[0.42em] font-medium turns:flex-wrap turns:gap-x-[0.4em] turns:gap-y-0 turns:leading-[1.35]"><i class="size-[0.9em] rounded-[0.25em]" style={`background:${swatch[room]}`}></i>{rooms[room as keyof typeof rooms]}<span class="ml-auto tabular-nums turns:w-full">{price}</span></li>
       ))}
     </ul>
     <div data-in="700" class="flex items-baseline justify-between border-t border-[#1b2747]/15 pt-[0.7em]">
@@ -39,13 +39,13 @@ const LAST = totals.length - 1;
     </div>
     <i data-finger aria-hidden="true" class="finger"></i>
   </div>
-  <div data-part="window" class="window relative z-1 flex flex-col bg-white max-wide:min-h-[26em]">
+  <div data-part="window" class="over window relative z-1 flex flex-col bg-white">
     <div data-part="bar" class="flex items-center gap-[0.6em] rounded-t-[inherit] bg-[#24345c] px-[1.2em] py-[0.8em] leading-tight text-white">
       <svg data-in="450" viewBox="0 0 20 20" aria-hidden="true" class="size-[1.45em]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2.500 3h12v5h-12zM14.500 5.500h3v5H10V13M8.500 13h3v5h-3z"></path></svg>
       <b data-in="450" class="text-[1.15em] font-semibold tracking-[-0.01em]">{copy.brand}</b>
       <span data-in="500" class="ml-auto text-[#cfd8ee]">{copy.quotes}</span>
     </div>
-    <div class="grid grow overflow-hidden rounded-b-[inherit] grid-cols-[12em_minmax(0,1fr)_15.5em] max-wide:grid-cols-1 min-[600px]:max-wide:grid-cols-2">
+    <div class="grid grow overflow-hidden rounded-b-[inherit] grid-cols-[12em_minmax(0,1fr)_15.5em] max-wide:grid-cols-1 pair:grid-cols-2 pair:grid-rows-[minmax(0,1fr)_auto]">
       <ul class="flex flex-col justify-between border-r border-[#1b2747]/12 px-[1.1em] py-[1em] max-wide:hidden">
         <li data-in="560" class="-mx-[0.6em] rounded-[0.6em] bg-[#e4eaf6] px-[0.6em] py-[0.5em] leading-[1.35]">
           <b class="block font-semibold">{copy.customer}</b>
@@ -55,12 +55,12 @@ const LAST = totals.length - 1;
           <li data-in={620 + i * 60} class="leading-[1.35]"><span class="block font-medium">{name}</span><span class="flex justify-between text-[0.92em] text-[#53608a]"><span class="tabular-nums">{total}</span><span>{status}</span></span></li>
         ))}
       </ul>
-      <div class="grid place-items-center bg-[#eef1f7] p-[1em] max-[600px]:hidden min-[600px]:max-wide:col-span-2">
-        <div data-in="600" class="w-full"><Plan {rooms} class="mx-auto block max-h-[23em] w-full" /></div>
+      <div class="grid place-items-center bg-[#eef1f7] p-[1em] turns:hidden pair:col-span-2">
+        <div data-in="600" class="w-full"><Plan {rooms} class="mx-auto block max-h-[23em] w-full pair:max-h-[10em]" /></div>
       </div>
       <div class="flex flex-col bg-white p-[1.2em] max-wide:col-span-full">
         <b data-in="560" class="text-[1.4em] leading-tight font-semibold tracking-[-0.02em]">{copy.customer}</b>
-        <ul class="mt-[0.5em]">
+        <ul class="mt-[0.5em] turns:flex turns:grow turns:flex-col turns:justify-evenly">
           {lines.map(([room, size, price]) => (
             <li data-line={room} class="border-b border-[#1b2747]/12 py-[0.6em] leading-[1.35]"><span class="flex justify-between font-medium"><span>{rooms[room as keyof typeof rooms]}</span><span class="tabular-nums">{price}</span></span><span class="text-[0.92em] text-[#53608a]">{size}</span></li>
           ))}

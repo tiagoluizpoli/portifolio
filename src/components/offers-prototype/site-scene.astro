@@ -19,7 +19,7 @@ const photo = {
   src: '/images/examples/garden.webp',
   srcset: '/images/examples/garden-640.webp 640w, /images/examples/garden.webp 960w',
   // The same on both screens, so only one is loaded.
-  sizes: '(width >= 1120px) 31vw, 56vw',
+  sizes: '(width >= 1280px) 31vw, 56vw',
   width: 960,
   height: 1010,
   alt: '',
@@ -29,12 +29,12 @@ const photo = {
 // The outline's boxes; `data-wire` is when each one goes.
 const wire = 'absolute rounded-[0.4em] bg-[#dde3e5] opacity-0';
 // So the white words over the sky can be read.
-const shade = 'absolute inset-x-0 top-0 h-[30%] bg-linear-to-b from-[#0d3358b3] to-transparent max-[600px]:h-[60%]';
+const shade = 'absolute inset-x-0 top-0 h-[30%] bg-linear-to-b from-[#0d3358b3] to-transparent turns:h-[60%]';
 const frame = 'absolute top-[6%] left-[6%] size-[88%] rounded-[10px] border-[1.5px] border-[#aab5b9] opacity-0';
 ---
 
 <div class="ex site font-['Instrument_Sans_Variable'] text-[#14301f]">
-  <div data-part="window" class="window relative z-1 flex flex-col max-wide:min-h-[25em] max-[361px]:min-h-[27em] bg-white">
+  <div data-part="window" class="window relative z-1 flex flex-col bg-white">
     <div data-part="bar" class="grid grid-cols-[1fr_auto_1fr] items-center rounded-t-[inherit] bg-[#eceff0] px-[1em] py-[0.55em] text-[#3f4a4d]">
       <span data-in="450" aria-hidden="true" class="flex gap-[0.8em]">
         <svg viewBox="0 0 14 14" class="size-[1em]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.500L4.500 7 9 11.500"></path></svg>
@@ -49,7 +49,7 @@ const frame = 'absolute top-[6%] left-[6%] size-[88%] rounded-[10px] border-[1.5
         <svg data-wire="2900" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" class={frame} fill="none" stroke="#c6cfd2" stroke-width="1"><path d="M0 0L100 100M100 0L0 100" vector-effect="non-scaling-stroke"></path></svg>
         <div data-open class="absolute inset-0 overflow-hidden"><img {...photo} class="size-full object-cover object-[62%_40%]" /><i class={shade}></i></div>
       </div>
-      <div class="absolute inset-0 flex flex-col p-[1.5em] max-wide:p-[1.1em] max-[760px]:pb-[8.6em] max-[361px]:pb-[10em]">
+      <div class="absolute inset-0 flex flex-col p-[1.5em] max-wide:p-[1.1em] max-wide:pb-[8.6em] max-[361px]:pb-[10em]">
         <div class="relative flex items-center justify-between leading-tight">
           <b data-in="3400" class="flex items-center gap-[0.45em] text-[1.25em] max-[361px]:gap-[0.3em] max-[361px]:text-[1.05em] min-[600px]:max-[700px]:text-[1em] font-semibold tracking-[-0.02em]">
             <svg viewBox="0 0 16 16" aria-hidden="true" class="size-[1.1em]" fill="currentColor"><path d="M8.700 15H7.300V9.800C3.700 9.600 1.500 7.300 1.500 3.500c3.300 0 5.400 1.500 6.200 4C8.300 3.700 10.600 1.500 14.500 1c.2 5-1.900 8-5.800 8.600z"></path></svg>{brand}
@@ -81,10 +81,10 @@ const frame = 'absolute top-[6%] left-[6%] size-[88%] rounded-[10px] border-[1.5
       </div>
     </div>
   </div>
-  <div data-part="phone" data-sheet class="handset relative flex flex-col bg-[#d9e7ee]">
-    <div class="relative h-[51%] max-wide:h-[42%] shrink-0 overflow-hidden rounded-t-[inherit] max-[600px]:h-[7.5em]">
+  <div data-part="phone" data-sheet class="over handset relative flex flex-col bg-[#d9e7ee]">
+    <div class="relative h-[51%] turns:h-[42%] shrink-0 overflow-hidden rounded-t-[inherit]">
       <svg data-wire="2900" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" class={frame} fill="none" stroke="#c6cfd2" stroke-width="1"><path d="M0 0L100 100M100 0L0 100" vector-effect="non-scaling-stroke"></path></svg>
-      <div data-open class="absolute inset-0 overflow-hidden"><img {...photo} class="size-full object-cover object-[60%_85%] max-[600px]:object-[50%_64%]" /><i class={shade}></i></div>
+      <div data-open class="absolute inset-0 overflow-hidden"><img {...photo} class="size-full object-cover object-[60%_85%] turns:object-[50%_64%]" /><i class={shade}></i></div>
       <b data-in="3600" class="absolute top-[1em] left-[1.1em] text-[1.1em] leading-tight font-semibold tracking-[-0.02em] text-white">{brand}</b>
     </div>
     <div class="flex grow flex-col gap-[0.8em] p-[1.1em]">
@@ -93,7 +93,7 @@ const frame = 'absolute top-[6%] left-[6%] size-[88%] rounded-[10px] border-[1.5
         <i data-wire="1850" class={`${wire} top-0 h-[1.4em] w-[90%]`}></i>
         <i data-wire="1850" class={`${wire} top-[1.9em] h-[1.4em] w-[60%]`}></i>
       </div>
-      <div class="relative mt-auto grow rounded-[0.8em] max-[600px]:min-h-[4.6em]">
+      <div class="relative mt-auto grow rounded-[0.8em]">
         <div data-in="3700" data-message class="absolute inset-0 rounded-[0.8em] bg-white px-[0.9em] py-[0.7em] text-[1.12em] leading-[1.4]">
           {message.split(' ').map((word, i) => <><span data-in={TYPED_FROM + i * WORD_MS}>{word}</span>{' '}</>)}
         </div>

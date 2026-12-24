@@ -25,7 +25,7 @@ const GONE = 3;
 ---
 
 <div class="ex menu font-['Bricolage_Grotesque_Variable']">
-  <div data-part="window" class="window relative z-1 flex flex-col bg-white text-[#231c19] max-wide:min-h-[25em]">
+  <div data-part="window" class="window relative z-1 flex flex-col bg-white text-[#231c19]">
     <div data-part="bar" class="flex items-baseline justify-between rounded-t-[inherit] bg-[#231c19] px-[1.3em] py-[0.8em] leading-tight text-white">
       <b data-in="450" class="text-[1.25em] font-semibold tracking-[-0.02em]">{copy.brand}</b>
       <span data-in="500" class="text-[#d6cdc8]">{copy.title}</span>
@@ -33,7 +33,7 @@ const GONE = 3;
     <ul class="flex grow flex-col px-[1.3em] py-[0.4em] max-wide:px-[0.9em]">
       {copy.dishes.map(([name, what, price], i) => (
         <li class="flex grow items-center gap-[1.1em] border-b border-[#231c19]/12 py-[0.6em] last:border-0 max-wide:gap-[0.7em]">
-          <div class="relative w-[7.6em] shrink-0 self-stretch overflow-hidden rounded-[0.6em] bg-[#3a302b] max-wide:w-[4em]"><div data-in={500 + i * 70} class="absolute inset-0"><img src={photos[i]} {...image} /></div></div>
+          <div class="relative w-[7.6em] shrink-0 self-stretch overflow-hidden rounded-[0.6em] bg-[#3a302b] turns:w-[4em] pair:w-[5.6em]"><div data-in={500 + i * 70} class="absolute inset-0"><img src={photos[i]} {...image} /></div></div>
           <p data-in={560 + i * 70} class="min-w-0 grow leading-[1.35]"><b class="block text-[1.2em] leading-[1.2] font-semibold tracking-[-0.01em] max-wide:text-[1.05em]">{name}</b><span class="text-[#6a5e58] max-wide:hidden">{what}</span></p>
           <span data-in={600 + i * 70} data-field={i === PRICED || undefined} class="relative grid h-[2.5em] w-[5.6em] shrink-0 items-center rounded-[0.5em] bg-[#f1eeec] px-[0.8em] text-[1.05em] font-medium tabular-nums *:[grid-area:1/1] max-wide:w-[4.6em] max-wide:px-[0.5em]">
             <span data-new={i === PRICED || undefined}>{price}</span>
@@ -48,16 +48,16 @@ const GONE = 3;
     </ul>
     <Pointer />
   </div>
-  <div data-part="phone" class="handset relative flex flex-col bg-[#17110f] text-[#f8f3ef]">
-    <div class="relative h-[31%] shrink-0 overflow-hidden rounded-t-[inherit] bg-[#0d0f14] max-[600px]:h-[7em]">
+  <div data-part="phone" class="over handset relative flex flex-col bg-[#17110f] text-[#f8f3ef]">
+    <div class="relative h-[31%] shrink-0 turns:h-[27%] overflow-hidden rounded-t-[inherit] bg-[#0d0f14]">
       <div data-in="450" class="absolute inset-0"><img src={photos[0]} {...image} class="absolute inset-0 size-full scale-125 object-cover object-[50%_40%]" /><i class="absolute inset-0 bg-linear-to-t from-[#17110f] to-55% to-transparent"></i></div>
       <p data-in="520" class="absolute inset-x-[1.1em] bottom-[0.2em] leading-tight"><b class="block text-[2em] font-semibold tracking-[-0.035em]">{copy.brand}</b><span class="text-[#d6cbc4]">{copy.tonight}</span></p>
     </div>
     <ul class="flex grow flex-col px-[1.1em] pt-[0.4em] pb-[1.1em]">
       {copy.dishes.map(([name, what, price], i) => (
-        <li data-in={600 + i * 70} class="relative flex grow items-center gap-[0.8em] border-b border-white/12 py-[0.55em] last:border-0">
+        <li data-in={600 + i * 70} class="relative flex grow items-center gap-[0.8em] border-b border-white/12 py-[0.55em] turns:py-[0.4em] last:border-0">
           {i === PRICED && <i data-lit aria-hidden="true" class="absolute -inset-x-[0.6em] inset-y-[0.15em] rounded-[0.7em] bg-white/16 opacity-0"></i>}
-          <div data-dim={i === GONE || undefined} class:list={['relative size-[4.3em] shrink-0 overflow-hidden rounded-[0.7em] max-[600px]:size-[3em]', i === GONE && 'opacity-35 grayscale']}><img src={photos[i]} {...image} /></div>
+          <div data-dim={i === GONE || undefined} class:list={['relative size-[4.3em] shrink-0 turns:size-[3.4em] overflow-hidden rounded-[0.7em]', i === GONE && 'opacity-35 grayscale']}><img src={photos[i]} {...image} /></div>
           <div class="relative min-w-0 grow leading-[1.3]">
             <p class="flex justify-between gap-[0.5em] text-[1.08em] leading-[1.2] font-semibold"><span data-name={i === GONE || undefined} class:list={[i === GONE && 'text-[#b9aca4]']}>{name}</span>
               <span class="grid shrink-0 text-right tabular-nums *:[grid-area:1/1]">
@@ -65,7 +65,7 @@ const GONE = 3;
                 {(i === PRICED || i === GONE) && <span data-before={i} aria-hidden="true" class="opacity-0">{i === GONE ? price : copy.before}</span>}
               </span>
             </p>
-            <p class="mt-[0.15em] text-[0.95em] text-[#c4b7af] max-wide:hidden">{what}</p>
+            <p class="mt-[0.15em] text-[0.95em] text-[#c4b7af]">{what}</p>
           </div>
         </li>
       ))}

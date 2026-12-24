@@ -13,7 +13,7 @@ interface Props {
 const copy = more[Astro.props.lang].product;
 // Where each thing can be seen on the photo.
 const spots = [
-  'top-[22%] left-[60%] max-wide:right-[4%] max-wide:left-auto',
+  'top-[22%] turns:top-[14%] left-[60%] max-wide:right-[4%] max-wide:left-auto',
   'top-[60%] left-[33%]',
   'top-[80%] left-[56%]',
 ];
@@ -23,7 +23,7 @@ const label = 'text-[#5a5650]';
 ---
 
 <div class="ai-scene">
-  <div data-part="source" class="left object relative flex flex-col overflow-hidden bg-[#2c3346] max-wide:min-h-[20em]">
+  <div data-part="source" class="left object relative flex flex-col overflow-hidden bg-[#2c3346]">
     <div data-part="top" class="top relative z-1 bg-[#20262c] px-[1.2em] py-[0.8em] leading-tight font-semibold text-white"><span data-in="450">{copy.photo}</span></div>
     <div class="relative grow overflow-hidden">
       <img data-in="450" src="/images/examples/teapot.webp" width="880" height="760" alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover object-[50%_60%]" />
@@ -31,7 +31,7 @@ const label = 'text-[#5a5650]';
       {copy.seen.map((word, i) => <span data-seen={i} class:list={['absolute rounded-full bg-white whitespace-nowrap px-[0.85em] py-[0.3em] leading-tight font-semibold text-[#1a1917] shadow-[0_0.3em_1em_#0006]', spots[i]]}>{word}</span>)}
     </div>
   </div>
-  <div class="right relative flex flex-col p-[1.7em]">
+  <div class="over right relative flex flex-col p-[1.7em]">
     <i data-part="panel" data-grow class="object absolute inset-x-0 top-0 h-full bg-[#fbfaf8]"></i>
     <p data-in="600" class={`relative leading-tight ${label}`}>{copy.title}</p>
     <Dots class="absolute top-[4em] left-[1.7em]" />

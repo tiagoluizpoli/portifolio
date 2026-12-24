@@ -2,7 +2,7 @@
    takes the rest of the screen, and a light crosses it from one offer to the next. */
 @reference "../../styles/global.css";
 
-@media (width >= 1120px) {
+@media (width >= 1280px) {
   #offers:has([data-look="d"]) {
     @apply block p-0;
   }

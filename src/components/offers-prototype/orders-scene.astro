@@ -34,7 +34,7 @@ const before = [2, 2, 1];
 ---
 
 <div class="ex orders font-['Archivo_Variable']">
-  <div data-part="window" class="window relative z-1 flex flex-col max-wide:min-h-[20em] bg-[#1c1f21] text-[#eceeee]">
+  <div data-part="window" class="window relative z-1 flex flex-col bg-[#1c1f21] text-[#eceeee]">
     <div data-part="bar" class="flex items-center gap-[0.6em] rounded-t-[inherit] bg-[#1c1f21] px-[1.2em] pt-[0.95em] pb-[0.8em] leading-tight">
       <svg data-in="450" viewBox="0 0 20 20" aria-hidden="true" class="size-[1.5em]" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8"></circle><circle cx="10" cy="10" r="1.800"></circle><path d="M10 2v6.200M10 11.800V18M3.100 6l5.400 3.100M11.500 10.900l5.400 3.100M3.100 14l5.400-3.100M11.500 9.100L16.900 6"></path></svg>
       <b data-in="450" class="text-[1.2em] font-semibold tracking-[-0.01em]">{copy.brand}</b>
@@ -55,7 +55,7 @@ const before = [2, 2, 1];
               {cards.map(({ number, job, photo }, row) => (
                 <div data-in={number === MOVED ? undefined : 600 + i * 60 + row * 60} data-moved={number === MOVED || undefined} class="relative flex flex-col overflow-hidden rounded-[0.55em] bg-[#3b4043]">
                   <div class="relative min-h-[3.4em] grow bg-[#4a5053]"><img src={`/images/examples/bike${photo && `-${photo}`}.webp`} width="240" height="240" {...image} /></div>
-                  <p class="px-[0.7em] py-[0.5em] leading-[1.25] max-wide:px-[0.5em] max-wide:text-[0.88em]"><b class="font-semibold">{job}</b><span class="block text-[0.9em] text-[#c0c6c7] tabular-nums">{number}</span></p>
+                  <p class="px-[0.7em] py-[0.5em] leading-[1.25] max-wide:px-[0.5em] max-wide:text-[0.92em]"><b class="font-semibold">{job}</b><span class="block text-[0.9em] text-[#c0c6c7] tabular-nums">{number}</span></p>
                 </div>
               ))}
             </div>
@@ -65,19 +65,19 @@ const before = [2, 2, 1];
     </div>
     <svg data-pointer viewBox="0 0 20 24" aria-hidden="true" class="pointer-events-none absolute top-0 left-0 w-[1.6em] origin-top-left opacity-0"><path d="M2 1.500v17l4.600-4 2.900 6.800 3.200-1.400-2.900-6.600 6-.5z" fill="#1a1917" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"></path></svg>
   </div>
-  <div data-part="phone" class="handset relative flex flex-col bg-[#f7f8f7] text-[#1c1f21] max-[600px]:flex-row">
-    <div class="relative h-[37%] max-wide:h-[30%] shrink-0 overflow-hidden rounded-t-[inherit] bg-[#dcdcd9] max-[600px]:h-auto max-[600px]:w-[34%] max-[600px]:rounded-l-[inherit] max-[600px]:rounded-tr-none">
+  <div data-part="phone" class="over handset relative flex flex-col bg-[#f7f8f7] text-[#1c1f21]">
+    <div class="relative h-[37%] shrink-0 turns:h-auto turns:min-h-[7em] turns:shrink turns:grow overflow-hidden rounded-t-[inherit] bg-[#dcdcd9]">
       <div data-in="450" class="size-full"><img src="/images/examples/bike.webp" width="720" height="606" {...image} /></div>
     </div>
-    <div class="flex grow flex-col justify-between gap-[0.9em] px-[1.2em] pt-[1.1em] pb-[1.8em] max-wide:pt-[0.8em] max-wide:pb-[1.4em] max-[600px]:py-[1.1em]">
+    <div class="flex grow flex-col justify-between gap-[0.9em] turns:grow-0 turns:gap-[1.1em] px-[1.2em] pt-[1.1em] pb-[1.8em] turns:pb-[1.3em]">
       <div>
-        <p data-in="500" class="flex justify-between text-[#4f5658]"><span>{copy.order} <span class="tabular-nums">{MOVED}</span></span><span class="max-[600px]:hidden">{jobs.brakes}</span></p>
-        <div class="mt-[0.2em] grid overflow-hidden text-[2.05em] leading-[1.1] font-semibold tracking-[-0.02em] [word-spacing:0.06em] text-balance max-wide:text-[1.5em] max-[600px]:text-[1.3em] [&>p]:[grid-area:1/1]">
+        <p data-in="500" class="flex justify-between text-[#4f5658]"><span>{copy.order} <span class="tabular-nums">{MOVED}</span></span><span>{jobs.brakes}</span></p>
+        <div class="mt-[0.2em] grid overflow-hidden text-[2.05em] leading-[1.1] font-semibold tracking-[-0.02em] [word-spacing:0.06em] text-balance max-wide:text-[1.8em] [&>p]:[grid-area:1/1]">
           <p data-ready>{copy.ready}</p>
           <p data-working aria-hidden="true" class="opacity-0">{copy.working}</p>
         </div>
       </div>
-      <ol class="flex flex-col gap-(--gap) [--gap:1.4em] max-wide:[--gap:0.9em] max-[600px]:[--gap:0.7em]">
+      <ol class="flex flex-col gap-(--gap) [--gap:1.4em] turns:[--gap:0.9em]">
         {
           stages.map((stage, i) => (
             <li data-in={600 + i * 70} class="relative flex items-start gap-[0.8em]">

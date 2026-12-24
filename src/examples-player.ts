@@ -237,6 +237,7 @@ export interface ExamplesPlayer extends Player {
   start(scene: number): void;
   /** The scene it is at, or the one at `index`. */
   scene(index?: number): HTMLElement;
+  index(): number;
 }
 
 /** Carries the visitor from one whole picture (`data-sweep`) to another; `begin` starts the new one. */
@@ -351,6 +352,7 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
     load: () => show(current, true),
     start: (scene) => show(scene, running),
     scene: (index = current) => scenes[index],
+    index: () => current,
     play() {
       running = true;
       film();

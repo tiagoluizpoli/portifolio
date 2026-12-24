@@ -206,34 +206,7 @@
   }
 }
 
-/* Stacked, an offer is as tall as its tallest example, so those stay laid out, still without loading anything. */
-@media (width < 1120px) {
-  .offers-look[data-look="f"] {
-    :is([data-scene="quote"], [data-scene="event"], [data-scene="reply"], [data-scene="inbox"]) {
-      --laid-out: visible;
-    }
-    .offer:not(:has([value="event"]:checked)) [data-scene="event"]:not([data-kept]) img {
-      @apply hidden;
-    }
-  }
-}
-@media (width < 600px) {
-  .offers-look[data-look="f"] {
-    [data-scene="menu"] {
-      --laid-out: visible;
-    }
-    .offer:not(:has([value="menu"]:checked)) [data-scene="menu"]:not([data-kept]) img {
-      @apply hidden;
-    }
-    .offer:not(:has([value="quote"]:checked)) [data-scene="quote"]:not([data-kept]) .ex,
-    .offer:not(:has([value="menu"]:checked)) [data-scene="menu"]:not([data-kept]) .ex,
-    .offer:not(:has([value="event"]:checked)) [data-scene="event"]:not([data-kept]) .ex {
-      font-family: inherit;
-    }
-  }
-}
-
-@media (width >= 1120px) {
+@media (width >= 1280px) {
   #offers:has([data-look="f"]) {
     @apply block h-screenful min-h-0 p-0;
     container-type: size;
@@ -420,92 +393,5 @@
         @apply w-full;
       }
     }
-  }
-}
-
-@media (width < 1120px) {
-  .offers-look[data-look="f"] {
-    .head p {
-      @apply mt-2;
-    }
-    .head {
-      @apply -mb-4;
-      h2 {
-        @apply mb-0;
-      }
-    }
-    .offer > .picker {
-      @apply z-2 gap-2 text-ink;
-      label {
-        @apply py-2.5 has-checked:bg-ink has-checked:text-bg;
-      }
-      label:has(:checked) .line {
-        @apply block;
-      }
-    }
-    .offer:not(:has(.devices)) {
-      > .picker {
-        @apply row-start-2 mb-5 flex flex-wrap self-auto;
-      }
-      > .set {
-        @apply row-start-3;
-      }
-      /* The page's own surface: there is no picture here to give it another. */
-      .room {
-        @apply bg-bg bg-none pt-6 pb-16;
-      }
-    }
-    .stack {
-      @apply w-full;
-    }
-    .pause {
-      @apply size-11 bg-ink/10 text-ink focus-visible:outline-current;
-    }
-    .ex {
-      --s: 14px;
-      @apply w-full max-w-[640px] gap-5;
-      .handset {
-        @apply mx-1.5;
-      }
-      .window {
-        @apply grow;
-      }
-    }
-    .ai-scene {
-      --s: 15px;
-      @apply max-w-[640px];
-      .left {
-        @apply grow;
-      }
-    }
-    [data-example] {
-      --t: 16px;
-      @apply w-full max-w-[640px] justify-self-start;
-      > div {
-        @apply gap-5;
-      }
-      /* One field a line, so the form fills the height the other scenes need. */
-      &[data-example="document"] [data-part="panel"] {
-        @apply grid-cols-1;
-      }
-    }
-  }
-}
-/* Wide enough for the phone and the window side by side, still in the phone layout's order and text size. */
-@media (600px <= width < 1120px) {
-  .offers-look[data-look="f"] .ex {
-    @apply grid max-w-none gap-x-7;
-    &:is(.book, .quote, .visit) {
-      grid-template-columns: 17em minmax(0, 1fr);
-    }
-    &:not(.book, .quote, .visit) {
-      grid-template-columns: minmax(0, 1fr) 17em;
-    }
-  }
-}
-@media (width < 600px) {
-  /* Above the examples' names, which can fill the gap beside the phone. */
-  .offers-look[data-look="f"] .offer:has(.devices) .pause {
-    @apply right-auto bottom-36 left-gutter;
   }
 }

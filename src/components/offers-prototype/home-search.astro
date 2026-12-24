@@ -42,7 +42,7 @@ const photo = (name: string) => `/images/examples/home-${name}.webp`;
       <div data-details class="flex flex-col p-[1.15em] max-wide:p-[0.9em]">
         <b class="text-[1.55em] leading-[1.12] font-semibold tracking-[-0.025em] text-balance max-wide:text-[1.3em]">{copy.name}</b>
         <p class="mt-[0.4em] max-wide:mb-[0.8em]"><b class="text-[1.2em] font-semibold tabular-nums">{copy.price}</b> {copy.month}</p>
-        <ul class:list={['mt-[0.6em] leading-[1.6] text-[#3f4e5a]', phone ? 'mb-[0.9em] min-[600px]:max-wide:hidden' : 'max-wide:mt-[0.3em] max-[600px]:hidden']}>{copy.facts.map((fact) => <li>{fact}</li>)}</ul>
+        <ul class:list={['mt-[0.6em] leading-[1.6] text-[#3f4e5a]', phone ? 'mb-[0.9em]' : 'max-wide:mt-[0.3em]']}>{copy.facts.map((fact) => <li>{fact}</li>)}</ul>
         {!phone && <div class="mt-[0.9em] mb-[1em] grid min-h-0 grow grid-cols-2 gap-[0.5em] max-wide:hidden">{['kitchen', 'dining'].map((room) => <div class="relative overflow-hidden rounded-[0.6em] bg-[#c9d3da]"><img src={photo(room)} {...image} /></div>)}</div>}
         <span class="mt-auto grid h-[2.8em] shrink-0 place-items-center rounded-[0.8em] bg-[#22394d] leading-tight font-semibold text-white">{copy.visit}</span>
       </div>

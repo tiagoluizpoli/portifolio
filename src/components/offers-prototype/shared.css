@@ -82,7 +82,7 @@
     zoom: var(--z, 1);
   }
 
-  @media (width >= 1120px) {
+  @media (width >= 1280px) {
     .desk-top {
       @apply p-4;
     }
@@ -139,8 +139,8 @@
 }
 
 /* Stacked: each offer's words, then its picture from edge to edge, with the examples' names beside the phone. */
-@media (width < 1120px) {
-  .offers-look {
+@media (width < 1280px) {
+  .offers-look:not([data-look="f"]) {
     @apply grid gap-y-14;
     h2 {
       @apply -mb-7;
@@ -200,7 +200,7 @@
       @apply p-3;
     }
   }
-  .offers-look .offer[data-offer="ai"] {
+  .offers-look:not([data-look="f"]) .offer[data-offer="ai"] {
     .room {
       @apply pb-14;
     }
@@ -213,7 +213,7 @@
   }
 }
 @media (width < 600px) {
-  .offers-look .devices {
+  .offers-look:not([data-look="f"]) .devices {
     --u: calc((100cqw - 2 * var(--spacing-gutter)) / 1.6);
     --tall: 1.2;
     @apply h-[calc(var(--u)*2.12)] w-full;
@@ -221,7 +221,7 @@
       @apply top-0 bottom-auto;
     }
   }
-  .offers-look .offer:has(.devices) {
+  .offers-look:not([data-look="f"]) .offer:has(.devices) {
     .room {
       @apply py-7;
     }

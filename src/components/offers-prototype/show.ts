@@ -1,3 +1,4 @@
+import { turns } from '../../examples-morph';
 // Runs the three offers as one show: on wide screens the open offer plays its examples and hands over to the next;
 // stacked on phones, each plays its own while it is on screen.
 import { examplesPlayer } from '../../examples-player';
@@ -5,6 +6,7 @@ import { crossingFrame } from '../project-showcase/crossing';
 import '../project-showcase/scenes';
 import './scenes-f';
 import './scenes-f2';
+import './turns';
 
 const VISIBLE = 0.3;
 const NEAR = '600px';
@@ -24,7 +26,7 @@ const buttons = [...show.querySelectorAll<HTMLButtonElement>('button')];
 const texts = offers.map((offer) => offer.querySelector<HTMLElement>('.text')!);
 const sides = texts.map((text) => getComputedStyle(text).translate);
 const settling: Animation[] = [];
-const wide = matchMedia('(min-width: 1120px)');
+const wide = matchMedia(show.dataset.look === 'f' ? 'all' : '(min-width: 1280px)');
 const panels = show.dataset.look === 'e';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -222,6 +224,8 @@ for (const button of buttons) {
 }
 label();
 wide.addEventListener('change', update);
+// Everything is measured where it was: a turned tablet or phone starts the example over.
+turns.addEventListener('change', () => players[open].start(players[open].index()));
 
 new IntersectionObserver(
   ([entry], observer) => {

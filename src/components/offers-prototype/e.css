@@ -2,7 +2,7 @@
    one, and the next lies over it. Opening only slides them, so nothing is laid out while they move. */
 @reference "../../styles/global.css";
 
-@media (width >= 1120px) {
+@media (width >= 1280px) {
   #offers:has([data-look="e"]) {
     @apply block overflow-hidden p-0;
   }
@@ -145,7 +145,7 @@
   }
 }
 
-@media (width < 1120px) {
+@media (width < 1280px) {
   .offers-look[data-look="e"] .side .picker {
     @apply flex justify-between px-4 text-[13px];
     svg {

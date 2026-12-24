@@ -12,6 +12,31 @@ const LEAVE = 420;
 const COME = 250;
 const CAME = 480;
 const EASE = 'cubic-bezier(.6,0,.12,1)';
+/** On phones an example's screens lie on each other and take turns; the same condition as `turns:` in global.css. */
+export const turns = matchMedia(
+  '(prefers-reduced-motion: no-preference) and (max-width: 699.98px), (prefers-reduced-motion: no-preference) and (max-width: 1279.98px) and (max-height: 499.98px)',
+);
+/** How a screen comes up over another: whole, out of the bottom edge of the place they share. */
+export const RISING = 700;
+export const RISE_OVER: [away: Keyframe, there: Keyframe] = [
+  {
+    transform: 'translateY(100%)',
+    clipPath: 'inset(-3rem -3rem 100% -3rem)',
+    easing: 'cubic-bezier(.22,1,.36,1)',
+  },
+  { transform: 'translateY(0)', clipPath: 'inset(-3rem -3rem -3rem -3rem)' },
+];
+
+/** There, the next example rises over the last one, whole, as its second screen will over its first. */
+const riseOver =
+  (leaving: HTMLElement, arriving: HTMLElement): Begin =>
+  (arrive, leave) => {
+    leave(leaving, hold({ visibility: 'inherit' }), RISING);
+    leave(leaving, [{ opacity: 1 }, { opacity: 1, offset: 0.25 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], RISING);
+    arrive(arriving, hold({ zIndex: 1 }), RISING);
+    arrive(arriving, RISE_OVER, RISING);
+  };
+
 const BARE = { backgroundColor: 'transparent', boxShadow: 'none' };
 
 interface Place {
@@ -100,6 +125,7 @@ export function boxMorph(stage: HTMLElement): (leaving: HTMLElement, arriving: H
       : [at];
 
   return (leaving, arriving) => {
+    if (turns.matches) return riseOver(leaving, arriving);
     const moves = plan(leaving, arriving);
     // Ghosts still on their way when another scene is chosen: they go on from where they are.
     const under = new Map(
