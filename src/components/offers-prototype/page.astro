@@ -1,61 +1,113 @@
 ---
-// PROTOTYPE, throw away once Tiago picks one: three layouts of the offers, at /prototype-offers/a, b and c. The three
-// share this markup and differ only in layouts.css. To remove: this folder, both prototype-offers pages, and the slots
-// in offers.astro, home-page.astro and ai-examples.astro.
+// PROTOTYPE, throw away once one is picked: two layouts of the offers, at /prototype-offers/d (one big stage) and e
+// (expanding panels). Both share this markup and show.ts, and differ in d.css and e.css. To remove: this folder, both
+// prototype-offers pages, and the slots in offers.astro and home-page.astro.
 import { type Lang, languages } from '../../content';
-import AiExamples from '../ai-examples.astro';
 import ChurchBoard from '../church-board.astro';
 import HomePage from '../home-page.astro';
+import MotionButton from '../motion-button.astro';
 import OfferVideo from '../offer-video.astro';
 import Offers from '../offers.astro';
-import './layouts.css';
+import Desk from './desk.astro';
+import Picker from './picker.astro';
+import WorkApp from './work-app.astro';
+import './shared.css';
+import './d.css';
+import './e.css';
 
 interface Props {
   lang: Lang;
-  look: 'a' | 'b' | 'c';
+  look: 'd' | 'e';
 }
 
 const { lang, look } = Astro.props;
-const { offers, work } = languages[lang].content;
-const { heading, offers: texts, alts, video, motion, card, examples } = offers;
-const [product, website, ai] = texts;
-// B and C list the names in a column, with room for the full ones.
-const full = Object.fromEntries(Object.entries(examples.names).map(([id, [, name]]) => [id, [name, name]]));
-const names = look === 'a' ? examples.names : (full as typeof examples.names);
+const { offers: content, work } = languages[lang].content;
+const { heading, offers, alts, motion, examples } = content;
+const [church, csti, graziago] = work.projects;
+const { names, pick } = examples;
+const icons = {
+  reply: 'M3 4.500h14v9H9l-3.500 3v-3H3z',
+  tasks: 'M3.500 5.500l1.500 1.500 2.500-3M3.500 13l1.500 1.500 2.500-3M10.500 5.500H17M10.500 13H17',
+  chart: 'M3 17h14M5.500 14V9M10 14V4M14.500 14v-3.500',
+  document: 'M5 2.500h6.500L15 6v11.500H5zM11.500 2.500V6H15M7.500 10h5M7.500 13.500h5',
+};
+const ai = (Object.keys(icons) as (keyof typeof icons)[]).map((id) => ({
+  id,
+  name: names[id][look === 'd' ? 1 : 0],
+  icon: look === 'd' ? undefined : icons[id],
+}));
+const groups = [
+  { id: 'church', items: [church] },
+  { id: 'sites', items: [csti, graziago] },
+  { id: 'ai', items: ai },
+];
+const picture = { loading: 'lazy', decoding: 'async' } as const;
 const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
 ---
 
 <HomePage lang={lang}>
   <Fragment slot="offers">
-    <Offers content={offers}>
-      <div class="offers-look" data-look={look}>
-        <div class="sites">
-          <h2>{heading}</h2>
-          <article class="church">
-            <div class="picture">
-              <ChurchBoard alt={alts.board} labels={motion} class="main" />
-              <img src="/images/church-phone.webp" width="780" height="1688" alt={alts.phone} loading="lazy" decoding="async" class="second" />
-            </div>
-            <div class="words"><h3>{product.title}</h3><p>{product.text}</p></div>
-          </article>
-          <article class="csti">
-            <div class="picture">
-              <div class="main"><OfferVideo alt={alts.csti} labels={video} /></div>
-              {look === 'a' && <img src="/images/graziago.webp" width="2000" height="1250" alt={work.projects[2].imageAlt} loading="lazy" decoding="async" class="second" />}
-            </div>
-            <div class="words"><h3>{website.title}</h3><p>{website.text}</p></div>
-          </article>
-        </div>
-        <article class="ai">
-          <AiExamples examples={{ ...examples, names }} card={card} labels={motion}>
-            <div class="words"><h3>{ai.title}</h3><p>{ai.text}</p></div>
-          </AiExamples>
-        </article>
+    <Offers content={content}>
+      <div class="offers-look group/motion" data-look={look} data-show>
+        <h2>{heading}</h2>
+        {
+          groups.map(({ id, items }, i) => (
+            <article class="offer" data-offer={id} style={`--i: ${i}`}>
+              <div class="words">
+                <h3>
+                  <label class="opener">
+                    <input type="radio" name="offer" value={id} checked={i === 0} class="sr-only" />
+                    {offers[i].title}
+                  </label>
+                </h3>
+                <div class="text"><p>{offers[i].text}</p></div>
+              </div>
+              <div class="set" data-set>
+                {id === 'church' && (
+                  <div data-stage class="stack">
+                    <Desk id="church">
+                      <ChurchBoard slot="desktop" alt={alts.board} />
+                      <Fragment slot="phone">
+                        <img data-first src="/images/church-phone.webp" width="780" height="1688" alt={alts.phone} {...picture} />
+                        <div data-second class="absolute inset-0 translate-x-full"><img src="/images/church-phone-schedule.webp" width="780" height="1688" alt="" {...picture} /></div>
+                      </Fragment>
+                    </Desk>
+                  </div>
+                )}
+                {id === 'sites' && (
+                  <div data-stage class="stack">
+                    <Desk id="csti">
+                      <OfferVideo slot="desktop" alt={alts.csti} />
+                      <img slot="phone" data-scroll src="/images/csti-phone.webp" width="640" height="2380" alt="" {...picture} />
+                    </Desk>
+                    <Desk id="graziago">
+                      <img slot="desktop" data-scroll src="/images/graziago-page.webp" width="1600" height="1672" alt={graziago.imageAlt} {...picture} />
+                      <img slot="phone" src="/images/graziago-phone.webp" width="640" height="1386" alt="" {...picture} />
+                    </Desk>
+                  </div>
+                )}
+                {id === 'ai' && (
+                  <WorkApp content={content}>
+                    {look === 'e' ? (
+                      <Picker group="ai" items={ai} label={pick} />
+                    ) : (
+                      <div aria-hidden="true" class="icons">
+                        {Object.entries(icons).map(([name, path]) => <svg data-icon={name} viewBox="0 0 20 20"><path d={path} /></svg>)}
+                      </div>
+                    )}
+                  </WorkApp>
+                )}
+                <MotionButton labels={motion} class="pause" />
+              </div>
+              {(look === 'd' || id !== 'ai') && <Picker group={id} items={items} label={id === 'ai' ? pick : offers[i].title} />}
+            </article>
+          ))
+        }
       </div>
     </Offers>
     <nav aria-label="Prototype versions" class="fixed top-2.5 left-[calc(var(--spacing-gutter)+84px)] z-50 flex text-[14px] font-semibold text-[#ece9e4]">
       {
-        (['a', 'b', 'c'] as const).map((key) => (
+        (['d', 'e'] as const).map((key) => (
           <a
             class="grid size-9 place-items-center rounded-[10px] no-underline hover:bg-white/10 aria-[current=page]:bg-[#ece9e4] aria-[current=page]:text-[#141414]"
             href={`${base}/${key}#offers`}
@@ -68,3 +120,8 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
     </nav>
   </Fragment>
 </HomePage>
+
+<script>
+  import './show';
+</script>
+

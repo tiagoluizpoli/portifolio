@@ -1,0 +1,100 @@
+/* PROTOTYPE, throw away. D: one big stage. The three offers and their examples stand in a list on the left; the stage
+   takes the rest of the screen, and a light crosses it from one offer to the next. */
+@reference "../../styles/global.css";
+
+@media (width >= 1120px) {
+  #offers:has([data-look="d"]) {
+    @apply block p-0;
+  }
+  .offers-look[data-look="d"] {
+    @apply grid h-screenful;
+    grid-template-columns: clamp(318px, 24.5vw, 480px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto auto auto minmax(0, 1fr);
+    > * {
+      @apply col-start-1;
+    }
+    h2 {
+      @apply mt-[clamp(24px,5.5svh,72px)] mb-[clamp(18px,5svh,60px)] pr-6 pl-gutter;
+    }
+    .offer {
+      @apply contents;
+    }
+    .words {
+      @apply contents;
+    }
+    h3,
+    .offer > .picker {
+      @apply col-start-1 pr-8 pl-gutter;
+    }
+    h3 {
+      @apply text-[clamp(18px,1.45vw,26px)];
+    }
+    .set {
+      @apply col-start-2 row-span-full row-start-1 rounded-l-[28px];
+    }
+    .offer:not(:has([name="offer"]:checked)) {
+      .set {
+        @apply invisible;
+      }
+      .opener {
+        @apply text-dim hover:text-ink;
+      }
+      .text {
+        @apply invisible opacity-0;
+      }
+      .line {
+        @apply opacity-0;
+      }
+    }
+    .opener {
+      @apply transition-colors;
+    }
+    /* The open offer's text stands on the table, under its picture. */
+    .text {
+      @apply z-3 col-start-2 row-span-full row-start-1 mr-24 flex h-(--text-h) items-start self-end;
+      margin-left: calc(var(--side) / 2);
+      transition: opacity 0.6s 0.35s;
+      p {
+        @apply max-w-[74ch] text-[clamp(16px,1.15vw,20px)] text-white/90;
+      }
+    }
+    .offer > .picker {
+      @apply mt-1.5 mb-[clamp(16px,4.4svh,56px)] grid;
+      label {
+        @apply w-fit py-[clamp(3px,0.8svh,9px)] text-dim hover:text-ink has-checked:text-ink;
+      }
+    }
+    .offer:not(:has([name="offer"]:checked)) > .picker label {
+      @apply text-dim hover:text-ink;
+    }
+
+    .stack,
+    .scene {
+      @apply size-full;
+    }
+    --side: clamp(48px, 4.4vw, 110px);
+    --text-h: clamp(76px, 13.5svh, 150px);
+    .room {
+      --table-h: calc(var(--text-h) + 8%);
+      @apply content-center;
+      padding: 28px 0 calc(var(--text-h) + 24px);
+    }
+    .devices {
+      --tall: 1.22;
+      @media (height >= 860px) {
+        --tall: 1.32;
+      }
+      --lap: -0.03;
+      --u: min((100cqw - var(--side)) / (1.63 + var(--tall) * 0.462), (100cqh - var(--text-h) - 52px) / var(--tall));
+    }
+    .phone {
+      @apply right-0;
+    }
+    .app {
+      width: calc(100cqw - var(--side));
+      height: min(100cqh - var(--text-h) - 52px, 59cqw);
+      grid-template-columns: auto minmax(0, 1fr);
+      --z: clamp(1, min(tan(atan2(100cqw, 690px)), tan(atan2(100cqh, 550px))), 2.2);
+    }
+  }
+}

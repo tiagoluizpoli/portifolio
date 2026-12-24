@@ -40,7 +40,7 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
 </section>
 
 <script>
-  import { type Frames, type Player, examplesPlayer, keyframes } from '../examples-player';
+  import { type Frames, type Player, examplesPlayer, fillBoard, keyframes } from '../examples-player';
 
   // Church and CSTI share one 12 s rhythm: rest 1 s, go 2.5 s, hold 5 s, come back 2.5 s, rest 1 s. The CSTI recording
   // is cut to it; Church plays half of it and then the same half backwards. The AI examples keep their own time.
@@ -69,7 +69,7 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
   }
 
   /** Plays keyframes, written as [time in ms, style] within the first half, there and back without end. */
-  function boomerang(root: HTMLElement, frames: () => [HTMLElement, Frames][]): Player {
+  function boomerang(root: HTMLElement, frames: () => [Element, Frames][]): Player {
     let animations: Animation[] = [];
     let running = false;
 
@@ -108,8 +108,6 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
   function boardPlayer(root: HTMLElement): Player {
     const $ = (selector: string) => root.querySelector<HTMLElement>(selector)!;
     const smooth = 'cubic-bezier(.65,0,.35,1)';
-    const FROM = GO + 300;
-    const TO = GO + 2600;
     return boomerang(root, () => [
       [
         $('[data-camera]'),
@@ -118,28 +116,7 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
           [GO + 2500, { transform: 'scale(1.45) translate(-20.5%, -26.5%)' }],
         ],
       ],
-      [
-        $('[data-empty]'),
-        [
-          [FROM, { translate: '0', easing: smooth }],
-          [TO, { translate: '100%' }],
-        ],
-      ],
-      [
-        $('[data-counter]'),
-        [
-          [FROM, { translate: '0', easing: smooth }],
-          [TO, { translate: '-100%' }],
-        ],
-      ],
-      [
-        $('[data-light]'),
-        [
-          [FROM, { opacity: 0 }],
-          [FROM + 400, { opacity: 1 }],
-          [TO, { opacity: 1 }],
-        ],
-      ],
+      ...fillBoard(root, GO + 300, GO + 2600),
     ]);
   }
 

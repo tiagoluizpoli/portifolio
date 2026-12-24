@@ -1,0 +1,37 @@
+---
+// The setting of the AI examples: one work app's window, with a section for each. The slot fills its
+// sidebar.
+import type { OffersContent } from '../../content/types';
+import ChartExample from '../chart-example.astro';
+import DocumentExample from '../document-example.astro';
+import ReplyExample from '../reply-example.astro';
+import TasksExample from '../tasks-example.astro';
+
+interface Props {
+  content: OffersContent;
+}
+
+const { card, examples } = Astro.props.content;
+const { names, reply, tasks, chart } = examples;
+---
+
+<div data-sweep class="scene">
+  <div data-wipe class="room" data-room="ai">
+    <div class="app">
+      <div class="side">
+        <slot />
+      </div>
+      <div class="main">
+        <p class="bar">{Object.entries(names).map(([id, [, full]]) => <span data-title={id}>{full}</span>)}</p>
+        <div data-stage class="stack desk-top">
+          {['panel', 'source', '0', '1', '2', '3'].map((ghost) => <i data-ghost={ghost} aria-hidden="true" class="pointer-events-none absolute top-0 left-0 opacity-0"></i>)}
+          <div data-scene="reply"><ReplyExample reply={reply} /></div>
+          <div data-scene="tasks"><TasksExample tasks={tasks} /></div>
+          <div data-scene="chart"><ChartExample chart={chart} /></div>
+          <div data-scene="document"><DocumentExample card={card} /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <i data-seam aria-hidden="true"></i>
+</div>

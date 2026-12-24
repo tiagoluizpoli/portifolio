@@ -27,7 +27,6 @@ const stacked = 'invisible col-start-1 row-start-1';
 ---
 
 <figure data-motion data-examples class="group/motion mx-auto w-full max-w-[500px]">
-  <slot />
   <div data-stage class="relative grid grid-cols-[minmax(0,1fr)]">
     {['panel', 'source', '0', '1', '2', '3'].map((ghost) => <i data-ghost={ghost} aria-hidden="true" class="pointer-events-none absolute top-0 left-0 opacity-0"></i>)}
     {

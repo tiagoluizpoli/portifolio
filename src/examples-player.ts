@@ -19,6 +19,78 @@ export function keyframes(steps: Frames, length: number): Keyframe[] {
 
 type Add = (element: Element, steps: Frames) => void;
 
+/** The empty Church schedule slides off the full one, behind a light. */
+export function fillBoard(root: Element, from: number, to: number): [Element, Frames][] {
+  const $ = (selector: string) => root.querySelector(selector)!;
+  const easing = 'cubic-bezier(.65,0,.35,1)';
+  return [
+    [
+      $('[data-empty]'),
+      [
+        [from, { translate: '0', easing }],
+        [to, { translate: '100%' }],
+      ],
+    ],
+    [
+      $('[data-counter]'),
+      [
+        [from, { translate: '0', easing }],
+        [to, { translate: '-100%' }],
+      ],
+    ],
+    [
+      $('[data-light]'),
+      [
+        [from, { opacity: 0 }],
+        [from + 400, { opacity: 1 }],
+        [to, { opacity: 1 }],
+      ],
+    ],
+  ];
+}
+
+export const SWEEP = 1300;
+
+/** A light crosses the picture and leaves this one (`data-sweep`) behind it. Only transforms, so nothing is laid out. */
+export function sweep(picture: Element): [Element, Frames][] {
+  const easing = 'cubic-bezier(.7,0,.25,1)';
+  return [
+    [
+      picture,
+      [
+        [0, { translate: '-100%', zIndex: 1, easing }],
+        [SWEEP, { translate: '0', zIndex: 1 }],
+      ],
+    ],
+    [
+      picture.querySelector('[data-wipe]')!,
+      [
+        [0, { translate: '100%', easing }],
+        [SWEEP, { translate: '0' }],
+      ],
+    ],
+    [
+      picture.querySelector('[data-seam]')!,
+      [
+        [0, { opacity: 1 }],
+        [SWEEP * 0.75, { opacity: 1 }],
+        [SWEEP, { opacity: 0 }],
+      ],
+    ],
+  ];
+}
+
+/** Moves something to `there` and back again. */
+function visit(add: Add, element: Element, there: Keyframe, [out, arrive, leave, back]: number[]) {
+  const here = Object.fromEntries(Object.keys(there).map((key) => [key, '0']));
+  add(element, [
+    [out, { ...here, easing: SMOOTH }],
+    [arrive, there],
+    [leave, { ...there, easing: SMOOTH }],
+    [back, here],
+  ]);
+}
+
 interface Scene {
   length: number;
   frames(find: (selector: string) => HTMLElement, add: Add): void;
@@ -81,6 +153,41 @@ function receive(add: Add, slot: Element, land: number) {
 }
 
 const SCENES: Record<string, Scene> = {
+  // The schedule is cleared and filled again, then the volunteer opens it on the phone.
+  church: {
+    length: 10_000,
+    frames(find, add) {
+      const FILL = 1700;
+      const FILLED = 4300;
+      for (const [element, steps] of fillBoard(find('[data-board]'), FILL, FILLED)) add(element, steps);
+      add(find('[data-empty] img'), [
+        [0, { opacity: 0 }],
+        [700, { opacity: 1 }],
+      ]);
+      const taps = [5200, 5750, 8400, 8950];
+      visit(add, find('[data-first]'), { translate: '-28%' }, taps);
+      add(find('[data-second]'), [
+        [taps[0], { translate: '100%', easing: SMOOTH }],
+        [taps[1], { translate: '0' }],
+        [taps[2], { translate: '0', easing: SMOOTH }],
+        [taps[3], { translate: '100%' }],
+      ]);
+    },
+  },
+  // The recording sets the length; the phone is scrolled while it plays.
+  csti: {
+    length: 12_000,
+    frames(find, add) {
+      visit(add, find('[data-scroll]'), { translate: '0 -41%' }, [3500, 5600, 8200, 10_300]);
+    },
+  },
+  // The page is scrolled down to the price list and back.
+  graziago: {
+    length: 9500,
+    frames(find, add) {
+      visit(add, find('[data-scroll]'), { translate: '0 -40%' }, [2000, 4400, 6400, 8600]);
+    },
+  },
   // The policy is searched, its name flies into the draft as the source, and a person's pointer approves it.
   reply: {
     length: 9000,
@@ -178,7 +285,13 @@ const SCENES: Record<string, Scene> = {
 const part = (scene: Element, ghost: HTMLElement) =>
   scene.querySelector(`[data-part="${ghost.dataset.ghost}"]`) ?? scene.querySelector('[data-part="2"]')!;
 
-export function examplesPlayer(root: HTMLElement): Player {
+export interface ExamplesPlayer extends Player {
+  /** Goes to a scene from its start; `morph` turns the one before into it. */
+  start(scene: number, morph?: boolean): void;
+}
+
+/** `onEnd` takes over after the last scene, instead of the first one following it. */
+export function examplesPlayer(root: HTMLElement, onEnd?: () => void): ExamplesPlayer {
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
   const scenes = [...stage.querySelectorAll<HTMLElement>('[data-scene]')];
   const ghosts = [...stage.querySelectorAll<HTMLElement>('[data-ghost]')];
@@ -208,10 +321,10 @@ export function examplesPlayer(root: HTMLElement): Player {
   };
 
   /** Shows a scene: finished and still, or playing from its start, with the boxes coming from the one before. */
-  const show = (next: number, moving: boolean) => {
+  const show = (next: number, moving: boolean, turn = true) => {
     const leaving = scenes[current];
     const arriving = scenes[next];
-    const morph = moving && leaving !== arriving;
+    const morph = moving && turn && leaving !== arriving;
     // A visitor can jump while the boxes are still on their way: they go on from where they are.
     const starts = morph
       ? ghosts.map((ghost) => look(getComputedStyle(ghost).opacity === '1' ? ghost : part(leaving, ghost)))
@@ -224,7 +337,14 @@ export function examplesPlayer(root: HTMLElement): Player {
     animations = [];
     current = next;
     radios[next].checked = true;
+    leaving.querySelector('video')?.pause();
     if (!moving) return;
+    const video = arriving.querySelector('video');
+    if (video) {
+      video.src ||= video.dataset.src!;
+      video.currentTime = 0;
+      if (running) film();
+    }
 
     const { length, frames } = SCENES[arriving.dataset.scene!];
     const animate = (element: Element, steps: Frames, duration: number) => {
@@ -248,7 +368,10 @@ export function examplesPlayer(root: HTMLElement): Player {
     }
     frames((selector) => arriving.querySelector<HTMLElement>(selector)!, add);
 
-    if (morph) {
+    if (morph && arriving.matches('[data-sweep]')) {
+      for (const [element, steps] of sweep(arriving)) animate(element, steps, SWEEP);
+      animate(leaving, [[0, { visibility: 'visible' }]], SWEEP);
+    } else if (morph) {
       const bare: Frames = [[0, { backgroundColor: 'transparent', boxShadow: 'none' }]];
       ghosts.forEach((ghost, i) => {
         animate(
@@ -274,7 +397,13 @@ export function examplesPlayer(root: HTMLElement): Player {
     if (!running) for (const animation of animations) animation.pause();
   };
 
-  const advance = () => show((current + 1) % scenes.length, true);
+  /** The still under a video shows for as long as the browser refuses to play it. */
+  const film = () =>
+    scenes[current]
+      .querySelector('video')
+      ?.play()
+      .catch(() => {});
+  const advance = () => (onEnd && current === scenes.length - 1 ? onEnd() : show((current + 1) % scenes.length, true));
   const ended = () => animations[0]?.playState === 'finished';
 
   picker.addEventListener('change', (event) => show(radios.indexOf(event.target as HTMLInputElement), running));
@@ -284,14 +413,17 @@ export function examplesPlayer(root: HTMLElement): Player {
 
   return {
     load: () => show(current, true),
+    start: (scene, morph) => show(scene, running, morph),
     play() {
       running = true;
+      film();
       if (!animations.length) show(current, true);
       else if (ended()) advance();
       else for (const animation of animations) if (animation.playState === 'paused') animation.play();
     },
     pause() {
       running = false;
+      scenes[current].querySelector('video')?.pause();
       for (const animation of animations) if (animation.playState === 'running') animation.pause();
     },
   };

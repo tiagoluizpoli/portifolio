@@ -5,14 +5,15 @@ import MotionButton from './motion-button.astro';
 
 interface Props {
   alt: string;
-  labels: { pause: string; play: string };
+  /** For its own pause button; without them, whatever holds the video runs it. */
+  labels?: { pause: string; play: string };
 }
 
 const { alt, labels } = Astro.props;
 ---
 
-<div data-motion data-clip class="group/motion relative aspect-[1.6] overflow-hidden rounded-xl bg-[#050d18]">
+<div data-motion={!!labels || undefined} data-clip class="group/motion relative aspect-[1.6] overflow-hidden rounded-xl bg-[#050d18]">
   <img src="/images/csti-video.webp" width="1280" height="800" alt={alt} loading="lazy" decoding="async" class="size-full object-cover" />
   <video muted loop playsinline preload="none" data-src="/videos/csti.mp4" aria-hidden="true" class="absolute inset-0 size-full object-cover"></video>
-  <MotionButton labels={labels} class="absolute right-2 bottom-2 bg-[#000a] text-white focus-visible:outline-white" />
+  {labels && <MotionButton labels={labels} class="absolute right-2 bottom-2 bg-[#000a] text-white focus-visible:outline-white" />}
 </div>

@@ -1,0 +1,18 @@
+---
+// One example on its desk: the same product on a desktop screen and a phone, in a room lit in its own colours.
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<div data-scene={id} data-sweep class="scene">
+  <div data-wipe class="room">
+    <div class="devices">
+      <div class="device desktop"><div class="glass"><slot name="desktop" /></div></div>
+      <div class="device phone"><div class="glass"><slot name="phone" /></div></div>
+    </div>
+  </div>
+  <i data-seam aria-hidden="true"></i>
+</div>

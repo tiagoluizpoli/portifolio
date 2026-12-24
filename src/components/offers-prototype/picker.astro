@@ -1,0 +1,23 @@
+---
+// An offer's examples by name. The checked one shows, and its line fills while it plays.
+interface Props {
+  group: string;
+  items: { id: string; name: string; icon?: string }[];
+  label: string;
+}
+
+const { group, items, label } = Astro.props;
+---
+
+<div role="radiogroup" aria-label={label} class="picker">
+  {
+    items.map(({ id, name, icon }, i) => (
+      <label>
+        <input type="radio" name={`example-${group}`} value={id} checked={i === 0} class="sr-only" />
+        {icon && <svg viewBox="0 0 20 20" aria-hidden="true"><path d={icon} /></svg>}
+        <span>{name}</span>
+        <i aria-hidden="true" class="line"><i data-clock></i></i>
+      </label>
+    ))
+  }
+</div>
