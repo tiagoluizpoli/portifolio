@@ -30,8 +30,9 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
   id="top"
   class="relative overflow-hidden bg-bg desk:flex desk:min-h-[calc(var(--spacing-screenful)+var(--spacing-bar))] desk:flex-col desk:pt-20"
 >
+  {/* Never taller than the screen: in short windows the text outgrows it, and a taller photo would put his face under the text. */}
   <div
-    class="absolute inset-0 after:absolute after:inset-x-0 after:top-[60%] after:bottom-0 after:bg-linear-to-b after:from-transparent after:to-bg after:content-[''] max-desk:relative max-desk:h-[56svh] max-desk:min-h-[340px] max-desk:after:top-[55%] max-desk:after:-bottom-px"
+    class="absolute inset-0 desk:h-[min(100%,100svh)] after:absolute after:inset-x-0 after:top-[60%] after:bottom-0 after:bg-linear-to-b after:from-transparent after:to-bg after:content-[''] max-desk:relative max-desk:h-[56svh] max-desk:min-h-[340px] max-desk:after:top-[55%] max-desk:after:-bottom-px"
   >
     <img
       src="/images/portrait-1920.webp"
@@ -41,16 +42,16 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
       height="1081"
       alt={portraitAlt}
       fetchpriority="high"
-      class="size-full object-cover object-[0_30%] motion-safe:animate-settle max-desk:object-[21%_0] desk:[@media(max-aspect-ratio:3/2)]:object-[42%_30%]"
+      class="size-full object-cover object-[0_30%] motion-safe:animate-settle max-desk:object-[21%_0] desk:[@media(max-height:500px)]:object-top desk:[@media(max-aspect-ratio:3/2)]:object-[42%_30%]"
     />
   </div>
   <div
-    class="relative px-gutter max-desk:-mt-24 max-desk:pb-12 desk:my-auto desk:ml-[56.5vw] desk:not-short:py-8 desk:pl-0 short:py-2 desk:[@media(max-aspect-ratio:3/2)]:ml-[58vw]"
+    class="relative px-gutter max-desk:-mt-24 max-desk:pb-12 desk:my-auto desk:ml-[56.5vw] desk:not-short:py-8 desk:pl-0 short:py-0 desk:[@media(max-aspect-ratio:3/2)]:ml-[58vw]"
   >
     <div class="max-w-[570px] min-[2200px]:max-w-[720px]">
       <p class="mb-[18px] text-base text-skin">{title}</p>
       <h1 class="text-[clamp(30px,2.9vw,46px)] max-[359px]:text-[26px] min-[2200px]:text-[56px] leading-[1.16] font-medium tracking-[-0.018em]">{headline}</h1>
-      <p class="mt-[22px] max-w-[46ch] text-lg text-balance text-body">{lead}</p>
+      <p class="mt-[22px] max-w-[46ch] text-lg text-balance text-body desk:max-w-none desk:text-pretty">{lead}</p>
       {
         /* The action row: "Get in touch" and "Download CV", filled in by the page. */
         Astro.slots.has('actions') && (
@@ -59,7 +60,7 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
           </p>
         )
       }
-      <div class="mt-[clamp(28px,5svh,52px)] border-t border-ink/15 pt-[clamp(20px,3svh,30px)] short:mt-5 short:pt-4">
+      <div class="mt-[clamp(28px,5svh,52px)] border-t border-ink/15 pt-[clamp(20px,3svh,30px)] short:mt-6 short:pt-4">
         <p class="max-w-[58ch] text-[16px] leading-[1.55] text-body">{intro}</p>
         <ul class="mt-4 flex flex-wrap gap-x-7 gap-y-1 text-[15px] text-dim tabular-nums short:mt-2.5">
           <li>{since}</li>

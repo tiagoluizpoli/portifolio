@@ -43,6 +43,22 @@ const LAPTOP_WINDOWS = [
   [1536, 730],
 ];
 
+// Phones held sideways, and a laptop window zoomed to 200%.
+const SHORT_WIDE_WINDOWS = [
+  [844, 390],
+  [960, 475],
+];
+
+for (const [width, height] of SHORT_WIDE_WINDOWS)
+  test(`the portrait stays within the first ${width}x${height} screen, so his face clears the text`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/pt/');
+    const portrait = page.locator('img[fetchpriority="high"]').locator('..');
+    expect((await portrait.boundingBox())?.height).toBeLessThanOrEqual(height);
+  });
+
 for (const { path, action } of [
   { path: '/', action: 'Get in touch' },
   { path: '/pt/', action: 'Fale comigo' },
