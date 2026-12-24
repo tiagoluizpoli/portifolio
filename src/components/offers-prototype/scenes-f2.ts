@@ -102,6 +102,14 @@ SCENES.stock = {
     });
     const times = [450, ...SALES];
     for (let i = 0; i < THRICE; i++) during(add, find(`[data-count="${i}"]`), times[i], times[i + 1]);
+    // Until then the phone shows what is being sold.
+    add(find('[data-sales]'), [
+      [600, { opacity: 0 }],
+      [950, { opacity: 1 }],
+      [ALERT - 50, { opacity: 1 }],
+      [ALERT + 150, { opacity: 0 }],
+    ]);
+    SALES.forEach((at, i) => during(add, find(`[data-sale="${i + 2}"]`), at));
     buzz(add, find('.handset'), ALERT);
     add(find('[data-alert]'), [
       [ALERT + 100, { opacity: 0, translate: '0 1.5em', easing: RISE }],

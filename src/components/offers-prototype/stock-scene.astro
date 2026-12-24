@@ -58,6 +58,10 @@ const upTo = (level: number) => `clip-path: inset(${100 - level}% 0 0 0)`;
     <div data-part="photo" class="relative h-[34%] shrink-0 overflow-hidden rounded-t-[inherit] bg-[#3a3796] max-[600px]:h-[7em]">
       <div data-in="450" class="absolute inset-0"><img src="/images/examples/flower-hydrangea.webp" {...image} class="absolute inset-0 size-full object-cover" /></div>
     </div>
+    <div data-sales aria-hidden="true" class="absolute inset-x-0 top-[34%] px-[1.15em] pt-[1.1em] opacity-0 max-[600px]:top-[7em]">
+      <b class="text-[1.6em] leading-[1.1] font-semibold tracking-[-0.025em]">{copy.today}</b>
+      {copy.sales.map(([at, name, count], i) => <p data-sale={i} class="mt-[0.8em] flex gap-[0.9em] border-b border-[#211d2e]/12 pb-[0.8em]"><span class="w-[2.4em] text-[#5c566e] tabular-nums">{at}</span><span class="font-medium">{name}</span><b class="ml-auto font-semibold tabular-nums">{count}</b></p>)}
+    </div>
     <div data-alert class="flex grow flex-col px-[1.15em] pt-[1.1em] pb-[1.15em]">
       <b class="text-[1.6em] leading-[1.1] font-semibold tracking-[-0.025em] text-balance">{copy.low}</b>
       <p class="mt-[0.35em] font-medium text-[#a62a4b]">{copy.left}</p>

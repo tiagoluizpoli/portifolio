@@ -49,8 +49,9 @@ const image = {
     <Pointer />
   </div>
   <div data-part="phone" class="handset relative flex flex-col overflow-hidden bg-[#1c4a66] p-[0.95em] pt-[1.5em] text-white max-[600px]:pt-[1.1em]">
-    <div data-in="500" class="text-center leading-none max-[600px]:hidden"><p class="font-medium text-[#cfe1ec]">{copy.today}</p><p class="mt-[0.12em] text-[4em] font-medium tracking-[-0.04em] tabular-nums">{copy.clock}</p></div>
-    <div data-ticket class="mt-[1.1em] flex grow flex-col text-[#12293a] drop-shadow-[0_1em_1.2em_#04182573] max-[600px]:mt-0">
+    <svg data-in="450" viewBox="0 0 180 200" preserveAspectRatio="none" aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[62%] w-full"><path d="M0 70L38 28 60 52 96 8l34 44 18-16 32 34v130H0z" fill="#2b607f"></path><path d="M0 118l30-26 34 30 42-44 40 38 34-22v106H0z" fill="#235370"></path><path d="M0 160l46-30 40 26 50-34 44 30v48H0z" fill="#16405a"></path></svg>
+    <div data-in="500" class="relative text-center leading-none max-[600px]:hidden"><p class="font-medium text-[#cfe1ec]">{copy.today}</p><p class="mt-[0.12em] text-[4em] font-medium tracking-[-0.04em] tabular-nums">{copy.clock}</p></div>
+    <div data-ticket class="relative mt-[1.1em] flex grow flex-col text-[#12293a] drop-shadow-[0_1em_1.2em_#04182573] max-[600px]:mt-0">
       <div class="notch-below relative min-h-[7em] grow overflow-hidden rounded-t-[1.1em] bg-[#4f7387] max-[600px]:min-h-[5.5em]"><img {...image} class="absolute inset-0 size-full object-cover object-[50%_62%]" /><i class="absolute inset-0 bg-linear-to-t from-[#0e2b3dd9] to-75% to-transparent"></i><p class="absolute inset-x-[0.9em] bottom-[0.7em] leading-tight text-white"><span class="text-[0.95em]">{copy.ticket}</span><b class="mt-[0.1em] block text-[1.4em] leading-[1.1] font-semibold tracking-[-0.025em]">{copy.title}</b></p></div>
       <div class="notched flex items-center gap-[1em] rounded-b-[1.1em] bg-white px-[1em] py-[1.1em] min-[600px]:flex-col-reverse min-[600px]:gap-[0.9em]">
         <Code class="size-[7.4em] shrink-0 max-wide:size-[6.4em]" />
