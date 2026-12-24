@@ -14,10 +14,10 @@ const pages = [
     card: ['Identity card', 'Specimen', 'New customer', 'Name', 'Date of birth', 'Number', 'Valid until'],
     name: 'Ana Martins',
     examples: [
-      { tab: 'Customers', caption: 'Answering a customer (made-up data)', shows: 'Approved and sent by Paula' },
-      { tab: 'Meetings', caption: 'From a meeting to tasks (made-up data)', shows: 'Call the supplier' },
-      { tab: 'Numbers', caption: 'Asking your own numbers (made-up data)', shows: 'The blender' },
-      { tab: 'Documents', caption: 'From a document to data (made-up data)', shows: 'Filled in from the document' },
+      { tab: 'Customers', caption: 'Answering a customer', shows: 'Approved and sent by Paula' },
+      { tab: 'Meetings', caption: 'From a meeting to tasks', shows: 'Call the supplier' },
+      { tab: 'Numbers', caption: 'Asking your own numbers', shows: 'The blender' },
+      { tab: 'Documents', caption: 'From a document to data', shows: 'Filled in from the document' },
     ],
     pause: 'Pause animation',
     play: 'Play animation',
@@ -35,12 +35,12 @@ const pages = [
     card: ['RG', 'Modelo', 'Cadastro de cliente', 'Nome', 'Data de nascimento', 'Número', 'Validade'],
     name: 'Ana Martins',
     examples: [
-      { tab: 'Clientes', caption: 'Resposta para um cliente (dados fictícios)', shows: 'Aprovado e enviado por Paula' },
-      { tab: 'Reuniões', caption: 'Da reunião às tarefas (dados fictícios)', shows: 'Ligar para o fornecedor' },
-      { tab: 'Números', caption: 'Pergunta sobre as vendas (dados fictícios)', shows: 'O liquidificador' },
+      { tab: 'Clientes', caption: 'Resposta para um cliente', shows: 'Aprovado e enviado por Paula' },
+      { tab: 'Reuniões', caption: 'Da reunião às tarefas', shows: 'Ligar para o fornecedor' },
+      { tab: 'Números', caption: 'Pergunta sobre as vendas', shows: 'O liquidificador' },
       {
         tab: 'Documentos',
-        caption: 'Do documento ao cadastro (dados fictícios)',
+        caption: 'Do documento ao cadastro',
         shows: 'Preenchido a partir do documento',
       },
     ],
@@ -84,7 +84,7 @@ for (const { path, heading, offers, firstText, card, name, examples, pause, play
       for (const img of await images.all()) await expect(img).toHaveAttribute('alt', /\S/);
     });
 
-    test('labels the identity card, and every example as made up', async ({ page }) => {
+    test('labels the identity card and every example', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);
       const figure = section(page, heading).locator('figure');

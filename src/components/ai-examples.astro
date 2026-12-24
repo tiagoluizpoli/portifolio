@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { examples, card, labels } = Astro.props;
-const { names, pick, madeUp } = examples;
+const { names, pick } = examples;
 const scenes = [
   { id: 'reply', shown: 'group-has-[[value=reply]:checked]/motion:visible' },
   { id: 'tasks', shown: 'group-has-[[value=tasks]:checked]/motion:visible' },
@@ -53,7 +53,7 @@ const stacked = 'invisible col-start-1 row-start-1';
     }
   </div>
   <figcaption class="mt-0.5 flex min-h-8 items-center justify-between gap-2 text-[13px] leading-normal text-dim">
-    <span class="grid">{scenes.map(({ id, shown }) => <span class:list={[stacked, shown]}>{names[id][1]} ({madeUp})</span>)}</span>
+    <span class="grid">{scenes.map(({ id, shown }) => <span class:list={[stacked, shown]}>{names[id][1]}</span>)}</span>
     <MotionButton labels={labels} class="text-ink focus-visible:outline-current" />
   </figcaption>
 </figure>

@@ -108,7 +108,6 @@ export default {
     },
     examples: {
       pick: 'Exemplos de IA no trabalho',
-      madeUp: 'dados fictícios',
       names: {
         reply: ['Clientes', 'Resposta para um cliente'],
         tasks: ['Reuniões', 'Da reunião às tarefas'],

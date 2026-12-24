@@ -93,7 +93,6 @@ export interface OffersContent {
 export interface ExamplesContent {
   /** Names the picker for screen readers. */
   pick: string;
-  madeUp: string;
   names: Record<'reply' | 'tasks' | 'chart' | 'document', [tab: string, full: string]>;
   reply: {
     customer: string;
