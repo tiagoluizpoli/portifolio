@@ -2,7 +2,7 @@
 import { type Add, FLIGHT, SCENES, beam, fly, mark, receive } from '../../examples-player';
 
 /** Dots that come up one after the other for as long as something is awaited. */
-function dots(add: Add, element: HTMLElement, from: number, to: number) {
+export function dots(add: Add, element: HTMLElement, from: number, to: number) {
   add(element, [
     [from, { opacity: 0 }],
     [from + 150, { opacity: 1 }],
@@ -18,7 +18,7 @@ function dots(add: Add, element: HTMLElement, from: number, to: number) {
 }
 
 /** A sheet is only as tall as its first lines until what it waits for comes. */
-function grow(add: Add, sheet: HTMLElement, from: string, at: number) {
+export function grow(add: Add, sheet: HTMLElement, from: string, at: number) {
   add(sheet, [
     [at, { height: from, easing: FLIGHT }],
     [at + 650, { height: '100%' }],
@@ -26,7 +26,7 @@ function grow(add: Add, sheet: HTMLElement, from: string, at: number) {
 }
 
 /** A person's pointer comes and presses a button that is only there until then. */
-function press(add: Add, button: HTMLElement, pointer: HTMLElement, from: number, click: number) {
+export function press(add: Add, button: HTMLElement, pointer: HTMLElement, from: number, click: number) {
   add(button, [
     [from, { opacity: 0, scale: 1 }],
     [from + 250, { opacity: 1, scale: 1 }],
@@ -45,12 +45,12 @@ function press(add: Add, button: HTMLElement, pointer: HTMLElement, from: number
   ]);
 }
 
-const POP = 'cubic-bezier(.2,1.25,.4,1)';
+export const POP = 'cubic-bezier(.2,1.25,.4,1)';
 const TRAVEL = 520;
-const PRESS = 140;
+export const PRESS = 140;
 
 /** A finger, or a pointer by its tip, goes to each target and presses it at its time. */
-function point(add: Add, hand: HTMLElement, stops: [target: HTMLElement, at: number][], tip = false) {
+export function point(add: Add, hand: HTMLElement, stops: [target: HTMLElement, at: number][], tip = false) {
   const home = hand.getBoundingClientRect();
   const spots = stops.map(([target, at]) => {
     const box = target.getBoundingClientRect();
@@ -77,7 +77,7 @@ function point(add: Add, hand: HTMLElement, stops: [target: HTMLElement, at: num
 }
 
 /** Something that looks like another until `at`, and like itself from then on. */
-function become(add: Add, element: HTMLElement, like: HTMLElement, at: number) {
+export function become(add: Add, element: HTMLElement, like: HTMLElement, at: number) {
   const look = (of: HTMLElement) => {
     const { backgroundColor, color } = getComputedStyle(of);
     return { backgroundColor, color };
@@ -89,7 +89,7 @@ function become(add: Add, element: HTMLElement, like: HTMLElement, at: number) {
 }
 
 /** An empty box lifts off `source`, at its size, and grows into its own place. */
-function land(add: Add, box: HTMLElement, source: DOMRect, at: number, took: number) {
+export function land(add: Add, box: HTMLElement, source: DOMRect, at: number, took: number) {
   const to = box.getBoundingClientRect();
   const { borderRadius } = getComputedStyle(box);
   const there = { translate: `${source.left - to.left}px ${source.top - to.top}px` };
@@ -102,13 +102,13 @@ function land(add: Add, box: HTMLElement, source: DOMRect, at: number, took: num
 }
 
 /** A phone shakes for a moment. */
-function buzz(add: Add, phone: HTMLElement, at: number) {
+export function buzz(add: Add, phone: HTMLElement, at: number) {
   const shakes = [3, -3, 3, -3, 2, -2].map((x, i): [number, Keyframe] => [at + i * 55, { translate: `${x}px 0` }]);
   add(phone, [[at - 1, { translate: '0 0' }], ...shakes, [at + 330, { translate: '0 0' }]]);
 }
 
 /** A button that is there from `from` until it is pressed. */
-function button(add: Add, element: HTMLElement, from: number, press: number) {
+export function button(add: Add, element: HTMLElement, from: number, press: number) {
   add(element, [
     [from, { opacity: 0, scale: 1 }],
     [from + 350, { opacity: 1, scale: 1 }],
@@ -265,7 +265,7 @@ SCENES.orders = {
   },
 };
 
-const RISE = 'cubic-bezier(.16,1,.3,1)';
+export const RISE = 'cubic-bezier(.16,1,.3,1)';
 
 // An outline is drawn and turns into the finished site on both screens; then a visitor writes, and the owner gets it.
 SCENES.site = {

@@ -11,6 +11,9 @@
   }
   .offer:has([value="book"]:checked) [data-scene="book"],
   .offer:has([value="orders"]:checked) [data-scene="orders"],
+  .offer:has([value="visit"]:checked) [data-scene="visit"],
+  .offer:has([value="stock"]:checked) [data-scene="stock"],
+  .offer:has([value="quote"]:checked) [data-scene="quote"],
   .offer:has([value="site"]:checked) [data-scene="site"],
   .offer:has([value="shop"]:checked) [data-scene="shop"] {
     visibility: inherit;
@@ -318,16 +321,19 @@
         height: var(--u);
       }
     }
-    .book {
+    .book,
+    .quote,
+    .visit {
       grid-template-columns: var(--pw) minmax(0, 1fr);
     }
     .orders,
     .site,
-    .shop {
+    .shop,
+    .stock {
       grid-template-columns: minmax(0, 1fr) var(--pw);
     }
     /* Under the window, which is on the phone's right here. */
-    .offer:has([value="book"]:checked) .text {
+    .offer:has([value="book"]:checked, [value="quote"]:checked, [value="visit"]:checked) .text {
       translate: calc(var(--high) * 0.462 + var(--u) * 0.05) 0;
     }
     [data-offer="ai"] .text {
@@ -436,10 +442,10 @@
 @media (600px <= width < 1120px) {
   .offers-look[data-look="f"] .ex {
     @apply grid max-w-none gap-x-7;
-    &.book {
+    &:is(.book, .quote, .visit) {
       grid-template-columns: 17em minmax(0, 1fr);
     }
-    &:not(.book) {
+    &:not(.book, .quote, .visit) {
       grid-template-columns: minmax(0, 1fr) 17em;
     }
   }

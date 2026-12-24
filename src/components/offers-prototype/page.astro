@@ -14,11 +14,14 @@ import ChartScene from './chart-scene.astro';
 import { copyF } from './copy-f';
 import OrdersScene from './orders-scene.astro';
 import Picker from './picker.astro';
+import QuoteScene from './quote-scene.astro';
 import ReplyScene from './reply-scene.astro';
 import ShopScene from './shop-scene.astro';
 import SiteScene from './site-scene.astro';
 import Stage from './stage.astro';
+import StockScene from './stock-scene.astro';
 import TasksScene from './tasks-scene.astro';
+import VisitScene from './visit-scene.astro';
 import WorkApp from './work-app.astro';
 import './shared.css';
 import './d.css';
@@ -51,7 +54,7 @@ const ai = (Object.keys(icons) as (keyof typeof icons)[]).map((id) => ({
 const invented = (ids: (keyof typeof copyF.en.chips)[]) => ids.map((id) => ({ id, name: copy!.chips[id] }));
 const groups = copy
   ? [
-      { id: 'system', items: invented(['book', 'orders']) },
+      { id: 'system', items: invented(['book', 'orders', 'quote', 'stock', 'visit']) },
       { id: 'sites', items: invented(['site', 'shop']) },
       { id: 'ai', items: ai },
     ]
@@ -90,6 +93,9 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
                   <Stage room={id} ghosts={[['phone'], ['photo'], ['window'], ['bar'], ['c0'], ['c1'], ['c2'], ['c3', 'c2'], ['c4', 'c2']]}>
                     <div data-scene="book"><BookScene copy={copy.scenes.book} lang={lang} /></div>
                     <div data-scene="orders"><OrdersScene copy={copy.scenes.orders} /></div>
+                    <div data-scene="quote"><QuoteScene lang={lang} /></div>
+                    <div data-scene="stock"><StockScene lang={lang} /></div>
+                    <div data-scene="visit"><VisitScene lang={lang} /></div>
                   </Stage>
                 )}
                 {id === 'sites' && copy && (

@@ -1,0 +1,148 @@
+// PROTOTYPE, throw away: the text of layout F's second round of examples, like copy-f.ts.
+import type { Lang } from '../../content';
+
+const en = {
+  quote: {
+    brand: 'Second Coat',
+    title: 'What shall we paint?',
+    rooms: { living: 'Living room', bedroom: 'Bedroom', kitchen: 'Kitchen', study: 'Study', bath: 'Bath' },
+    lines: [
+      ['living', '260 sq ft', '$480'],
+      ['bedroom', '150 sq ft', '$290'],
+      ['kitchen', '130 sq ft', '$240'],
+    ],
+    totals: ['$0', '$480', '$770', '$1,010'],
+    total: 'Total',
+    approve: 'Approve quote',
+    approved: 'Quote approved',
+    quotes: 'Quotes',
+    customer: 'Renata Alves',
+    waiting: 'Waiting for Renata',
+    done: 'Approved by Renata',
+    others: [
+      ['Marcos Lima', '$640', 'Sent'],
+      ['Joana Reis', '$1,320', 'Approved'],
+      ['Caio Prado', '$380', 'Sent'],
+      ['Sofia Melo', '$910', 'Approved'],
+    ],
+  },
+  stock: {
+    brand: 'Petalside',
+    title: 'Stock',
+    minimum: 'Minimum',
+    items: [
+      ['Tulips', '48'],
+      ['Hydrangeas', '8'],
+      ['Dahlias', '36'],
+      ['Succulents', '42'],
+      ['Daisies', '30'],
+    ],
+    sold: ['26', '15'],
+    coming: '+40 on Friday',
+    low: 'Hydrangeas are running low',
+    left: '8 stems left',
+    order: 'The order is ready to go',
+    details: [
+      ['Quantity', '40 stems'],
+      ['Supplier', 'Hillfoot Farm'],
+      ['Delivery', 'Friday'],
+      ['Total', '$96'],
+    ],
+    confirm: 'Confirm order',
+    confirmed: 'Order sent',
+  },
+  visit: {
+    brand: 'Northbreeze',
+    today: 'Thursday, 4 March',
+    title: 'Davi’s day',
+    stops: [
+      ['8:30', 'Paulo Nery', 'Repair'],
+      ['10:00', 'Joana Reis', 'Cleaning'],
+      ['11:30', 'Lívia Campos', 'Installation'],
+      ['14:00', 'Otávio Dias', 'Cleaning'],
+    ],
+    now: 'Now',
+    next: 'Next',
+    finish: 'Mark as done',
+    route: 'See the way there',
+    done: 'Done',
+    there: 'In progress',
+    going: 'On the way',
+    later: 'Later',
+  },
+};
+
+type Copy = typeof en;
+
+const pt: Copy = {
+  quote: {
+    brand: 'Segunda Demão',
+    title: 'O que vamos pintar?',
+    rooms: { living: 'Sala', bedroom: 'Quarto', kitchen: 'Cozinha', study: 'Escritório', bath: 'Banheiro' },
+    lines: [
+      ['living', '24 m²', 'R$ 1.450'],
+      ['bedroom', '14 m²', 'R$ 890'],
+      ['kitchen', '12 m²', 'R$ 720'],
+    ],
+    totals: ['R$ 0', 'R$ 1.450', 'R$ 2.340', 'R$ 3.060'],
+    total: 'Total',
+    approve: 'Aprovar orçamento',
+    approved: 'Orçamento aprovado',
+    quotes: 'Orçamentos',
+    customer: 'Renata Alves',
+    waiting: 'Esperando a Renata',
+    done: 'Aprovado pela Renata',
+    others: [
+      ['Marcos Lima', 'R$ 1.980', 'Enviado'],
+      ['Joana Reis', 'R$ 4.100', 'Aprovado'],
+      ['Caio Prado', 'R$ 1.150', 'Enviado'],
+      ['Sofia Melo', 'R$ 2.760', 'Aprovado'],
+    ],
+  },
+  stock: {
+    brand: 'Canteiro Azul',
+    title: 'Estoque',
+    minimum: 'Mínimo',
+    items: [
+      ['Tulipas', '48'],
+      ['Hortênsias', '8'],
+      ['Dálias', '36'],
+      ['Suculentas', '42'],
+      ['Margaridas', '30'],
+    ],
+    sold: ['26', '15'],
+    coming: '+40 na sexta',
+    low: 'As hortênsias estão acabando',
+    left: 'Só restam 8 hastes',
+    order: 'O pedido já está pronto',
+    details: [
+      ['Quantidade', '40 hastes'],
+      ['Fornecedor', 'Sítio Boa Encosta'],
+      ['Entrega', 'sexta'],
+      ['Total', 'R$ 280'],
+    ],
+    confirm: 'Confirmar pedido',
+    confirmed: 'Pedido enviado',
+  },
+  visit: {
+    brand: 'Vento Bom',
+    today: 'quinta, 4 de março',
+    title: 'Dia do Davi',
+    stops: [
+      ['8:30', 'Paulo Nery', 'Conserto'],
+      ['10:00', 'Joana Reis', 'Limpeza'],
+      ['11:30', 'Lívia Campos', 'Instalação'],
+      ['14:00', 'Otávio Dias', 'Limpeza'],
+    ],
+    now: 'Agora',
+    next: 'Próxima',
+    finish: 'Marcar como feita',
+    route: 'Ver o caminho',
+    done: 'Feita',
+    there: 'Em andamento',
+    going: 'A caminho',
+    later: 'Mais tarde',
+  },
+};
+
+export const more: Record<Lang, Copy> = { en, pt };

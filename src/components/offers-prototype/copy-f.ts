@@ -3,7 +3,10 @@ import type { Lang } from '../../content';
 import type { OffersContent } from '../../content/types';
 
 /** What each example is called on its chip. */
-type Chips = Record<'book' | 'orders' | 'site' | 'shop' | 'reply' | 'tasks' | 'chart' | 'document', string>;
+type Chips = Record<
+  'book' | 'orders' | 'quote' | 'stock' | 'visit' | 'site' | 'shop' | 'reply' | 'tasks' | 'chart' | 'document',
+  string
+>;
 type Priced = [name: string, price: string];
 
 /** The invented businesses, and what the AI scenes add to the examples' own text. */
@@ -86,6 +89,9 @@ export const copyF: Record<Lang, Copy> = {
     chips: {
       book: 'Bookings',
       orders: 'Orders',
+      quote: 'Quotes',
+      stock: 'Stock',
+      visit: 'Field visits',
       site: 'Business site',
       shop: 'Online shop',
       reply: 'Customer replies',
@@ -179,6 +185,9 @@ export const copyF: Record<Lang, Copy> = {
     chips: {
       book: 'Agendamentos',
       orders: 'Pedidos',
+      quote: 'Orçamentos',
+      stock: 'Estoque',
+      visit: 'Visitas',
       site: 'Site da empresa',
       shop: 'Loja virtual',
       reply: 'Atendimento',

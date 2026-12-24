@@ -11,3 +11,22 @@ garden.webp          Torsten Dettlaff    https://stocksnap.io/photo/nature-garde
 lamp-floor.webp      David van Dijk      https://stocksnap.io/photo/lamp-light-6QHJ61570D
 lamp-desk.webp       Eneida Nieves       https://stocksnap.io/photo/black-lamp-G8H5ZG3PAN
 lamp-pendant.webp    Adrianna Calvo      https://stocksnap.io/photo/lamp-light-41XIBQTX5B
+flower-hydrangea.webp Gaetano Cessati      https://stocksnap.io/photo/flowers-garden-WE6XFLLXAA
+flower-tulip.webp     Tricia Gray          https://stocksnap.io/photo/flowers-garden-APP5OZZMHG
+flower-daisy.webp     Skitter Photo        https://stocksnap.io/photo/flowers-garden-661C08B2B3
+flower-succulent.webp Brooke Cagle         https://stocksnap.io/photo/flowers-garden-E4DIVBGUHS
+flower-dahlia.webp    Wanda Bowers         https://stocksnap.io/photo/flowers-garden-TZFYQJ18EK
+pizza-house.webp      Snapwire             https://stocksnap.io/photo/sliced-homemade-5BADCUBZS9
+pizza-tomato.webp     Krzysztof Puszczyński https://stocksnap.io/photo/pizza-food-R0YJRQ45E0
+pizza-corn.webp       Krzysztof Puszczyński https://stocksnap.io/photo/pizza-cheese-9IKVHJPX82
+pizza-spinach.webp    Burst                https://stocksnap.io/photo/pizza-wine-IJESKJTYB6
+hike.webp             Ales Krivec          https://stocksnap.io/photo/girl-woman-LOJD881EX1
+home-blue.webp        Binyamin Mellish     https://stocksnap.io/photo/house-home-LJ515CPAKI
+home-ranch.webp       Binyamin Mellish     https://stocksnap.io/photo/house-home-L9VZ6SOGBB
+home-flats.webp       Matt Bango           https://stocksnap.io/photo/modern-design-DTZVUDUTRV
+home-white.webp       Huney Co             https://stocksnap.io/photo/bike-bicycle-J4D7AJ8YU0
+home-brick.webp       Matt Bango           https://stocksnap.io/photo/building-facades-BAXJHTLAWN
+home-modern.webp      Matt Bango           https://stocksnap.io/photo/modern-design-KQA30E4YCM
+home-kitchen.webp     NeONBRAND            https://stocksnap.io/photo/house-interior-APBDJIC32G
+home-dining.webp      Matt Bango           https://stocksnap.io/photo/kitchen-interior-3ZX53UFU8B
+teapot.webp           Nashad Abdu          https://stocksnap.io/photo/ceramic-teapot-5811FEC469

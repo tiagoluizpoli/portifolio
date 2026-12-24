@@ -1,0 +1,77 @@
+---
+// Layout F: a house painter's quote. The customer picks rooms on the plan of their home, sees the price add up and
+// approves it, and the painter sees the same quote approved. `data-in` is when something appears; scenes-f2.ts the rest.
+import '@fontsource-variable/onest';
+import type { Lang } from '../../content';
+import Check from './check.astro';
+import { more } from './copy-f2';
+import Plan from './plan.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const copy = more[Astro.props.lang].quote;
+const { rooms, lines, totals, others } = copy;
+const swatch: Record<string, string> = { living: '#a9c3dd', bedroom: '#b9cfb4', kitchen: '#cbbfe0' };
+const LAST = totals.length - 1;
+---
+
+<div class="ex quote font-['Onest_Variable'] text-[#1b2747]">
+  <div data-part="phone" class="handset relative flex flex-col bg-white px-[1.05em] pt-[1.5em] pb-[1.15em]">
+    <p data-in="450" class="text-[0.95em] font-medium text-[#53608a]">{copy.brand}</p>
+    <b data-in="500" class="text-[1.55em] leading-tight font-semibold tracking-[-0.025em]">{copy.title}</b>
+    <div data-part="photo" class="mt-[0.9em] rounded-[0.7em] bg-[#eef1f7] p-[0.5em]">
+      <div data-in="600"><Plan {rooms} class="block w-full" /></div>
+    </div>
+    <ul class="mt-[0.7em] flex grow flex-col">
+      {lines.map(([room, , price]) => (
+        <li data-line={room} class="flex items-center gap-[0.6em] py-[0.42em] font-medium"><i class="size-[0.9em] rounded-[0.25em]" style={`background:${swatch[room]}`}></i>{rooms[room as keyof typeof rooms]}<span class="ml-auto tabular-nums">{price}</span></li>
+      ))}
+    </ul>
+    <div data-in="700" class="flex items-baseline justify-between border-t border-[#1b2747]/15 pt-[0.7em]">
+      <span class="font-medium">{copy.total}</span>
+      <span class="grid text-right text-[1.9em] leading-tight font-semibold tracking-[-0.03em] tabular-nums *:[grid-area:1/1]">{totals.map((total, i) => <span data-total={i} aria-hidden={i < LAST || undefined} class:list={[i < LAST && 'opacity-0']}>{total}</span>)}</span>
+    </div>
+    <div class="relative mt-[0.8em] h-[3em] shrink-0 leading-tight font-semibold">
+      <p data-in="5900" class="flex h-full items-center justify-center gap-[0.5em] text-[#1f6b48]"><Check class="size-[1.1em]" />{copy.approved}</p>
+      <span data-press aria-hidden="true" class="absolute inset-0 grid place-items-center rounded-[0.8em] bg-[#2b4a94] text-white opacity-0">{copy.approve}</span>
+    </div>
+    <i data-finger aria-hidden="true" class="finger"></i>
+  </div>
+  <div data-part="window" class="window relative z-1 flex flex-col bg-white max-wide:min-h-[26em]">
+    <div data-part="bar" class="flex items-center gap-[0.6em] rounded-t-[inherit] bg-[#24345c] px-[1.2em] py-[0.8em] leading-tight text-white">
+      <svg data-in="450" viewBox="0 0 20 20" aria-hidden="true" class="size-[1.45em]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2.500 3h12v5h-12zM14.500 5.500h3v5H10V13M8.500 13h3v5h-3z"></path></svg>
+      <b data-in="450" class="text-[1.15em] font-semibold tracking-[-0.01em]">{copy.brand}</b>
+      <span data-in="500" class="ml-auto text-[#cfd8ee]">{copy.quotes}</span>
+    </div>
+    <div class="grid grow overflow-hidden rounded-b-[inherit] grid-cols-[12em_minmax(0,1fr)_15.5em] max-wide:grid-cols-1 min-[600px]:max-wide:grid-cols-2">
+      <ul class="flex flex-col justify-between border-r border-[#1b2747]/12 px-[1.1em] py-[1em] max-wide:hidden">
+        <li data-in="560" class="-mx-[0.6em] rounded-[0.6em] bg-[#e4eaf6] px-[0.6em] py-[0.5em] leading-[1.35]">
+          <b class="block font-semibold">{copy.customer}</b>
+          <span class="flex justify-between text-[0.92em]"><span class="grid text-left tabular-nums *:[grid-area:1/1]">{totals.map((total, i) => <span data-total={i} aria-hidden={i < LAST || undefined} class:list={[i < LAST && 'opacity-0']}>{total}</span>)}</span><span data-after class="font-medium text-[#1f6b48]">{others[1][2]}</span></span>
+        </li>
+        {others.map(([name, total, status], i) => (
+          <li data-in={620 + i * 60} class="leading-[1.35]"><span class="block font-medium">{name}</span><span class="flex justify-between text-[0.92em] text-[#53608a]"><span class="tabular-nums">{total}</span><span>{status}</span></span></li>
+        ))}
+      </ul>
+      <div data-part="c0" class="grid place-items-center bg-[#eef1f7] p-[1em] max-[600px]:hidden min-[600px]:max-wide:col-span-2">
+        <div data-in="600" class="w-full"><Plan {rooms} class="mx-auto block max-h-[23em] w-full" /></div>
+      </div>
+      <div data-part="c1" class="flex flex-col bg-white p-[1.2em] max-wide:col-span-full">
+        <b data-in="560" class="text-[1.4em] leading-tight font-semibold tracking-[-0.02em]">{copy.customer}</b>
+        <ul class="mt-[0.5em]">
+          {lines.map(([room, size, price]) => (
+            <li data-line={room} class="border-b border-[#1b2747]/12 py-[0.6em] leading-[1.35]"><span class="flex justify-between font-medium"><span>{rooms[room as keyof typeof rooms]}</span><span class="tabular-nums">{price}</span></span><span class="text-[0.92em] text-[#53608a]">{size}</span></li>
+          ))}
+        </ul>
+        <p data-in="700" class="mt-auto flex items-baseline justify-between"><span class="font-medium">{copy.total}</span><span class="grid text-right text-[1.5em] font-semibold tracking-[-0.02em] tabular-nums *:[grid-area:1/1]">{totals.map((total, i) => <span data-total={i} aria-hidden={i < LAST || undefined} class:list={[i < LAST && 'opacity-0']}>{total}</span>)}</span></p>
+        <div data-part="c2" class="relative mt-[0.7em] h-[3em] shrink-0 overflow-hidden rounded-[0.7em] bg-[#1f6b48] leading-tight font-semibold text-white">
+          <i data-waitbox aria-hidden="true" class="absolute inset-0 bg-[#e3e7f0] opacity-0"></i>
+          <span data-waiting aria-hidden="true" class="absolute inset-0 grid place-items-center text-[#3d4a70] opacity-0">{copy.waiting}</span>
+          <span data-done class="absolute inset-0 flex items-center justify-center gap-[0.5em]"><Check class="size-[1.1em]" />{copy.done}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

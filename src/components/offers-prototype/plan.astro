@@ -1,0 +1,46 @@
+---
+// The floor plan of the flat in the quote scene; the rooms to paint have their colour.
+interface Props {
+  rooms: Record<string, string>;
+  class?: string;
+}
+
+const { rooms, class: extra } = Astro.props;
+type Box = [x: number, y: number, width: number, height: number];
+const boxes: Record<string, Box> = {
+  living: [4, 4, 126, 98],
+  kitchen: [130, 4, 106, 58],
+  bath: [176, 62, 60, 40],
+  bedroom: [4, 102, 112, 74],
+  study: [116, 102, 120, 74],
+};
+// Keeps the names off the furniture.
+const shift: Record<string, [x: number, y: number]> = {
+  living: [14, 4],
+  bedroom: [25, 4],
+  kitchen: [0, 14],
+  study: [6, -4],
+  bath: [-4, 9],
+};
+const paint: Record<string, string> = { living: '#a9c3dd', bedroom: '#b9cfb4', kitchen: '#cbbfe0' };
+---
+
+<svg viewBox="0 0 240 180" class={extra} aria-hidden="true">
+  <rect x="4" y="4" width="232" height="172" fill="#fff"></rect>
+  {Object.entries(paint).map(([room, colour]) => {
+    const [x, y, width, height] = boxes[room];
+    return <rect data-paint={room} x={x} y={y} width={width} height={height} fill={colour} />;
+  })}
+  <g fill="none" stroke="#24345c" stroke-opacity=".45" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M14 34h17v44H14zM14 34h6v44h-6zM14 162v-46M21 118h42v44H21zM21 118h13v44H21zM24 121h7v17h-7zM24 142h7v17h-7z"></path>
+    <path d="M144 11h84v14h-84zM150 14h13v8h-13zM206 18a4 4 0 118 0 4 4 0 11-8 0M194 18a4 4 0 118 0 4 4 0 11-8 0"></path>
+    <path d="M224 70h7v20h-7zM186 66h14v9h-14zM206 150h20v18h-56v-14h36zM190 147a6 6 0 1012 0 6 6 0 10-12 0"></path>
+  </g>
+  <path d="M4 4h232v172H4zM130 4v28M130 50v52M130 62h12M160 62h76M176 62v10M176 90v12M4 102h82M106 102h36M162 102h74M116 102v74" fill="none" stroke="#24345c" stroke-width="4.500" stroke-linecap="square"></path>
+  <g fill="none" stroke="#24345c" stroke-opacity=".5"><path d="M86 102v20a20 20 0 0020-20M142 102v20a20 20 0 0020-20M142 62v18a18 18 0 0018-18"></path></g>
+  <g fill="#1b2747" font-size="11.500" font-weight="600" text-anchor="middle">
+    {Object.entries(boxes).map(([room, [x, y, width, height]]) => (
+      <text x={x + width / 2 + (shift[room]?.[0] ?? 0)} y={y + height / 2 + (shift[room]?.[1] ?? 4)} font-size={room === 'bath' ? 9.5 : undefined}>{rooms[room]}</text>
+    ))}
+  </g>
+</svg>

@@ -4,6 +4,7 @@ import { examplesPlayer } from '../../examples-player';
 import { crossingFrame } from '../project-showcase/crossing';
 import '../project-showcase/scenes';
 import './scenes-f';
+import './scenes-f2';
 
 const VISIBLE = 0.3;
 const NEAR = '600px';
