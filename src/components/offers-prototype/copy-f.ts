@@ -18,7 +18,7 @@ interface Copy extends Pick<OffersContent, 'heading' | 'offers'> {
 export const copyF: Record<Lang, Copy> = {
   en: {
     heading: 'Things I can help you with',
-    intro: 'For companies, and for people with a project of their own. Pick an example to see it.',
+    intro: 'Some examples of what I can do for you, whether you run a company or have a project of your own.',
     offers: [
       {
         title: 'Building a web product',
@@ -47,7 +47,7 @@ export const copyF: Record<Lang, Copy> = {
   },
   pt: {
     heading: 'No que eu posso te ajudar',
-    intro: 'Para empresas e também para quem tem um projeto próprio. Escolha um exemplo para ver.',
+    intro: 'Alguns exemplos do que eu posso fazer por você, seja para a sua empresa ou para um projeto seu.',
     offers: [
       {
         title: 'Criar um sistema web',

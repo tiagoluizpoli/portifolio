@@ -6,7 +6,7 @@ export default {
     menu: 'Menu',
     links: [
       { href: '#work', label: 'Trabalhos' },
-      { href: '#offers', label: 'O que faço' },
+      { href: '#offers', label: 'O que posso fazer' },
       { href: '#how', label: 'Como trabalho' },
       { href: '#experience', label: 'Experiência' },
       { href: '#contact', label: 'Contato' },
