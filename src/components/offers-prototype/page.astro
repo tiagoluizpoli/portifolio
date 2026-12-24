@@ -1,0 +1,70 @@
+---
+// PROTOTYPE, throw away once Tiago picks one: three layouts of the offers, at /prototype-offers/a, b and c. The three
+// share this markup and differ only in layouts.css. To remove: this folder, both prototype-offers pages, and the slots
+// in offers.astro, home-page.astro and ai-examples.astro.
+import { type Lang, languages } from '../../content';
+import AiExamples from '../ai-examples.astro';
+import ChurchBoard from '../church-board.astro';
+import HomePage from '../home-page.astro';
+import OfferVideo from '../offer-video.astro';
+import Offers from '../offers.astro';
+import './layouts.css';
+
+interface Props {
+  lang: Lang;
+  look: 'a' | 'b' | 'c';
+}
+
+const { lang, look } = Astro.props;
+const { offers, work } = languages[lang].content;
+const { heading, offers: texts, alts, video, motion, card, examples } = offers;
+const [product, website, ai] = texts;
+// B and C list the names in a column, with room for the full ones.
+const full = Object.fromEntries(Object.entries(examples.names).map(([id, [, name]]) => [id, [name, name]]));
+const names = look === 'a' ? examples.names : (full as typeof examples.names);
+const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
+---
+
+<HomePage lang={lang}>
+  <Fragment slot="offers">
+    <Offers content={offers}>
+      <div class="offers-look" data-look={look}>
+        <div class="sites">
+          <h2>{heading}</h2>
+          <article class="church">
+            <div class="picture">
+              <ChurchBoard alt={alts.board} labels={motion} class="main" />
+              <img src="/images/church-phone.webp" width="780" height="1688" alt={alts.phone} loading="lazy" decoding="async" class="second" />
+            </div>
+            <div class="words"><h3>{product.title}</h3><p>{product.text}</p></div>
+          </article>
+          <article class="csti">
+            <div class="picture">
+              <div class="main"><OfferVideo alt={alts.csti} labels={video} /></div>
+              {look === 'a' && <img src="/images/graziago.webp" width="2000" height="1250" alt={work.projects[2].imageAlt} loading="lazy" decoding="async" class="second" />}
+            </div>
+            <div class="words"><h3>{website.title}</h3><p>{website.text}</p></div>
+          </article>
+        </div>
+        <article class="ai">
+          <AiExamples examples={{ ...examples, names }} card={card} labels={motion}>
+            <div class="words"><h3>{ai.title}</h3><p>{ai.text}</p></div>
+          </AiExamples>
+        </article>
+      </div>
+    </Offers>
+    <nav aria-label="Prototype versions" class="fixed top-2.5 left-[calc(var(--spacing-gutter)+84px)] z-50 flex text-[14px] font-semibold text-[#ece9e4]">
+      {
+        (['a', 'b', 'c'] as const).map((key) => (
+          <a
+            class="grid size-9 place-items-center rounded-[10px] no-underline hover:bg-white/10 aria-[current=page]:bg-[#ece9e4] aria-[current=page]:text-[#141414]"
+            href={`${base}/${key}#offers`}
+            aria-current={key === look ? 'page' : undefined}
+          >
+            {key.toUpperCase()}
+          </a>
+        ))
+      }
+    </nav>
+  </Fragment>
+</HomePage>

@@ -48,11 +48,12 @@ function beam(add: Add, element: Element, from: number, to: number) {
 /** `element` lifts off from where the same words stand at `source` and lands in its own place 950 ms later. */
 function fly(add: Add, element: Element, source: Element, at: number) {
   const [from] = source.getClientRects();
+  const zoom = element.currentCSSZoom ?? 1;
   const to = element.getBoundingClientRect();
   const size = (el: Element) => Number.parseFloat(getComputedStyle(el).fontSize);
   const ratio = size(source) / size(element);
   const lift = (up: number, scale: number) =>
-    `translate(${from.left - to.left}px,${from.top - to.top - up}px) scale(${ratio * scale})`;
+    `translate(${(from.left - to.left) / zoom}px,${(from.top - to.top) / zoom - up}px) scale(${ratio * scale})`;
   add(element, [
     [at + 80, { transform: lift(0, 1), opacity: 0, color: BLUE }],
     [at + 230, { transform: lift(7, 1.06), opacity: 1, color: BLUE, easing: FLIGHT }],
@@ -192,12 +193,14 @@ export function examplesPlayer(root: HTMLElement): Player {
   const look = (element: Element): Keyframe => {
     const { left, top } = stage.getBoundingClientRect();
     const box = element.getBoundingClientRect();
+    // Boxes are measured on the screen but sized inside the stage, which a layout may zoom.
+    const zoom = stage.currentCSSZoom ?? 1;
     const { backgroundColor, borderRadius, boxShadow } = getComputedStyle(element);
     return {
-      transform: `translate(${box.left - left}px,${box.top - top}px)`,
+      transform: `translate(${(box.left - left) / zoom}px,${(box.top - top) / zoom}px)`,
       // Real sizes, as scaling would squash the corners; these boxes are empty and out of the page's flow.
-      width: `${box.width}px`,
-      height: `${box.height}px`,
+      width: `${box.width / zoom}px`,
+      height: `${box.height / zoom}px`,
       backgroundColor,
       borderRadius,
       boxShadow,

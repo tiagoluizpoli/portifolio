@@ -16,6 +16,7 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
 ---
 
 <section id="offers" class="band-stone px-gutter py-room desk:min-h-screenful desk:flex desk:flex-col desk:justify-center">
+  <slot>
   <!-- On wide screens the upright AI examples stand between the two whole, horizontal pictures. -->
   <div class="grid gap-x-[clamp(28px,4vw,80px)] gap-y-12 max-desk:grid-cols-[minmax(0,1fr)] desk:max-wide:grid-cols-2 wide:grid-cols-[minmax(0,1fr)_clamp(338px,26vw,420px)_minmax(0,1fr)] wide:grid-rows-[auto_1fr] wide:gap-y-0">
     <h2 class="max-wide:col-span-full max-wide:-mb-6 wide:mb-room-title">{heading}</h2>
@@ -35,6 +36,7 @@ const offerText = 'max-w-[56ch] text-[16px] text-body leading-normal';
       <div class="max-w-[500px] max-wide:mt-5 wide:mt-1 short:wide:mt-0"><h3 class={offerTitle}>{ai.title}</h3><p class={offerText}>{ai.text}</p></div>
     </article>
   </div>
+  </slot>
 </section>
 
 <script>

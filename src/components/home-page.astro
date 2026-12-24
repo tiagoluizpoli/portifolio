@@ -38,7 +38,7 @@ const { hero, work, offers, how, experience, contact } = content;
       >
     </Hero>
     <Work content={work} />
-    <Offers content={offers} />
+    <slot name="offers"><Offers content={offers} /></slot>
     <HowIWork content={how} />
     <Experience content={experience} />
     <Contact content={contact} lang={lang} />

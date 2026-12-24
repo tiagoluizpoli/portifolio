@@ -1,0 +1,13 @@
+---
+// PROTOTYPE, throw away: one layout of the offers. Not built for the live site.
+import Page from '../../../components/offers-prototype/page.astro';
+import { isNoindex } from '../../../site';
+
+export function getStaticPaths() {
+  if (!isNoindex(import.meta.env.SITE)) return [];
+  return (['a', 'b', 'c'] as const).map((look) => ({ params: { look }, props: { look } }));
+}
+const { look } = Astro.props;
+---
+
+<Page lang="pt" look={look} />
