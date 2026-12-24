@@ -151,7 +151,8 @@ export function boxMorph(stage: HTMLElement): (leaving: HTMLElement, arriving: H
         const first: Record<string, string> = style(start, holder ? starts.get(holder) : undefined);
         const { opacity, ...last }: Record<string, string> = style(end, holder ? ends.get(holder) : undefined);
         const parent = ghosts.find(({ dataset }) => dataset.ghost === holder) ?? stage;
-        if (ghost.parentElement !== parent) parent.prepend(ghost);
+        // The Worker's types give `prepend` another meaning.
+        if (ghost.parentElement !== parent) parent.insertBefore(ghost, parent.firstChild);
         Object.assign(ghost.style, last, { overflow: 'hidden', zIndex: `${layer(ghost)}` });
         // Only what changes, so a box that just moves is left to the graphics card.
         const changing = Object.keys(last).filter((key) => first[key] !== last[key]);
