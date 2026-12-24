@@ -2,7 +2,7 @@
 @reference "../../styles/global.css";
 
 /* A room: a wall lit from above in the picture's own colours, and the table the devices stand on. */
-:is(.offers-look, .project-showcase) {
+:is(.project-showcase) {
   /* Each a layer of its own, or a picture's devices would lie over the one that crosses it. */
   .set {
     @apply relative isolate overflow-hidden text-white;
@@ -45,7 +45,7 @@
 }
 
 /* The devices, sized by --u, the desktop screen's height. */
-:is(.offers-look, .project-showcase) {
+:is(.project-showcase) {
   .devices {
     @apply relative z-1 h-[calc(var(--u)*var(--tall))] w-(--w);
     --w: calc(var(--u) * (1.6 + var(--tall) * 0.462 - var(--lap)));

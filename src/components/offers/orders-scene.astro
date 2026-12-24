@@ -1,0 +1,93 @@
+---
+// A bike workshop's board, and what a customer sees of their own order. Once somebody moves it to the last
+// stage, the customer's page says so. `data-in` is when something appears, in ms; scenes-system.ts moves the rest.
+import '@fontsource-variable/archivo';
+import { type Lang, languages } from '../../content';
+import Check from './check.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const copy = languages[Astro.props.lang].content.offers.scenes.orders;
+const { stages, jobs, times } = copy;
+const MOVED = 218;
+const columns = [
+  [
+    { number: 220, job: jobs.tyre, photo: 'city' },
+    { number: 221, job: jobs.bars, photo: 'handlebar' },
+  ],
+  [{ number: 217, job: jobs.gears, photo: 'gears' }],
+  [
+    { number: 214, job: jobs.saddle, photo: 'saddle' },
+    { number: MOVED, job: jobs.brakes, photo: '' },
+  ],
+];
+const image = {
+  loading: 'lazy',
+  decoding: 'async',
+  alt: '',
+  class: 'absolute inset-0 size-full object-cover',
+} as const;
+// How many each stage has before the order moves; the first one's stays.
+const before = [2, 2, 1];
+---
+
+<div class="ex orders font-['Archivo_Variable']">
+  <div data-part="window" class="window relative z-1 flex flex-col bg-[#1c1f21] text-[#eceeee]">
+    <div data-part="bar" class="flex items-center gap-[0.6em] rounded-t-[inherit] bg-[#1c1f21] px-[1.2em] pt-[0.95em] pb-[0.8em] leading-tight">
+      <svg data-in="450" viewBox="0 0 20 20" aria-hidden="true" class="size-[1.5em]" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8"></circle><circle cx="10" cy="10" r="1.800"></circle><path d="M10 2v6.200M10 11.800V18M3.100 6l5.400 3.100M11.500 10.900l5.400 3.100M3.100 14l5.400-3.100M11.500 9.100L16.900 6"></path></svg>
+      <b data-in="450" class="text-[1.2em] font-semibold tracking-[-0.01em]">{copy.brand}</b>
+      <span data-in="500" class="ml-auto text-[#b3babb]">{copy.board}</span>
+    </div>
+    <div class="grid grow grid-cols-3 gap-[0.7em] px-[0.8em] pb-[0.8em] max-wide:gap-[0.4em] max-wide:px-[0.5em] max-wide:pb-[0.5em]">
+      {
+        columns.map((cards, i) => (
+          <div data-column={i} class="flex flex-col rounded-[0.7em] bg-[#292d30] p-[0.6em] max-wide:p-[0.4em]">
+            <p data-in={540 + i * 50} class="flex justify-between px-[0.2em] pb-[0.6em] leading-tight font-medium max-wide:text-[0.9em]">
+              {stages[i]}
+              <span class="relative text-[#b3babb] tabular-nums">
+                <span data-after={i}>{cards.length}</span>
+                {before[i] !== cards.length && <span data-before={i} aria-hidden="true" class="absolute inset-0 opacity-0">{before[i]}</span>}
+              </span>
+            </p>
+            <div class="grid grow grid-rows-2 gap-[0.6em] max-wide:gap-[0.4em]">
+              {cards.map(({ number, job, photo }, row) => (
+                <div data-in={number === MOVED ? undefined : 600 + i * 60 + row * 60} data-moved={number === MOVED || undefined} class="relative flex flex-col overflow-hidden rounded-[0.55em] bg-[#3b4043]">
+                  <div class="relative min-h-[3.4em] grow bg-[#4a5053]"><img src={`/images/examples/bike${photo && `-${photo}`}.webp`} width="240" height="240" {...image} /></div>
+                  <p class="px-[0.7em] py-[0.5em] leading-[1.25] max-wide:px-[0.5em] max-wide:text-[0.92em]"><b class="font-semibold">{job}</b><span class="block text-[0.9em] text-[#c0c6c7] tabular-nums">{number}</span></p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <svg data-pointer viewBox="0 0 20 24" aria-hidden="true" class="pointer-events-none absolute top-0 left-0 w-[1.6em] origin-top-left opacity-0"><path d="M2 1.500v17l4.600-4 2.900 6.800 3.200-1.400-2.900-6.600 6-.5z" fill="#1a1917" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"></path></svg>
+  </div>
+  <div data-part="phone" class="over handset relative flex flex-col bg-[#f7f8f7] text-[#1c1f21]">
+    <div class="relative h-[37%] shrink-0 turns:h-auto turns:min-h-[7em] turns:shrink turns:grow overflow-hidden rounded-t-[inherit] bg-[#dcdcd9]">
+      <div data-in="450" class="size-full"><img src="/images/examples/bike.webp" width="720" height="606" {...image} /></div>
+    </div>
+    <div class="flex grow flex-col justify-between gap-[0.9em] turns:grow-0 turns:gap-[1.1em] px-[1.2em] pt-[1.1em] pb-[1.8em] turns:pb-[1.3em]">
+      <div>
+        <p data-in="500" class="flex justify-between text-[#4f5658]"><span>{copy.order} <span class="tabular-nums">{MOVED}</span></span><span>{jobs.brakes}</span></p>
+        <div class="mt-[0.2em] grid overflow-hidden text-[2.05em] leading-[1.1] font-semibold tracking-[-0.02em] [word-spacing:0.06em] text-balance max-wide:text-[1.8em] [&>p]:[grid-area:1/1]">
+          <p data-ready>{copy.ready}</p>
+          <p data-working aria-hidden="true" class="opacity-0">{copy.working}</p>
+        </div>
+      </div>
+      <ol class="flex flex-col gap-(--gap) [--gap:1.4em] turns:[--gap:0.9em]">
+        {
+          stages.map((stage, i) => (
+            <li data-in={600 + i * 70} class="relative flex items-start gap-[0.8em]">
+              {i < 2 && <i aria-hidden="true" class="absolute top-[1.6em] bottom-[calc(-1*var(--gap))] left-[0.8em] w-[2px] -translate-x-1/2 bg-[#cfd4d3]"><i data-line={i} class="absolute inset-0 origin-top bg-[#1f7a4f]"></i></i>}
+              <span data-dot={i} class="relative z-1 grid size-[1.6em] shrink-0 place-items-center rounded-full bg-[#1f7a4f] text-white"><Check class="size-[0.85em]" data-done={i} /></span>
+              <p class="leading-[1.3]"><b class="block font-semibold">{stage}</b><span data-when={i} class="text-[0.92em] text-[#4f5658]">{times[i]}</span></p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</div>

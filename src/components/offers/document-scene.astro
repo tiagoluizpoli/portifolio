@@ -1,0 +1,38 @@
+---
+// An identity card read into a form.
+// `data-in` is when something appears, in ms; scenes-ai.ts moves the rest.
+import { type Lang, languages } from '../../content';
+import IdCard from './id-card.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const card = languages[Astro.props.lang].content.offers.scenes.document;
+---
+
+<div class="form-scene">
+  <div class="flex h-full flex-col gap-2.5">
+    <div class="relative z-1 mx-auto w-[96%]">
+      <!-- The box alone, never seen: the card leans, so it would show behind it. -->
+      <i data-part="source" class="absolute inset-0 rounded-[14px] bg-[#d9e7da] opacity-0"></i>
+      <div data-in="450" class="perspective-[1100px]"><IdCard card={card} /></div>
+    </div>
+    <div data-part="panel" class="bg-[#fbfaf8] text-[#1a1917] shadow-[0_18px_40px_-22px_#000a] rounded-2xl px-4 py-3 relative z-2 grid grow content-between grid-cols-[1.3fr_1fr] gap-x-2.5 gap-y-2">
+      <b data-in="480" class="text-[15px] leading-tight font-semibold col-span-full">{card.form}</b>
+      {
+        card.fields.map(([label, value], i) => (
+          <div>
+            <small data-in={530 + i * 60} class="block text-[12px] leading-[1.5] whitespace-nowrap text-[#5a5650]">{label}</small>
+            <span data-part={i} data-slot={i} class="rounded-[7px] bg-[#eceae6] px-2.5 block py-1 text-[14px] leading-[1.45] tabular-nums">
+              <span data-to={i} class="inline-block origin-top-left whitespace-nowrap">{value}</span>
+            </span>
+          </div>
+        ))
+      }
+      <p data-filled class="col-span-full flex items-center gap-1.5 text-[13px] leading-tight font-semibold text-[#2a5d82]">
+        <svg viewBox="0 0 14 14" aria-hidden="true" class="size-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path data-tick pathLength="1" stroke-dasharray="1" d="M2 7.500l3.500 3.500L12 3.500"></path></svg>{card.filled}
+      </p>
+    </div>
+  </div>
+</div>

@@ -1,3 +1,4 @@
+import offers from './offers-pt';
 import type { Content } from './types';
 
 export default {
@@ -78,93 +79,7 @@ export default {
       },
     ],
   },
-  offers: {
-    heading: 'O que posso fazer por você',
-    offers: [
-      {
-        title: 'Criar um produto web do começo ao fim',
-        text: 'Da primeira tela ao sistema publicado, com contas, permissões e dados separados por cliente. Liderei o desenvolvimento de uma plataforma assim na TIVIT e estou construindo o Church por conta própria.',
-      },
-      {
-        title: 'Criar um site rápido para a sua empresa',
-        text: 'Um site que explica o que você faz, carrega rápido, pode ser lido corretamente pelos buscadores e facilita o contato. Veja a CSTI e a Graziago Impressões.',
-      },
-      {
-        title: 'Levar IA para a sua empresa',
-        text: 'Para responder clientes, resumir reuniões, consultar números ou ler documentos, integrada aos sistemas que você já usa.',
-      },
-    ],
-    alts: {
-      board: 'Church: montagem da escala de fevereiro de 2027',
-      phone: 'Church no celular: próxima escala do voluntário',
-      csti: 'Página inicial da CSTI com o escritório 3D',
-    },
-    video: { pause: 'Pausar vídeo', play: 'Reproduzir vídeo' },
-    motion: { pause: 'Pausar animação', play: 'Reproduzir animação' },
-    card: {
-      title: 'RG',
-      specimen: 'Modelo',
-      form: 'Cadastro de cliente',
-      fields: [
-        ['Nome', 'Ana Martins'],
-        ['Data de nascimento', '14/08/1991'],
-        ['Número', '000.000.000'],
-        ['Validade', '02/2031'],
-      ],
-      filled: 'Preenchido a partir do documento',
-    },
-    examples: {
-      pick: 'Exemplos de IA no trabalho',
-      names: {
-        reply: ['Clientes', 'Resposta para um cliente'],
-        tasks: ['Reuniões', 'Da reunião às tarefas'],
-        chart: ['Números', 'Pergunta sobre as vendas'],
-        document: ['Documentos', 'Do documento ao cadastro'],
-      },
-      reply: {
-        customer: 'Ana Martins',
-        message: 'Oi! Comprei um liquidificador 110 V sem querer. Dá para trocar por um 220 V?',
-        document: 'Política de trocas',
-        before: 'Guarde o produto na caixa original.',
-        passage: 'A troca é grátis em até 30 dias.',
-        after: 'O estorno é feito no mesmo cartão.',
-        heading: 'Rascunho da resposta',
-        draft: 'Oi, Ana! Dá sim, a troca é grátis em até 30 dias. É só trazer o liquidificador na caixa.',
-        source: 'Fonte:',
-        approve: 'Aprovar e enviar',
-        sent: 'Aprovado e enviado por Paula',
-      },
-      tasks: {
-        meeting: 'Reunião de segunda',
-        lines: [
-          {
-            who: 'Rafael',
-            before: 'Consigo ',
-            task: 'corrigir a página do produto',
-            when: 'até quinta',
-            date: 'qui, 4/3',
-          },
-          { who: 'Paula', before: 'Eu vou ', task: 'ligar para o fornecedor', when: 'amanhã', date: 'ter, 2/3' },
-          { who: 'Lia', before: 'Posso ', task: 'contar o estoque de 220 V', when: 'na sexta', date: 'sex, 5/3' },
-        ],
-        heading: 'Tarefas',
-      },
-      chart: {
-        question: 'Qual produto teve a maior queda nas vendas em fevereiro?',
-        answer: 'O liquidificador',
-        detail: '84 vendidos, 38 a menos que em janeiro',
-        products: [
-          ['Liquidificador', 122, 84],
-          ['Air fryer', 118, 131],
-          ['Torradeira', 76, 72],
-          ['Moedor de café', 51, 58],
-        ],
-        last: 'Janeiro',
-        now: 'Fevereiro',
-        source: 'Do sistema de vendas',
-      },
-    },
-  },
+  offers,
   how: {
     heading: 'Agentes de IA escrevem e revisam o código. Eu defino as regras e tomo as decisões.',
     paragraphs: [

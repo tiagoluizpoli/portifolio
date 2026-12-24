@@ -1,0 +1,50 @@
+---
+// One screen of the home search: the homes, and the one that is left, opened over them.
+import { type Lang, languages } from '../../content';
+
+interface Props {
+  lang: Lang;
+  phone?: boolean;
+}
+
+const { lang, phone } = Astro.props;
+const copy = languages[lang].content.offers.scenes.homes;
+const LAST = copy.counts.length - 1;
+const LEFT = 3;
+const image = {
+  width: 440,
+  height: 300,
+  alt: '',
+  loading: 'lazy',
+  decoding: 'async',
+  class: 'absolute inset-0 size-full object-cover',
+} as const;
+const photo = (name: string) => `/images/examples/home-${name}.webp`;
+---
+
+<div class="flex min-h-0 grow flex-col">
+  <div class:list={['flex flex-wrap items-center gap-[0.45em]', phone ? 'px-[0.9em] pb-[0.8em]' : 'px-[1.2em] pb-[0.9em] max-wide:px-[0.9em]']}>
+    {copy.filters.map((filter, i) => <span data-in={520 + i * 60} data-filter={i} class="rounded-full bg-[#22394d] px-[0.85em] py-[0.35em] leading-tight font-medium text-white shadow-[inset_0_0_0_1.5px_#22394d]">{filter}</span>)}
+    <span data-in="700" class="ml-auto grid text-right font-semibold tabular-nums *:[grid-area:1/1]">{copy.counts.map((count, i) => <span data-count={i} aria-hidden={i < LAST || undefined} class:list={[i < LAST && 'opacity-0']}>{count}</span>)}</span>
+  </div>
+  <div class="relative min-h-0 grow">
+    <div data-homes aria-hidden="true" class:list={['absolute inset-0 grid gap-[0.7em]', phone ? 'grid-cols-2 grid-rows-3 px-[0.9em] pb-[1em]' : 'grid-cols-3 grid-rows-2 px-[1.2em] pb-[1.1em] max-wide:gap-[0.5em] max-wide:px-[0.9em]']}>
+      {copy.list.map(([name, about, price], i) => (
+        <div data-home={i} class="flex min-h-0 flex-col opacity-0">
+          <div data-photo class="relative min-h-0 grow overflow-hidden rounded-[0.7em] bg-[#c9d3da]"><img src={photo(name)} {...image} /></div>
+          <p class="pt-[0.35em] leading-[1.25] whitespace-nowrap"><b class="font-semibold tabular-nums">{price}</b><span class:list={['block text-[0.92em] text-[#51606c]', phone ? 'hidden' : 'max-wide:hidden']}>{about}</span></p>
+        </div>
+      ))}
+    </div>
+    <div class:list={['absolute inset-0 grid', phone ? 'grid-rows-[minmax(0,1fr)_auto]' : 'grid-cols-[1.75fr_1fr] max-wide:grid-cols-1 max-wide:grid-rows-[1.2fr_1fr]']}>
+      <div class="relative"><div data-land data-from={LEFT} class:list={['absolute top-0 left-0 size-full overflow-hidden bg-[#8d96ad]', !phone && 'rounded-bl-[0.8em] max-wide:rounded-none']}><img src={photo('blue')} {...image} width="960" height="660" /></div></div>
+      <div data-details class="flex flex-col p-[1.15em] max-wide:p-[0.9em]">
+        <b class="text-[1.55em] leading-[1.12] font-semibold tracking-[-0.025em] text-balance max-wide:text-[1.3em]">{copy.name}</b>
+        <p class="mt-[0.4em] max-wide:mb-[0.8em]"><b class="text-[1.2em] font-semibold tabular-nums">{copy.price}</b> {copy.month}</p>
+        <ul class:list={['mt-[0.6em] leading-[1.6] text-[#3f4e5a]', phone ? 'mb-[0.9em]' : 'max-wide:mt-[0.3em]']}>{copy.facts.map((fact) => <li>{fact}</li>)}</ul>
+        {!phone && <div class="mt-[0.9em] mb-[1em] grid min-h-0 grow grid-cols-2 gap-[0.5em] max-wide:hidden">{['kitchen', 'dining'].map((room) => <div class="relative overflow-hidden rounded-[0.6em] bg-[#c9d3da]"><img src={photo(room)} {...image} /></div>)}</div>}
+        <span class="mt-auto grid h-[2.8em] shrink-0 place-items-center rounded-[0.8em] bg-[#22394d] leading-tight font-semibold text-white">{copy.visit}</span>
+      </div>
+    </div>
+  </div>
+</div>

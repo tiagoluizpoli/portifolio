@@ -1,3 +1,4 @@
+import offers from './offers-en';
 import type { Content } from './types';
 
 export default {
@@ -78,93 +79,7 @@ export default {
       },
     ],
   },
-  offers: {
-    heading: 'What I can do for you',
-    offers: [
-      {
-        title: 'Build a web product from start to finish',
-        text: 'From the first screen to the deployed system, including accounts, permissions and separate data for each customer. I led the build of a platform like this at TIVIT and am building Church on my own.',
-      },
-      {
-        title: 'Build a fast website for your business',
-        text: 'A site that explains what you do, loads quickly, can be read properly by search engines and makes it easy to contact you. See CSTI and Graziago Impressões.',
-      },
-      {
-        title: 'Put AI to work in your company',
-        text: 'To draft replies, turn meetings into tasks, ask about your numbers or read documents, connected to the systems you already use.',
-      },
-    ],
-    alts: {
-      board: 'Church: building the February 2027 schedule',
-      phone: 'Church on a phone: a volunteer’s next shift',
-      csti: 'CSTI home page with the 3D office',
-    },
-    video: { pause: 'Pause video', play: 'Play video' },
-    motion: { pause: 'Pause animation', play: 'Play animation' },
-    card: {
-      title: 'Identity card',
-      specimen: 'Specimen',
-      form: 'New customer',
-      fields: [
-        ['Name', 'Ana Martins'],
-        ['Date of birth', '14 Aug 1991'],
-        ['Number', '000 000 000'],
-        ['Valid until', 'Feb 2031'],
-      ],
-      filled: 'Filled in from the document',
-    },
-    examples: {
-      pick: 'Examples of AI at work',
-      names: {
-        reply: ['Customers', 'Answering a customer'],
-        tasks: ['Meetings', 'From a meeting to tasks'],
-        chart: ['Numbers', 'Asking your own numbers'],
-        document: ['Documents', 'From a document to data'],
-      },
-      reply: {
-        customer: 'Ana Martins',
-        message: 'Hi! I bought a 110 V blender by mistake. Can I swap it for a 220 V one?',
-        document: 'Exchange policy',
-        before: 'Keep the item in its original box.',
-        passage: 'Exchanges are free within 30 days.',
-        after: 'Refunds are paid to the same card.',
-        heading: 'Draft reply',
-        draft: 'Hi Ana! Yes, exchanges are free within 30 days. Just bring the blender in its box.',
-        source: 'Source:',
-        approve: 'Approve and send',
-        sent: 'Approved and sent by Paula',
-      },
-      tasks: {
-        meeting: 'Monday meeting',
-        lines: [
-          {
-            who: 'Rafael',
-            before: 'I’ll ',
-            task: 'fix the product page',
-            when: 'by Thursday',
-            date: 'Thu 4 Mar',
-          },
-          { who: 'Paula', before: 'I’ll ', task: 'call the supplier', when: 'tomorrow', date: 'Tue 2 Mar' },
-          { who: 'Lia', before: 'I’ll ', task: 'count the 220 V stock', when: 'on Friday', date: 'Fri 5 Mar' },
-        ],
-        heading: 'Tasks',
-      },
-      chart: {
-        question: 'Which product’s sales fell the most in February?',
-        answer: 'The blender',
-        detail: '84 sold, 38 fewer than in January',
-        products: [
-          ['Blender', 122, 84],
-          ['Air fryer', 118, 131],
-          ['Toaster', 76, 72],
-          ['Coffee grinder', 51, 58],
-        ],
-        last: 'January',
-        now: 'February',
-        source: 'From the sales system',
-      },
-    },
-  },
+  offers,
   how: {
     heading: 'AI agents write and review the code. I set the rules and make the decisions.',
     paragraphs: [

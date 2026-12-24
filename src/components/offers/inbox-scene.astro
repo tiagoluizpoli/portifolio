@@ -1,0 +1,54 @@
+---
+// A cake shop's inbox. Every message goes to its subject, and the one that can't wait goes to the top.
+// `data-in` is when something appears, in ms; scenes-ai.ts moves the rest.
+import { type Lang, languages } from '../../content';
+import Person from './person.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const copy = languages[Astro.props.lang].content.offers.scenes.inbox;
+const mail = copy.mail.map(([who, subject, at, group], i) => ({ who, subject, at, group, i }));
+const urgent = mail.find(({ group }) => group === 'urgent')!;
+const tints: Record<string, string> = {
+  orders: 'bg-[#dbe7ee] text-[#1f4a63]',
+  quotes: 'bg-[#e4dfef] text-[#4a3a74]',
+  bills: 'bg-[#dde9de] text-[#2b5538]',
+};
+---
+
+<div class="ai-scene">
+  <div data-part="source" class="left object flex flex-col bg-[#fbfaf8] turns:shrink-0">
+    <div data-part="top" class="top flex items-baseline justify-between bg-[#2b3238] px-[1.2em] py-[0.8em] leading-tight text-white turns:py-[0.55em]">
+      <b data-in="450" class="text-[1.15em] font-semibold">{copy.title}</b><span data-in="500" class="text-[#c3cacd] tabular-nums">{mail.length}</span>
+    </div>
+    <ul class="flex grow flex-col">
+      {mail.map(({ who, subject, at, group, i }) => (
+        <li data-in={520 + i * 60} class="relative flex grow items-center gap-[0.8em] border-b border-[#1a1917]/10 px-[1.2em] max-[361px]:px-[0.9em] py-[0.5em] last:border-0 turns:py-[0.28em]">
+          {group === 'urgent' && <i data-hot aria-hidden="true" class="absolute inset-0 bg-[#f6dfe0]"></i>}
+          <Person name={who} class="relative turns:hidden" />
+          <p class="relative min-w-0 grow leading-[1.35] turns:flex turns:gap-[0.6em]"><b class="block font-semibold turns:w-[7.4em] turns:shrink-0">{who}</b><span class="relative inline-block"><i data-seen={i} aria-hidden="true" class="absolute -inset-x-[0.25em] inset-y-0 rounded-[4px] bg-[#c6dfec] opacity-0"></i><span data-from={i} class="relative">{subject}</span></span></p>
+          <span class="relative self-start pt-[0.15em] max-[361px]:hidden text-[0.88em] text-[#5a5650] tabular-nums">{at}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="right flex flex-col gap-[1.1em] turns:min-h-0 turns:grow turns:gap-[0.6em]">
+    <div data-part="paper" data-card class="rounded-[1em] bg-[#8e2f3c] p-[1.4em] text-white turns:px-[1.2em] turns:py-[0.8em] shadow-[0_2px_4px_#0000001a,0_26px_44px_-22px_#0009]">
+      <p class="flex justify-between leading-tight font-semibold"><span data-late>{copy.urgent}</span><span data-late class="font-normal text-[#f3d3d6] max-[361px]:hidden">{copy.waiting}</span></p>
+      <b data-to={urgent.i} class="mt-[0.75em] block w-fit turns:mt-[0.3em] origin-top-left text-[1.75em] turns:text-[1.45em] leading-[1.15] font-semibold tracking-[-0.02em]">{urgent.subject}</b>
+      <p data-late class="mt-[0.5em] text-[1.1em] turns:mt-[0.2em] turns:text-[1em]"><b class="font-semibold">{urgent.who}.</b> {copy.why}</p>
+    </div>
+    <div data-part="panel" class="object flex grow flex-col justify-between bg-[#fbfaf8] px-[1.4em] py-[1em] turns:px-[1.2em] turns:py-[0.3em]">
+      {Object.entries(copy.groups).map(([group, name], g) => (
+        <section class:list={['relative flex grow flex-col justify-center py-[0.5em] turns:py-[0.3em] turns:pl-[7.6em]', g > 0 && 'border-t border-[#1a1917]/10']}>
+          <p data-in={650 + g * 70} class="turns:absolute turns:left-0"><span class:list={['inline-block rounded-full px-[0.8em] py-[0.2em] leading-[1.35] font-semibold', tints[group]]}>{name}</span></p>
+          {mail.filter((message) => message.group === group).map(({ who, subject, i }) => (
+            <p data-row={i} class="mt-[0.5em] flex items-baseline justify-between turns:mt-0 gap-[1em] leading-[1.4]"><span data-to={i} class="origin-top-left text-[1.2em] font-medium max-wide:text-[1.1em] turns:text-[1em]">{subject}</span><span data-whose={i} class="shrink-0 text-[#5a5650] turns:hidden">{who}</span></p>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+</div>

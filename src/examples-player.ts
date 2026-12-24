@@ -1,5 +1,5 @@
-// Runs the AI offer's four examples in one place. Each scene's markup is its finished state; the frames here only say
-// how it gets there. Between two scenes the boxes marked `data-part` turn into each other, in examples-morph.ts.
+// Plays examples in one place, one after the other. Each scene's markup is its finished state; its frames only say how
+// it gets there. Between two scenes the boxes marked `data-part` turn into each other, in examples-morph.ts.
 import { boxMorph } from './examples-morph';
 
 export interface Player {
@@ -138,99 +138,8 @@ export function receive(add: Add, slot: Element, land: number) {
   ]);
 }
 
-export const SCENES: Record<string, Scene> = {
-  // The policy is searched, its name flies into the draft as the source, and a person's pointer approves it.
-  reply: {
-    length: 9000,
-    frames(find, add) {
-      const CLICK = 6200;
-      beam(add, find('[data-beam]'), 1500, 2600);
-      mark(add, find('[data-found]'), 2100);
-      fly(add, find('[data-source]'), find('[data-document]'), 2500);
-      add(find('[data-approve]'), [
-        [4900, { opacity: 0, scale: 1 }],
-        [5200, { opacity: 1, scale: 1 }],
-        [CLICK - 120, { opacity: 1, scale: 1 }],
-        [CLICK, { opacity: 1, scale: 0.97 }],
-        [CLICK + 140, { opacity: 1, scale: 1 }],
-        [CLICK + 400, { opacity: 0, scale: 1 }],
-      ]);
-      add(find('[data-pointer]'), [
-        [5100, { opacity: 0, translate: '90px 46px' }],
-        [5300, { opacity: 1, translate: '90px 46px', easing: FLIGHT }],
-        [CLICK - 120, { opacity: 1, translate: '0 0', scale: 1 }],
-        [CLICK, { opacity: 1, translate: '0 0', scale: 0.88 }],
-        [CLICK + 140, { opacity: 1, translate: '0 0', scale: 1 }],
-        [CLICK + 500, { opacity: 0, translate: '14px 10px' }],
-      ]);
-    },
-  },
-  // Each line is said, its task and day are marked, and the task flies to the list.
-  tasks: {
-    length: 8800,
-    frames(find, add) {
-      for (const i of [0, 1, 2]) {
-        const at = 1900 + i * 1050;
-        mark(add, find(`[data-from="${i}"]`), at - 250);
-        mark(add, find(`[data-when="${i}"]`), at - 100);
-        fly(add, find(`[data-to="${i}"]`), find(`[data-from="${i}"]`), at);
-        receive(add, find(`[data-slot="${i}"]`), at + 950);
-      }
-    },
-  },
-  // Once the question is asked the bars run out, then the one that answers it turns blue.
-  chart: {
-    length: 7600,
-    frames(find, add) {
-      for (const i of [0, 1, 2, 3]) {
-        const bar = find(`[data-bar="${i}"]`);
-        const at = 2100 + i * 110;
-        add(bar, [
-          [at, { transform: 'translateX(-101%)', easing: 'cubic-bezier(.16,1,.3,1)' }],
-          [at + 1100, { transform: getComputedStyle(bar).transform }],
-        ]);
-      }
-      add(find('[data-lit]'), [
-        [3500, { opacity: 0 }],
-        [3850, { opacity: 1 }],
-      ]);
-    },
-  },
-  // The light passes over the card; each field is read as it gets there, and its value flies to the form.
-  document: {
-    length: 7800,
-    frames(find, add) {
-      const START = 1200;
-      const SWEEP = 1900;
-      const box = find('[data-card]').getBoundingClientRect();
-      beam(add, find('[data-beam]'), START, START + SWEEP);
-      for (const i of [0, 1, 2, 3]) {
-        const source = find(`[data-from="${i}"]`);
-        const from = source.getBoundingClientRect();
-        const depth = (from.top + from.height / 2 - box.top) / box.height;
-        const at = START + SWEEP * (0.1 + depth * 0.62) + (i === 3 ? 120 : 0);
-        const off = { background: '#2f8fc400', boxShadow: '0 0 0 1.5px #2f669000' };
-        const on = { background: '#2f8fc452', boxShadow: '0 0 0 1.5px #2f6690' };
-        add(find(`[data-read="${i}"]`), [
-          [at, off],
-          [at + 200, on],
-          [at + 800, on],
-          [at + 1200, off],
-        ]);
-        fly(add, find(`[data-to="${i}"]`), source, at);
-        receive(add, find(`[data-slot="${i}"]`), at + 950);
-      }
-      add(find('[data-filled]'), [
-        [3900, { opacity: 0 }],
-        [4150, { opacity: 1 }],
-      ]);
-      add(find('[data-tick]'), [
-        [4000, { strokeDashoffset: 1 }],
-        [4400, { strokeDashoffset: 0 }],
-      ]);
-    },
-  },
-};
+/** How each scene plays, by its `data-scene`; whoever uses the player adds its own. */
+export const SCENES: Record<string, Scene> = {};
 
 export interface ExamplesPlayer extends Player {
   /** Goes to a scene from its start. */
@@ -290,7 +199,7 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
       if (running) film();
     }
 
-    const { length, frames } = SCENES[(arriving.dataset.play ?? arriving.dataset.scene)!];
+    const { length, frames } = SCENES[arriving.dataset.scene!];
     // Everything is read off the finished scene before the first animation changes it.
     const queue: [Element, Frames][] = [];
     const add: Add = (element, steps) => queue.push([element, steps]);

@@ -96,9 +96,8 @@ export function boxMorph(stage: HTMLElement): (leaving: HTMLElement, arriving: H
 
   const plan = (leaving: Element, arriving: Element): Move[] => {
     const moves = ghosts.map((ghost): Move => {
-      // Where a scene lacks this part, it splits from its `data-or` part or joins it; the task list has three rows, so
-      // its last stands for two.
-      const { ghost: name, or = '2' } = ghost.dataset;
+      // Where a scene lacks this part, it splits from its `data-or` part or joins it.
+      const { ghost: name, or } = ghost.dataset;
       const find = (scene: Element, part = name) => {
         const found = scene.querySelector<HTMLElement>(`[data-part="${part}"]`);
         // A layout can leave a box out.

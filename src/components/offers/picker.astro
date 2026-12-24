@@ -1,0 +1,22 @@
+---
+// An offer's examples by name. The checked one shows, and it fills while it plays.
+interface Props {
+  offer: string;
+  items: { id: string; name: string }[];
+  label: string;
+}
+
+const { offer, items, label } = Astro.props;
+---
+
+<div role="radiogroup" aria-label={label} class="picker">
+  {
+    items.map(({ id, name }, i) => (
+      <label>
+        <input type="radio" name={`example-${offer}`} value={id} checked={i === 0} class="sr-only" />
+        <span>{name}</span>
+        <i aria-hidden="true" class="line"><i data-clock></i></i>
+      </label>
+    ))
+  }
+</div>

@@ -1,0 +1,117 @@
+---
+// "Things I can help you with": three offers, each with examples that play in one display behind their names. The radios
+// decide which example shows, finished, so all sixteen can be reached without JavaScript or motion.
+//
+// - *-scene.astro: one example, in its finished state. Their text is in src/content/offers-*.ts.
+// - offers.css, offers-small.css: the section's layout, and the devices and papers that the examples share.
+// - scenes-*.ts, moves.ts, turns.ts: what moves in each example and when.
+// - run.ts: plays them one after the other while on screen, with src/examples-player.ts.
+import { type Lang, languages } from '../../content';
+import type { OffersContent } from '../../content/types';
+import MotionButton from '../motion-button.astro';
+import BookScene from './book-scene.astro';
+import ChartScene from './chart-scene.astro';
+import DocumentScene from './document-scene.astro';
+import EventScene from './event-scene.astro';
+import HomesScene from './homes-scene.astro';
+import InboxScene from './inbox-scene.astro';
+import MenuScene from './menu-scene.astro';
+import OrdersScene from './orders-scene.astro';
+import Picker from './picker.astro';
+import ProductScene from './product-scene.astro';
+import QuoteScene from './quote-scene.astro';
+import ReplyScene from './reply-scene.astro';
+import ShopScene from './shop-scene.astro';
+import SiteScene from './site-scene.astro';
+import Stage from './stage.astro';
+import StockScene from './stock-scene.astro';
+import TasksScene from './tasks-scene.astro';
+import VisitScene from './visit-scene.astro';
+import './offers.css';
+import './offers-small.css';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { heading, intro, offers, chips, pick, motion } = languages[lang].content.offers;
+const scenes = {
+  book: BookScene,
+  orders: OrdersScene,
+  quote: QuoteScene,
+  stock: StockScene,
+  visit: VisitScene,
+  site: SiteScene,
+  shop: ShopScene,
+  menu: MenuScene,
+  event: EventScene,
+  homes: HomesScene,
+  reply: ReplyScene,
+  tasks: TasksScene,
+  chart: ChartScene,
+  document: DocumentScene,
+  inbox: InboxScene,
+  product: ProductScene,
+} satisfies Record<keyof OffersContent['chips'], unknown>;
+type Example = keyof typeof scenes;
+interface Group {
+  id: string;
+  label: string;
+  examples: Example[];
+  ghosts: [part: string, or?: string][];
+}
+
+const devices: Group['ghosts'] = [['window'], ['bar'], ['phone']];
+const papers: Group['ghosts'] = [['top', 'source'], ['source'], ['paper', 'panel'], ['panel']];
+// In the order of the offers' text.
+const groups: Group[] = [
+  { id: 'system', label: offers[0].title, examples: ['book', 'orders', 'quote', 'stock', 'visit'], ghosts: devices },
+  { id: 'sites', label: offers[1].title, examples: ['site', 'shop', 'menu', 'event', 'homes'], ghosts: devices },
+  { id: 'ai', label: pick, examples: ['reply', 'tasks', 'chart', 'document', 'inbox', 'product'], ghosts: papers },
+];
+---
+
+<section id="offers" class="band-stone">
+  <div class="offers-show group/motion" data-show>
+    <div class="head"><h2>{heading}</h2><p>{intro}</p></div>
+    {
+      groups.map(({ id, label, examples, ghosts }, i) => (
+        <article class="offer" data-offer={id} style={`--i: ${i}`}>
+          <div class="words">
+            <h3>
+              <label class="opener">
+                <input type="radio" name="offer" value={id} checked={i === 0} class="sr-only" />
+                {offers[i].title}
+              </label>
+            </h3>
+            <div class="text"><p>{offers[i].text}</p></div>
+          </div>
+          <div class="set" data-set>
+            <Stage room={id} ghosts={ghosts}>
+              {examples.map((example) => {
+                const Scene = scenes[example];
+                return <div data-scene={example}><Scene lang={lang} /></div>;
+              })}
+            </Stage>
+            <MotionButton labels={motion} class="pause" />
+          </div>
+          <Picker offer={id} items={examples.map((example) => ({ id: example, name: chips[example] }))} label={label} />
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  // Nothing of it is needed on the first screen, so it comes once the visitor gets near.
+  const near = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      import('./run');
+    },
+    { rootMargin: '1200px' },
+  );
+  near.observe(document.getElementById('offers')!);
+</script>

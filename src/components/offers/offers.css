@@ -1,0 +1,336 @@
+/* The offers: the whole section is the stage. Its surface runs from edge to edge behind the header, the list and the
+   display, and changes with the example. Tablets and phones are in offers-small.css. */
+@reference "../../styles/global.css";
+
+.offers-show {
+  /* Each a layer of its own, or a picture's devices would lie over the one that crosses it. */
+  .set {
+    @apply relative isolate overflow-hidden text-ink;
+    container-type: size;
+  }
+  .scene {
+    @apply isolate overflow-hidden;
+  }
+  .stack {
+    @apply relative isolate grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)];
+  }
+  .head p {
+    @apply text-[clamp(16px,1.12vw,20px)] leading-normal text-body;
+  }
+  .text p {
+    @apply text-[16px] leading-normal text-body;
+  }
+  .opener {
+    @apply cursor-pointer has-focus-visible:rounded-[6px] has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-current;
+  }
+  .pause {
+    @apply absolute z-3;
+  }
+  /* Only the checked example of an offer shows; finished, so every one can be reached without JavaScript or motion.
+     The others are not laid out, so their pictures and fonts wait until run.ts, or a choice, asks for them. */
+  [data-scene] {
+    @apply invisible relative col-start-1 row-start-1;
+    content-visibility: var(--laid-out, hidden);
+  }
+  .offer:has([value="book"]:checked) [data-scene="book"],
+  .offer:has([value="orders"]:checked) [data-scene="orders"],
+  .offer:has([value="quote"]:checked) [data-scene="quote"],
+  .offer:has([value="stock"]:checked) [data-scene="stock"],
+  .offer:has([value="visit"]:checked) [data-scene="visit"],
+  .offer:has([value="site"]:checked) [data-scene="site"],
+  .offer:has([value="shop"]:checked) [data-scene="shop"],
+  .offer:has([value="menu"]:checked) [data-scene="menu"],
+  .offer:has([value="event"]:checked) [data-scene="event"],
+  .offer:has([value="homes"]:checked) [data-scene="homes"],
+  .offer:has([value="reply"]:checked) [data-scene="reply"],
+  .offer:has([value="tasks"]:checked) [data-scene="tasks"],
+  .offer:has([value="chart"]:checked) [data-scene="chart"],
+  .offer:has([value="document"]:checked) [data-scene="document"],
+  .offer:has([value="inbox"]:checked) [data-scene="inbox"],
+  .offer:has([value="product"]:checked) [data-scene="product"] {
+    --laid-out: visible;
+    visibility: inherit;
+  }
+  [data-scene][data-kept] {
+    --laid-out: visible;
+  }
+  /* The surface, lit from above the display. */
+  .room {
+    --wall: #e2e8e8;
+    --deep: #bccacb;
+    @apply relative grid size-full place-items-center;
+    background: radial-gradient(75% 95% at 68% 0%, var(--wall), transparent), var(--deep);
+  }
+  .room[data-room="sites"] {
+    --wall: #e2e4e6;
+    --deep: #bdc2c8;
+  }
+  .room[data-room="ai"] {
+    --wall: #e6e4e0;
+    --deep: #cbc8c2;
+  }
+  /* The light's edge, with a shadow ahead of it so it shows on a light surface too. */
+  [data-seam] {
+    @apply pointer-events-none absolute inset-y-0 right-0 z-2 w-[10%] border-r-2 border-white bg-linear-to-l from-white/50 to-transparent opacity-0;
+  }
+  /* The identity card lies on the surface, and the form it fills is one sheet of paper. */
+  .form-scene {
+    font-size: var(--t);
+    :is(p, b, span, small, div) {
+      font-size: inherit;
+    }
+    [data-part]:not([data-part="panel"], [data-bar]) {
+      @apply rounded-none bg-transparent p-0 shadow-none;
+    }
+    [data-part="source"],
+    [data-part="3"] {
+      @apply m-0 w-auto p-0;
+    }
+    [data-part="panel"] {
+      @apply rounded-[calc(var(--t)*0.9)] p-[calc(var(--t)*1.3)];
+      box-shadow: 0 0 0 1px #0000000d, 0 2px 4px #0000001a, 0 26px 44px -22px #0007;
+    }
+    small,
+    [data-part] > b:first-child:not(:only-child) {
+      font-size: 0.85em;
+    }
+    [data-slot] {
+      @apply border-b border-ink/20 pb-1;
+    }
+  }
+
+  /* The other AI scenes: things lying on the surface, in ems so they grow with the picture. */
+  .ai-scene {
+    font-size: var(--s);
+    @apply flex h-full flex-col gap-5 leading-[1.4] text-[#1a1917];
+    .object {
+      @apply rounded-[1em];
+      box-shadow: 0 0 0 1px #00000012, 0 2px 4px #0000001a, 0 26px 44px -22px #0009;
+    }
+    .top {
+      @apply rounded-t-[1em];
+    }
+    .paper {
+      @apply rounded-[0.25em];
+    }
+    .bubble {
+      @apply rounded-[1.1em] px-[0.95em] py-[0.6em];
+      box-shadow: 0 1px 2px #0000001f;
+      small {
+        @apply mt-[0.15em] flex items-center justify-end gap-[0.35em] text-[0.8em] leading-tight tabular-nums;
+      }
+    }
+  }
+
+  /* The invented businesses: a phone and a window, also in ems. */
+  .ex {
+    font-size: var(--s);
+    @apply flex h-full flex-col gap-6 leading-[1.4];
+    .handset {
+      @apply rounded-[2em];
+      box-shadow: 0 0 0 0.38em #15161a, 0 0 0 0.44em #ffffff40, 0 26px 44px -10px #0009;
+    }
+    .window {
+      @apply rounded-[0.8em];
+      box-shadow: 0 0 0 1px #0000001f, 0 2px 4px #0000001a, 0 26px 44px -22px #0009;
+    }
+    .finger {
+      @apply pointer-events-none absolute top-0 left-0 z-1 size-[2.4em] rounded-full border-2 border-white bg-black/35 opacity-0;
+      box-shadow: 0 2px 8px #0006;
+    }
+  }
+
+  /* A ticket is torn off where its two halves meet. */
+  .notch-below,
+  .notched {
+    --from: 0;
+    mask: radial-gradient(circle 0.6em at 0 var(--from), #0000 96%, #000) intersect,
+      radial-gradient(circle 0.6em at 100% var(--from), #0000 96%, #000);
+  }
+  .notch-below {
+    --from: 100%;
+  }
+
+  /* Every example is a chip; the one on screen is filled, and its fill shows how far it has played. */
+  .picker label {
+    @apply relative isolate flex min-h-11 cursor-pointer items-center overflow-hidden rounded-full bg-ink/7 px-4 py-1.5 text-[15px] leading-tight font-medium whitespace-nowrap text-ink transition-colors hover:bg-ink/14 active:bg-ink/20 has-checked:transition-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink;
+  }
+  .line {
+    @apply absolute inset-0 -z-1 hidden overflow-hidden;
+    i {
+      @apply absolute inset-0 origin-left scale-x-0 bg-white/14;
+    }
+  }
+  :checked ~ .line i {
+    @apply scale-x-100;
+  }
+}
+
+@media (width >= 1280px) {
+  #offers {
+    @apply block h-screenful min-h-0 p-0;
+    container-type: size;
+  }
+  .offers-show {
+    --list: clamp(262px, 20vw, 410px);
+    --between: clamp(28px, 2.1vw, 48px);
+    --head: clamp(84px, 14.5svh, 160px);
+    --foot: clamp(24px, 3.5svh, 48px);
+    --tall: 1.22;
+    @media (height >= 860px) {
+      --tall: 1.32;
+    }
+    --u: min(
+      (100cqw - 2 * var(--spacing-gutter) - var(--list) - var(--between)) /
+      (1.63 + var(--tall) * 0.462),
+      (100cqh - var(--head) - var(--foot)) /
+      var(--tall)
+    );
+    --high: calc(var(--u) * var(--tall));
+    /* Where the list and the display start: what is left over goes above and below them. */
+    --top: calc(var(--head) + (100cqh - var(--head) - var(--foot) - var(--high)) * 0.4);
+    @apply relative isolate grid h-full px-gutter;
+    grid-template-columns: var(--list) minmax(0, 1fr);
+    grid-template-rows: var(--top) repeat(6, auto) minmax(0, 1fr);
+    column-gap: var(--between);
+    .head {
+      /* The words stay above the picture that is crossing, which is at 1. */
+      @apply z-2 col-span-full row-start-1 mr-13 flex items-center justify-between gap-10 self-center;
+      h2 {
+        @apply whitespace-nowrap;
+      }
+    }
+    .offer,
+    .words {
+      @apply contents;
+    }
+    /* Layers of their own all the time, or their letters are redrawn slightly thinner while a picture moves below. */
+    .head,
+    h3,
+    .text,
+    .offer > .picker {
+      @apply will-change-transform;
+    }
+    h3,
+    .offer > .picker {
+      @apply z-2 col-start-1;
+    }
+    h3 {
+      font-size: calc(var(--u) * 0.0415);
+      line-height: calc(var(--u) * 0.055);
+    }
+    .opener {
+      @apply -mx-2 inline-block rounded-[8px] px-2 transition-colors hover:bg-ink/10;
+    }
+    /* All from the picture's height, so the list starts and ends with it. */
+    .offer > .picker {
+      @apply flex flex-wrap;
+      gap: calc(var(--u) * 0.016);
+      margin: calc(var(--u) * 0.022) 0 calc(var(--u) * 0.06);
+      label {
+        @apply px-[0.9em] py-0;
+        font-size: clamp(14px, var(--u) * 0.029, 19px);
+        min-height: max(30px, var(--u) * 0.073);
+      }
+    }
+    .offer:has([name="offer"]:checked) > .picker label:has(:checked) {
+      @apply bg-ink text-bg;
+      .line {
+        @apply block;
+      }
+    }
+    .offer:not(:has([name="offer"]:checked)) {
+      [data-scene]:not([data-kept]) {
+        --laid-out: hidden;
+      }
+      .set,
+      .text {
+        @apply invisible;
+      }
+      .text {
+        @apply opacity-0;
+        transition: opacity 0.25s, visibility 0.25s;
+      }
+    }
+    .set {
+      @apply absolute inset-0;
+    }
+    .stack,
+    .scene {
+      @apply size-full;
+    }
+    .text {
+      @apply z-2 col-start-2 row-start-2 row-end-[-1] self-start;
+      margin-top: calc(var(--u) + clamp(16px, 2.2svh, 28px));
+      width: calc(var(--u) * 1.5);
+      transition: opacity 0.5s 0.55s, visibility 0s;
+      p {
+        @apply max-w-[82ch] text-[clamp(16px,1.12vw,20px)] leading-[1.5] text-body;
+      }
+    }
+    .room {
+      @apply content-start justify-items-start;
+      padding: var(--top) var(--spacing-gutter) 0 calc(var(--spacing-gutter) + var(--list) + var(--between));
+    }
+    .pause {
+      @apply right-gutter bottom-auto size-9 bg-ink/10 text-ink hover:bg-ink/20 focus-visible:outline-current;
+      top: calc(var(--top) / 2 - 18px);
+    }
+    /* The AI scenes: the left side as tall as a desktop screen, the right as tall as the phone beside it. */
+    .ai-scene {
+      --s: calc(var(--u) * 0.036);
+      @apply grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-[6%];
+      height: var(--high);
+      .left {
+        height: var(--u);
+      }
+    }
+    .ex {
+      --s: calc(var(--u) * 0.034);
+      --pw: calc(var(--high) * 0.462);
+      @apply grid gap-x-[calc(var(--u)*0.05)];
+      height: var(--high);
+      .handset {
+        height: var(--high);
+      }
+      .window {
+        height: var(--u);
+      }
+    }
+    .book,
+    .quote,
+    .visit {
+      grid-template-columns: var(--pw) minmax(0, 1fr);
+    }
+    .orders,
+    .site,
+    .shop,
+    .stock,
+    .menu,
+    .event,
+    .homes {
+      grid-template-columns: minmax(0, 1fr) var(--pw);
+    }
+    /* Under the window, which is on the phone's right here. */
+    .offer:has([value="book"]:checked, [value="quote"]:checked, [value="visit"]:checked) .text {
+      translate: calc(var(--high) * 0.462 + var(--u) * 0.05) 0;
+    }
+    [data-offer="ai"] .text {
+      width: calc((100cqw - 2 * var(--spacing-gutter) - var(--list) - var(--between)) * 0.47);
+    }
+    .form-scene {
+      --t: calc(var(--u) * 0.049);
+      @apply w-full;
+      height: var(--u);
+      > div {
+        @apply grid h-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] content-center items-center gap-x-[6%];
+        > :first-child {
+          @apply w-full;
+        }
+      }
+      [data-part="panel"] {
+        @apply col-start-2 row-span-full grid-cols-1 self-stretch;
+      }
+    }
+  }
+}

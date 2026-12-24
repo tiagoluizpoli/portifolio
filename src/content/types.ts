@@ -1,3 +1,5 @@
+import type offers from './offers-en';
+
 // One shape for every language. Each section owns one key; `satisfies Content` in each language file
 // makes a missing or extra field fail the type check, and so the build.
 export interface HeroContent {
@@ -67,65 +69,8 @@ export interface NotFoundContent {
   home: string;
 }
 
-export interface OfferContent {
-  title: string;
-  text: string;
-}
-
-// "What I can do for you": the three offers in page order, their pictures' descriptions, and the identity card,
-// a made-up document whose fields the product's form fills in.
-export interface OffersContent {
-  heading: string;
-  offers: [OfferContent, OfferContent, OfferContent];
-  alts: { board: string; phone: string; csti: string };
-  video: { pause: string; play: string };
-  motion: { pause: string; play: string };
-  card: {
-    title: string;
-    specimen: string;
-    form: string;
-    fields: [string, string][];
-    filled: string;
-  };
-  examples: ExamplesContent;
-}
-
-// The AI offer's examples, in playing order. All their data is made up.
-export interface ExamplesContent {
-  /** Names the picker for screen readers. */
-  pick: string;
-  names: Record<'reply' | 'tasks' | 'chart' | 'document', [tab: string, full: string]>;
-  reply: {
-    customer: string;
-    message: string;
-    /** The company's own document: what stands around the passage that answers, and the passage. */
-    document: string;
-    before: string;
-    passage: string;
-    after: string;
-    heading: string;
-    draft: string;
-    source: string;
-    approve: string;
-    sent: string;
-  };
-  tasks: {
-    meeting: string;
-    /** `before` + `task` + `when` is the sentence said; the list shows `task` with a capital, `who` and `date`. */
-    lines: { who: string; before: string; task: string; when: string; date: string }[];
-    heading: string;
-  };
-  chart: {
-    question: string;
-    answer: string;
-    detail: string;
-    /** Units sold last month and this month; `answer` names the first one. */
-    products: [name: string, last: number, now: number][];
-    last: string;
-    now: string;
-    source: string;
-  };
-}
+// "Things I can help you with": the offers and their examples, in the shape of the English file.
+export type OffersContent = typeof offers;
 
 // "How I work": the bold line, three paragraphs, and the labels of the Church example, where two leaders open the
 // same new schedule at once, before and after the fix.

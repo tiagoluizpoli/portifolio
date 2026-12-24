@@ -1,0 +1,31 @@
+---
+// A letting agency's homes, on a computer and a phone. Three filters leave one home, and it opens.
+// On a phone only the phone shows, as big as the screen: the two together are the same list twice.
+// `data-in` is when something appears, in ms; scenes-sites.ts moves the rest.
+import '@fontsource-variable/figtree';
+import { type Lang, languages } from '../../content';
+import HomeSearch from './home-search.astro';
+import Pointer from './pointer.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { brand, title } = languages[lang].content.offers.scenes.homes;
+---
+
+<div class="ex homes font-['Figtree_Variable'] text-[#1a2732]">
+  <div data-part="window" class="window relative z-1 flex flex-col bg-white turns:hidden">
+    <div data-part="bar" class="flex items-baseline justify-between rounded-t-[inherit] bg-white px-[1.2em] pt-[0.9em] pb-[0.7em] leading-tight max-wide:px-[0.9em]">
+      <b data-in="450" class="text-[1.35em] font-bold tracking-[-0.035em]">{brand}</b><span data-in="500">{title}</span>
+    </div>
+    <HomeSearch lang={lang} />
+    <Pointer />
+  </div>
+  <div data-part="phone" class="handset relative flex flex-col overflow-hidden bg-white pt-[1.4em]">
+    <b data-in="450" class="px-[0.7em] pb-[0.5em] text-[1.35em] leading-tight font-bold tracking-[-0.035em]">{brand}</b>
+    <HomeSearch lang={lang} phone />
+    <i data-finger aria-hidden="true" class="finger hidden turns:block"></i>
+  </div>
+</div>
