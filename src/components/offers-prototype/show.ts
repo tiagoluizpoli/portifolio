@@ -1,10 +1,12 @@
 // Runs the three offers as one show: on wide screens the open offer plays its examples and hands over to the next;
 // stacked on phones, each plays its own while it is on screen.
-import { SWEEP, examplesPlayer, keyframes, sweep } from '../../examples-player';
+import { SWEEP, type Turn, examplesPlayer, keyframes, sweep } from '../../examples-player';
 
 const VISIBLE = 0.3;
 const NEAR = '600px';
 const HOVER_MS = 130;
+// A crossing interrupted by another choice finishes this much faster.
+const HURRY = 5;
 
 const show = document.querySelector<HTMLElement>('[data-show]')!;
 const offers = [...show.querySelectorAll<HTMLElement>('[data-offer]')];
@@ -15,20 +17,74 @@ const buttons = [...show.querySelectorAll<HTMLButtonElement>('button')];
 const wide = matchMedia('(min-width: 1120px)');
 const panels = show.dataset.look === 'e';
 
-let held = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let held = calm;
 let open = choices.findIndex((choice) => choice.checked);
 let waiting = false;
-let crossing: Animation[] = [];
 const seen = new Set<number>();
 
+/** One frame that pictures cross in: a light passes over it and leaves the new picture behind it. */
+function frame() {
+  let crossing: Animation[] = [];
+  let from: HTMLElement;
+  let shown: HTMLElement;
+  let next: { arriving: HTMLElement; begin: () => void } | undefined;
+  let veil: Animation | undefined;
+
+  const turn: Turn = (leaving, arriving, begin) => {
+    if (crossing.length) {
+      // Chosen in the middle of a crossing: that one hurries to its end, then the new one crosses like any other.
+      veil?.cancel();
+      veil = undefined;
+      next = arriving === shown ? undefined : { arriving, begin };
+      if (!next) return;
+      if (arriving !== from)
+        veil = arriving.animate({ visibility: ['hidden', 'hidden'] }, { duration: 1, fill: 'both' });
+      for (const animation of crossing) animation.updatePlaybackRate(HURRY);
+      return;
+    }
+    begin();
+    if (leaving === arriving || !arriving.matches('[data-sweep]') || (calm && held)) return;
+    from = leaving;
+    shown = arriving;
+    const hold = { duration: SWEEP, fill: 'both' } as const;
+    const visible = { visibility: ['visible', 'visible'] };
+    crossing = [
+      leaving.animate(visible, hold),
+      arriving.animate(visible, hold),
+      arriving.closest('[data-set]')!.animate({ zIndex: [1, 1] }, hold),
+      ...sweep(arriving).map(([element, steps]) => element.animate(keyframes(steps, SWEEP), hold)),
+    ];
+    const last = crossing[crossing.length - 1];
+    last.onfinish = () => {
+      const after = next;
+      for (const animation of crossing) animation.cancel();
+      veil?.cancel();
+      crossing = [];
+      next = undefined;
+      veil = undefined;
+      if (after) turn(shown, after.arriving, after.begin);
+    };
+  };
+  return turn;
+}
+
+// The stage is one frame for every offer; a panel, or an offer stacked on a phone, is its own.
+const stage = frame();
+const frames = offers.map(frame);
+
 const players = offers.map((offer, i) =>
-  examplesPlayer(offer, () => {
-    // Stacked, or while the pointer rests on an open panel, an offer starts over instead of leaving.
-    if (!wide.matches || (panels && offer.matches(':hover'))) return players[i].start(0);
-    // A keyboard user keeps what they chose until they leave.
-    waiting = !!show.querySelector('input:focus-visible');
-    if (!waiting) go((i + 1) % offers.length);
-  }),
+  examplesPlayer(
+    offer,
+    () => {
+      // Stacked, or while the pointer rests on an open panel, an offer starts over instead of leaving.
+      if (!wide.matches || (panels && offer.matches(':hover'))) return restart(i);
+      // A keyboard user keeps what they chose until they leave.
+      waiting = !!show.querySelector('input:focus-visible');
+      if (!waiting) go((i + 1) % offers.length);
+    },
+    (...change) => (panels || !wide.matches ? frames[i] : stage)(...change),
+  ),
 );
 
 function update() {
@@ -38,17 +94,10 @@ function update() {
   });
 }
 
-/** The stage's light crosses from one offer's picture to the next one's. */
-function cross(from: HTMLElement, to: HTMLElement) {
-  const arriving = [...to.querySelectorAll('[data-sweep]')].find(
-    (el) => getComputedStyle(el).visibility === 'visible',
-  )!;
-  for (const animation of crossing) animation.cancel();
-  crossing = [
-    from.animate({ visibility: ['visible', 'visible'] }, SWEEP),
-    to.animate({ zIndex: [1, 1] }, SWEEP),
-    ...sweep(arriving).map(([element, steps]) => element.animate(keyframes(steps, SWEEP), SWEEP)),
-  ];
+/** Stacked, an offer's last example crosses back to its first. */
+function restart(i: number) {
+  examples[i][0].checked = true;
+  frames[i](players[i].scene(), players[i].scene(0), () => players[i].start(0));
 }
 
 function go(next: number, example = 0) {
@@ -57,11 +106,14 @@ function go(next: number, example = 0) {
   open = next;
   waiting = false;
   choices[next].checked = true;
-  players[from].pause();
-  // The panel is still in view as it opens, so its picture turns; the stage changes whole.
-  players[next].start(example, panels);
-  if (!panels && !held) cross(sets[from], sets[next]);
-  update();
+  examples[next][example].checked = true;
+  const begin = () => {
+    players[from].pause();
+    players[next].start(example);
+    update();
+  };
+  const turn = panels ? frames[next] : stage;
+  turn(players[panels ? next : from].scene(), players[next].scene(example), begin);
 }
 
 offers.forEach((offer, i) => {

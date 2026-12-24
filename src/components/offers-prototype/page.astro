@@ -1,27 +1,33 @@
 ---
-// PROTOTYPE, throw away once one is picked: two layouts of the offers, at /prototype-offers/d (one big stage) and e
-// (expanding panels). Both share this markup and show.ts, and differ in d.css and e.css. To remove: this folder, both
-// prototype-offers pages, and the slots in offers.astro and home-page.astro.
+// PROTOTYPE, throw away once one is picked: three layouts of the offers, at /prototype-offers/d (one big stage), e
+// (expanding panels) and f (the whole section is the stage, with its own text in copy-f.ts). They share this markup and
+// show.ts, and differ in d.css, e.css and f.css. To remove: this folder, both prototype-offers pages, and the slots in
+// offers.astro and home-page.astro.
 import { type Lang, languages } from '../../content';
 import ChurchBoard from '../church-board.astro';
 import HomePage from '../home-page.astro';
 import MotionButton from '../motion-button.astro';
 import OfferVideo from '../offer-video.astro';
 import Offers from '../offers.astro';
+import AiExample from './ai-example.astro';
+import { copyF } from './copy-f';
 import Desk from './desk.astro';
 import Picker from './picker.astro';
 import WorkApp from './work-app.astro';
 import './shared.css';
 import './d.css';
 import './e.css';
+import './f.css';
 
 interface Props {
   lang: Lang;
-  look: 'd' | 'e';
+  look: 'd' | 'e' | 'f';
 }
 
 const { lang, look } = Astro.props;
-const { offers: content, work } = languages[lang].content;
+const { offers: original, work } = languages[lang].content;
+const copy = look === 'f' ? copyF[lang] : undefined;
+const content = copy ? { ...original, ...copy, examples: { ...original.examples, names: copy.names } } : original;
 const { heading, offers, alts, motion, examples } = content;
 const [church, csti, graziago] = work.projects;
 const { names, pick } = examples;
@@ -33,8 +39,8 @@ const icons = {
 };
 const ai = (Object.keys(icons) as (keyof typeof icons)[]).map((id) => ({
   id,
-  name: names[id][look === 'd' ? 1 : 0],
-  icon: look === 'd' ? undefined : icons[id],
+  name: names[id][look === 'e' ? 0 : 1],
+  icon: look === 'e' ? icons[id] : undefined,
 }));
 const groups = [
   { id: 'church', items: [church] },
@@ -49,7 +55,7 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
   <Fragment slot="offers">
     <Offers content={content}>
       <div class="offers-look group/motion" data-look={look} data-show>
-        <h2>{heading}</h2>
+        {copy ? <div class="head"><h2>{heading}</h2><p>{copy.intro}</p></div> : <h2>{heading}</h2>}
         {
           groups.map(({ id, items }, i) => (
             <article class="offer" data-offer={id} style={`--i: ${i}`}>
@@ -86,20 +92,28 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
                     </Desk>
                   </div>
                 )}
-                {id === 'ai' && (
-                  <WorkApp content={content}>
-                    {look === 'e' ? (
-                      <Picker group="ai" items={ai} label={pick} />
-                    ) : (
-                      <div aria-hidden="true" class="icons">
-                        {Object.entries(icons).map(([name, path]) => <svg data-icon={name} viewBox="0 0 20 20"><path d={path} /></svg>)}
+                {id === 'ai' && look === 'e' && (
+                  <WorkApp content={content}><Picker group="ai" items={ai} label={pick} /></WorkApp>
+                )}
+                {id === 'ai' && look !== 'e' && (
+                  <div data-stage class="stack">
+                    {ai.map(({ id: example }) => look === 'f' ? (
+                      <div data-scene={example} data-sweep class="scene">
+                        <div data-wipe class="room" data-room="ai"><AiExample id={example} content={content} /></div>
+                        <i data-seam aria-hidden="true"></i>
                       </div>
-                    )}
-                  </WorkApp>
+                    ) : (
+                      <WorkApp content={content} only={example}>
+                        <div aria-hidden="true" class="icons">
+                          {Object.entries(icons).map(([name, path]) => <svg data-on={name === example || undefined} viewBox="0 0 20 20"><path d={path} /></svg>)}
+                        </div>
+                      </WorkApp>
+                    ))}
+                  </div>
                 )}
                 <MotionButton labels={motion} class="pause" />
               </div>
-              {(look === 'd' || id !== 'ai') && <Picker group={id} items={items} label={id === 'ai' ? pick : offers[i].title} />}
+              {(look !== 'e' || id !== 'ai') && <Picker group={id} items={items} label={id === 'ai' ? pick : offers[i].title} />}
             </article>
           ))
         }
@@ -107,7 +121,7 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
     </Offers>
     <nav aria-label="Prototype versions" class="fixed top-2.5 left-[calc(var(--spacing-gutter)+84px)] z-50 flex text-[14px] font-semibold text-[#ece9e4]">
       {
-        (['d', 'e'] as const).map((key) => (
+        (['d', 'e', 'f'] as const).map((key) => (
           <a
             class="grid size-9 place-items-center rounded-[10px] no-underline hover:bg-white/10 aria-[current=page]:bg-[#ece9e4] aria-[current=page]:text-[#141414]"
             href={`${base}/${key}#offers`}

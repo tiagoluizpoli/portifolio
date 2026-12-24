@@ -1,0 +1,24 @@
+---
+// One of the AI offer's examples by its id.
+import type { ExamplesContent, OffersContent } from '../../content/types';
+import ChartExample from '../chart-example.astro';
+import DocumentExample from '../document-example.astro';
+import ReplyExample from '../reply-example.astro';
+import TasksExample from '../tasks-example.astro';
+
+interface Props {
+  id: keyof ExamplesContent['names'];
+  content: OffersContent;
+}
+
+const { id, content } = Astro.props;
+const { card, examples } = content;
+const { reply, tasks, chart } = examples;
+---
+
+<div data-example={id}>
+  {id === 'reply' && <ReplyExample reply={reply} />}
+  {id === 'tasks' && <TasksExample tasks={tasks} />}
+  {id === 'chart' && <ChartExample chart={chart} />}
+  {id === 'document' && <DocumentExample card={card} />}
+</div>

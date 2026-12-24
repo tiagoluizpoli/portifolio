@@ -286,12 +286,17 @@ const part = (scene: Element, ghost: HTMLElement) =>
   scene.querySelector(`[data-part="${ghost.dataset.ghost}"]`) ?? scene.querySelector('[data-part="2"]')!;
 
 export interface ExamplesPlayer extends Player {
-  /** Goes to a scene from its start; `morph` turns the one before into it. */
-  start(scene: number, morph?: boolean): void;
+  /** Goes to a scene from its start. */
+  start(scene: number): void;
+  /** The scene it is at, or the one at `index`. */
+  scene(index?: number): HTMLElement;
 }
 
+/** Carries the visitor from one whole picture (`data-sweep`) to another; `begin` starts the new one. */
+export type Turn = (leaving: HTMLElement, arriving: HTMLElement, begin: () => void) => void;
+
 /** `onEnd` takes over after the last scene, instead of the first one following it. */
-export function examplesPlayer(root: HTMLElement, onEnd?: () => void): ExamplesPlayer {
+export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Turn): ExamplesPlayer {
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
   const scenes = [...stage.querySelectorAll<HTMLElement>('[data-scene]')];
   const ghosts = [...stage.querySelectorAll<HTMLElement>('[data-ghost]')];
@@ -321,15 +326,16 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void): ExamplesP
   };
 
   /** Shows a scene: finished and still, or playing from its start, with the boxes coming from the one before. */
-  const show = (next: number, moving: boolean, turn = true) => {
+  const show = (next: number, moving: boolean) => {
     const leaving = scenes[current];
     const arriving = scenes[next];
-    const morph = moving && turn && leaving !== arriving;
+    const whole = arriving.matches('[data-sweep]');
+    const morph = leaving !== arriving && (moving || whole);
     // A visitor can jump while the boxes are still on their way: they go on from where they are.
     const starts = morph
       ? ghosts.map((ghost) => look(getComputedStyle(ghost).opacity === '1' ? ghost : part(leaving, ghost)))
       : [];
-    // The old scene stays as it was while it fades out.
+    // The old scene stays as it was while it leaves.
     const kept = morph ? animations.filter(({ effect }) => leaving.contains((effect as KeyframeEffect).target)) : [];
     for (const animation of kept) animation.pause();
     for (const animation of [...animations, ...frozen]) if (!kept.includes(animation)) animation.cancel();
@@ -368,10 +374,7 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void): ExamplesP
     }
     frames((selector) => arriving.querySelector<HTMLElement>(selector)!, add);
 
-    if (morph && arriving.matches('[data-sweep]')) {
-      for (const [element, steps] of sweep(arriving)) animate(element, steps, SWEEP);
-      animate(leaving, [[0, { visibility: 'visible' }]], SWEEP);
-    } else if (morph) {
+    if (morph && !whole) {
       const bare: Frames = [[0, { backgroundColor: 'transparent', boxShadow: 'none' }]];
       ghosts.forEach((ghost, i) => {
         animate(
@@ -397,23 +400,31 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void): ExamplesP
     if (!running) for (const animation of animations) animation.pause();
   };
 
+  /** Goes to a scene as a visitor sees it. */
+  const go = (next: number) => {
+    radios[next].checked = true;
+    if (turn) turn(scenes[current], scenes[next], () => show(next, running));
+    else show(next, running);
+  };
+
   /** The still under a video shows for as long as the browser refuses to play it. */
   const film = () =>
     scenes[current]
       .querySelector('video')
       ?.play()
       .catch(() => {});
-  const advance = () => (onEnd && current === scenes.length - 1 ? onEnd() : show((current + 1) % scenes.length, true));
+  const advance = () => (onEnd && current === scenes.length - 1 ? onEnd() : go((current + 1) % scenes.length));
   const ended = () => animations[0]?.playState === 'finished';
 
-  picker.addEventListener('change', (event) => show(radios.indexOf(event.target as HTMLInputElement), running));
+  picker.addEventListener('change', (event) => go(radios.indexOf(event.target as HTMLInputElement)));
   picker.addEventListener('focusout', (event) => {
     if (running && ended() && !picker.contains(event.relatedTarget as Node | null)) advance();
   });
 
   return {
     load: () => show(current, true),
-    start: (scene, morph) => show(scene, running, morph),
+    start: (scene) => show(scene, running),
+    scene: (index = current) => scenes[index],
     play() {
       running = true;
       film();

@@ -34,12 +34,13 @@
 
 /* A room: a wall lit from above in the picture's own colours, and the table the devices stand on. */
 .offers-look {
+  /* Each a layer of its own, or a picture's devices would lie over the one that crosses it. */
   .set {
-    @apply relative overflow-hidden text-white;
+    @apply relative isolate overflow-hidden text-white;
     container-type: size;
   }
   .scene {
-    @apply overflow-hidden;
+    @apply isolate overflow-hidden;
   }
   .room {
     --wall: #56666f;
@@ -158,8 +159,11 @@
   .icons {
     @apply grid gap-1.5 p-2;
     svg {
-      @apply size-8 rounded-[8px] p-2;
+      @apply size-8 rounded-[8px] p-2 data-on:bg-white/14 data-on:text-white;
     }
+  }
+  [data-example] {
+    @apply h-full;
   }
   .main {
     @apply grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)];
@@ -170,14 +174,12 @@
       @apply invisible col-start-1 row-start-1;
     }
   }
-  .offer:has([value="reply"]:checked) :is([data-title="reply"], [data-icon="reply"]),
-  .offer:has([value="tasks"]:checked) :is([data-title="tasks"], [data-icon="tasks"]),
-  .offer:has([value="chart"]:checked) :is([data-title="chart"], [data-icon="chart"]),
-  .offer:has([value="document"]:checked) :is([data-title="document"], [data-icon="document"]) {
+  .offer:has([value="reply"]:checked) [data-title="reply"],
+  .offer:has([value="tasks"]:checked) [data-title="tasks"],
+  .offer:has([value="chart"]:checked) [data-title="chart"],
+  .offer:has([value="document"]:checked) [data-title="document"],
+  [data-title="own"] {
     visibility: inherit;
-    &:is(svg) {
-      @apply bg-white/14 text-white;
-    }
   }
   .bar,
   .icons,
@@ -190,10 +192,10 @@
       @apply p-4;
     }
     /* What came in on the left, what AI makes of it on the right, both the window's full height. */
-    [data-scene] > div:not([data-wipe]) {
+    [data-example] > div {
       @apply grid h-full grid-cols-[minmax(0,0.88fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-3;
     }
-    [data-scene="reply"] > div {
+    [data-example="reply"] > div {
       @apply grid-rows-[auto_minmax(0,1fr)]!;
       [data-part="source"] {
         @apply w-auto;
@@ -211,10 +213,10 @@
         @apply content-center;
       }
     }
-    [data-scene="chart"] > div {
+    [data-example="chart"] > div {
       @apply grid-cols-[minmax(0,1fr)]! grid-rows-[auto_minmax(0,1fr)]!;
     }
-    [data-scene="document"] > div {
+    [data-example="document"] > div {
       @apply grid-cols-[minmax(0,1fr)_minmax(0,1fr)]!;
       > :first-child {
         @apply w-full self-center;
