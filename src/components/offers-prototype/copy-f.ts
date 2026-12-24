@@ -1,8 +1,9 @@
 // PROTOTYPE, throw away: layout F's own text, so the page's stays as it is.
 import type { Lang } from '../../content';
-import type { ExamplesContent, OffersContent } from '../../content/types';
+import type { OffersContent } from '../../content/types';
 
-type Names = Record<'book' | 'orders' | 'site' | 'shop', string>;
+/** What each example is called on its chip. */
+type Chips = Record<'book' | 'orders' | 'site' | 'shop' | 'reply' | 'tasks' | 'chart' | 'document', string>;
 type Priced = [name: string, price: string];
 
 /** The invented businesses, and what the AI scenes add to the examples' own text. */
@@ -60,8 +61,7 @@ export interface SceneCopy {
 
 interface Copy extends Pick<OffersContent, 'heading' | 'offers'> {
   intro: string;
-  examples: Names;
-  names: ExamplesContent['names'];
+  chips: Chips;
   scenes: SceneCopy;
 }
 
@@ -83,17 +83,15 @@ export const copyF: Record<Lang, Copy> = {
         text: 'These are examples of what I can set up, connected to the systems you already use: drafting replies, turning a meeting into tasks, asking about your numbers and reading documents.',
       },
     ],
-    examples: {
-      book: 'Take bookings online',
-      orders: 'Follow every order',
-      site: 'Put your business online',
-      shop: 'Sell on your site',
-    },
-    names: {
-      reply: ['Customers', 'Answer a customer'],
-      tasks: ['Meetings', 'Turn a meeting into tasks'],
-      chart: ['Numbers', 'Ask about your sales'],
-      document: ['Documents', 'Fill in a form from an ID'],
+    chips: {
+      book: 'Bookings',
+      orders: 'Orders',
+      site: 'Business site',
+      shop: 'Online shop',
+      reply: 'Customer replies',
+      tasks: 'Meeting tasks',
+      chart: 'Sales questions',
+      document: 'Forms from an ID',
     },
     scenes: {
       book: {
@@ -178,17 +176,15 @@ export const copyF: Record<Lang, Copy> = {
         text: 'São exemplos do que eu posso montar junto com os sistemas que você já usa: responder clientes, tirar as tarefas de uma reunião, perguntar sobre os números e ler documentos.',
       },
     ],
-    examples: {
-      book: 'Receber agendamentos pelo site',
-      orders: 'Acompanhar cada pedido',
-      site: 'Colocar sua empresa na internet',
-      shop: 'Vender pelo site',
-    },
-    names: {
-      reply: ['Clientes', 'Responder um cliente'],
-      tasks: ['Reuniões', 'Transformar reunião em tarefas'],
-      chart: ['Números', 'Perguntar sobre as vendas'],
-      document: ['Documentos', 'Preencher cadastro pelo RG'],
+    chips: {
+      book: 'Agendamentos',
+      orders: 'Pedidos',
+      site: 'Site da empresa',
+      shop: 'Loja virtual',
+      reply: 'Atendimento',
+      tasks: 'Reuniões',
+      chart: 'Vendas',
+      document: 'Cadastros',
     },
     scenes: {
       book: {

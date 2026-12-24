@@ -171,9 +171,9 @@
     }
   }
 
-  /* Every example is a button; the one on screen is filled, and its fill shows how far it has played. */
+  /* Every example is a chip; the one on screen is filled, and its fill shows how far it has played. */
   .picker label {
-    @apply isolate min-h-11 overflow-hidden rounded-[10px] bg-ink/7 px-3.5 py-1.5 text-[15px] leading-tight text-ink hover:bg-ink/14 active:bg-ink/20 has-checked:transition-none has-focus-visible:outline-ink;
+    @apply isolate min-h-11 overflow-hidden rounded-full bg-ink/7 px-4 py-1.5 text-[15px] leading-tight whitespace-nowrap text-ink hover:bg-ink/14 active:bg-ink/20 has-checked:transition-none has-focus-visible:rounded-full has-focus-visible:outline-ink;
   }
   .line {
     @apply inset-0 -z-1 hidden h-auto rounded-none bg-transparent;
@@ -189,7 +189,7 @@
     container-type: size;
   }
   .offers-look[data-look="f"] {
-    --list: clamp(250px, 18.4vw, 380px);
+    --list: clamp(262px, 20vw, 410px);
     --between: clamp(28px, 2.1vw, 48px);
     --head: clamp(84px, 14.5svh, 160px);
     --foot: clamp(24px, 3.5svh, 48px);
@@ -214,6 +214,9 @@
     .head {
       /* The words stay above the picture that is crossing, which is at 1. */
       @apply z-2 col-span-full row-start-1 mr-13 flex items-center justify-between gap-10 self-center;
+      h2 {
+        @apply whitespace-nowrap;
+      }
     }
     .offer,
     .words {
@@ -239,13 +242,13 @@
     }
     /* All from the picture's height, so the list starts and ends with it. */
     .offer > .picker {
-      @apply grid;
-      gap: calc(var(--u) * 0.01);
-      margin: calc(var(--u) * 0.018) 0 calc(var(--u) * 0.0475);
+      @apply flex flex-wrap;
+      gap: calc(var(--u) * 0.016);
+      margin: calc(var(--u) * 0.022) 0 calc(var(--u) * 0.06);
       label {
-        @apply py-0;
-        font-size: max(15px, var(--u) * 0.034);
-        min-height: calc(var(--u) * 0.0795);
+        @apply px-[0.9em] py-0;
+        font-size: clamp(14px, var(--u) * 0.029, 19px);
+        min-height: max(30px, var(--u) * 0.073);
       }
     }
     .offer:has([name="offer"]:checked) > .picker label:has(:checked) {
