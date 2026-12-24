@@ -4,15 +4,13 @@
 // show.ts, and differ in d.css, e.css and f.css. To remove: this folder, both prototype-offers pages, and the slots in
 // offers.astro and home-page.astro.
 import { type Lang, languages } from '../../content';
-import ChurchBoard from '../church-board.astro';
 import HomePage from '../home-page.astro';
 import MotionButton from '../motion-button.astro';
-import OfferVideo from '../offer-video.astro';
 import Offers from '../offers.astro';
+import ProjectDesk from '../project-showcase/project-desk.astro';
 import AiExample from './ai-example.astro';
 import ChartScene from './chart-scene.astro';
 import { copyF } from './copy-f';
-import Desk from './desk.astro';
 import Picker from './picker.astro';
 import ReplyScene from './reply-scene.astro';
 import TasksScene from './tasks-scene.astro';
@@ -31,7 +29,7 @@ const { lang, look } = Astro.props;
 const { offers: original, work } = languages[lang].content;
 const copy = look === 'f' ? copyF[lang] : undefined;
 const content = copy ? { ...original, ...copy, examples: { ...original.examples, names: copy.names } } : original;
-const { heading, offers, alts, motion, examples } = content;
+const { heading, offers, motion, examples } = content;
 const [church, csti, graziago] = work.projects;
 const { names, pick } = examples;
 const icons = {
@@ -50,7 +48,6 @@ const groups = [
   { id: 'sites', items: [csti, graziago] },
   { id: 'ai', items: ai },
 ];
-const picture = { loading: 'lazy', decoding: 'async' } as const;
 const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
 ---
 
@@ -72,29 +69,8 @@ const base = `${lang === 'pt' ? '/pt' : ''}/prototype-offers`;
                 <div class="text"><p>{offers[i].text}</p></div>
               </div>
               <div class="set" data-set>
-                {id === 'church' && (
-                  <div data-stage class="stack">
-                    <Desk id="church">
-                      <ChurchBoard slot="desktop" alt={alts.board} />
-                      <Fragment slot="phone">
-                        <img data-first src="/images/church-phone.webp" width="780" height="1688" alt={alts.phone} {...picture} />
-                        <div data-second class="absolute inset-0 translate-x-full"><img src="/images/church-phone-schedule.webp" width="780" height="1688" alt="" {...picture} /></div>
-                      </Fragment>
-                    </Desk>
-                  </div>
-                )}
-                {id === 'sites' && (
-                  <div data-stage class="stack">
-                    <Desk id="csti">
-                      <OfferVideo slot="desktop" alt={alts.csti} />
-                      <img slot="phone" data-scroll src="/images/csti-phone.webp" width="640" height="2380" alt="" {...picture} />
-                    </Desk>
-                    <Desk id="graziago">
-                      <img slot="desktop" data-scroll src="/images/graziago-page.webp" width="1600" height="1672" alt={graziago.imageAlt} {...picture} />
-                      <img slot="phone" src="/images/graziago-phone.webp" width="640" height="1386" alt="" {...picture} />
-                    </Desk>
-                  </div>
-                )}
+                {id === 'church' && <div data-stage class="stack"><ProjectDesk project="church" lang={lang} /></div>}
+                {id === 'sites' && <div data-stage class="stack"><ProjectDesk project="csti" lang={lang} /><ProjectDesk project="graziago" lang={lang} /></div>}
                 {id === 'ai' && look === 'e' && (
                   <WorkApp content={content}><Picker group="ai" items={ai} label={pick} /></WorkApp>
                 )}

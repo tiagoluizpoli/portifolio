@@ -1,0 +1,18 @@
+---
+// PROTOTYPE: the project showcase on its own, until the Work section uses it. Not built for the live site.
+import Layout from '../../components/layout.astro';
+import ProjectShowcase from '../../components/project-showcase/project-showcase.astro';
+import { isNoindex } from '../../site';
+
+export function getStaticPaths() {
+  if (!isNoindex(import.meta.env.SITE)) return [];
+  return [{ params: { page: undefined } }];
+}
+---
+
+<Layout htmlLang="en" title="Project showcase">
+  <main>
+    <h1 class="sr-only">Project showcase</h1>
+    <ProjectShowcase lang="en" />
+  </main>
+</Layout>

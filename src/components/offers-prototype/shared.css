@@ -1,4 +1,4 @@
-/* PROTOTYPE, throw away: the rooms, devices and work app that both layouts share, and their stacked phone form. */
+/* PROTOTYPE, throw away: the work app that both layouts share, and their stacked phone form. */
 @reference "../../styles/global.css";
 
 /* Only the checked example of an offer shows; finished, so every one can be reached without JavaScript or motion. */
@@ -32,118 +32,13 @@
   }
 }
 
-/* A room: a wall lit from above in the picture's own colours, and the table the devices stand on. */
+/* The work app: a sidebar, a bar with the section's name, and the section, which grows by zoom with the window. */
 .offers-look {
-  /* Each a layer of its own, or a picture's devices would lie over the one that crosses it. */
-  .set {
-    @apply relative isolate overflow-hidden text-white;
-    container-type: size;
-  }
-  .scene {
-    @apply isolate overflow-hidden;
-  }
-  .room {
-    --wall: #56666f;
-    --deep: #232d33;
-    --table: #2d393f;
-    @apply relative grid size-full place-items-center;
-    background: radial-gradient(90% 80% at 50% 0%, var(--wall), transparent) no-repeat,
-      linear-gradient(var(--deep), var(--deep));
-    &::before {
-      content: "";
-      @apply absolute inset-x-0 bottom-0 h-(--table-h);
-      background: radial-gradient(
-        70% 120% at 50% 0%,
-        color-mix(in oklab, var(--table), white 9%),
-        var(--table) 60%,
-        color-mix(in oklab, var(--table), black 22%)
-      );
-    }
-  }
-  [data-scene="csti"] .room {
-    --wall: #4d5a6b;
-    --deep: #1c2430;
-    --table: #2a323d;
-  }
-  [data-scene="graziago"] .room {
-    --wall: #6b877f;
-    --deep: #29423d;
-    --table: #35504a;
-  }
   .room[data-room="ai"] {
     --wall: #8b969a;
     --deep: #424c51;
     --table: #4d585d;
   }
-  [data-seam] {
-    @apply pointer-events-none absolute inset-y-0 right-0 z-2 w-[14%] border-r-2 border-white/70 bg-linear-to-l from-white/25 to-transparent opacity-0;
-  }
-}
-
-/* The devices, sized by --u, the desktop screen's height. */
-.offers-look {
-  .devices {
-    @apply relative z-1 h-[calc(var(--u)*var(--tall))] w-(--w);
-    --w: calc(var(--u) * (1.6 + var(--tall) * 0.462 - var(--lap)));
-  }
-  .device {
-    @apply absolute;
-    /* The screen's light on the table, and the device's shadow under it. */
-    &::before,
-    &::after {
-      content: "";
-      @apply absolute top-full;
-    }
-    &::before {
-      @apply inset-x-[2%] h-[9%];
-      background: linear-gradient(var(--shine), transparent);
-      filter: blur(10px);
-      opacity: 0.5;
-    }
-    &::after {
-      @apply inset-x-0 -mt-[3px] h-[10px] rounded-[50%] bg-black/70 blur-[6px];
-    }
-  }
-  .glass {
-    @apply relative size-full overflow-hidden bg-[#0b0c0d];
-    border: var(--edge) solid #101214;
-    img {
-      @apply block w-full;
-    }
-    [data-board],
-    [data-clip] {
-      @apply h-full rounded-none;
-    }
-  }
-  .desktop {
-    --edge: calc(var(--u) * 0.013);
-    @apply bottom-[calc(var(--u)*0.05)] h-(--u) w-[calc(var(--u)*1.6)];
-    .glass {
-      @apply rounded-[calc(var(--u)*0.028)];
-      box-shadow: 0 0 0 1px #ffffff2e, 0 30px 60px -24px #000c, 0 10px 24px -10px #0008;
-    }
-  }
-  .phone {
-    --edge: calc(var(--u) * 0.016);
-    @apply bottom-0 h-[calc(var(--u)*var(--tall))] w-[calc(var(--u)*var(--tall)*0.462)];
-    .glass {
-      @apply rounded-[calc(var(--u)*0.075)];
-      box-shadow: 0 0 0 1px #ffffff47, 0 34px 60px -20px #000d, 0 8px 26px -4px #0009;
-    }
-  }
-  [data-scene="church"] .device {
-    --shine: #7f9aa8;
-  }
-  [data-scene="csti"] .device {
-    --shine: #a87f5c;
-  }
-  [data-scene="graziago"] .device {
-    --shine: #efe8d8;
-  }
-}
-
-/* The work app: a sidebar, a bar with the section's name, and the section, which grows by zoom with the window. */
-.offers-look {
   .app {
     @apply relative z-1 grid overflow-hidden rounded-[14px] bg-[#e9e8e4] text-[#1a1917];
     box-shadow: 0 0 0 1px #ffffff40, 0 40px 80px -28px #000c, 0 12px 30px -12px #0008;

@@ -1,0 +1,64 @@
+/* The showcase's own layout: the two screens side by side, or overlapping on a phone, on a light surface. */
+@reference "../../styles/global.css";
+
+.project-showcase {
+  .set {
+    --lap: -0.03;
+    --tall: 1.22;
+    --u: min((100vw - 2 * var(--spacing-gutter)) / 2.2, (100svh - 220px) / var(--tall));
+    container-type: normal;
+  }
+  .scene {
+    @apply invisible relative col-start-1 row-start-1;
+  }
+  &:has([value="church"]:checked) [data-scene="church"],
+  &:has([value="csti"]:checked) [data-scene="csti"],
+  &:has([value="graziago"]:checked) [data-scene="graziago"] {
+    visibility: inherit;
+  }
+  /* The surface, lit from above the screens. */
+  .room {
+    --wall: #e2e8e8;
+    --deep: #bccacb;
+    @apply px-gutter pt-10 pb-16;
+    background: radial-gradient(75% 95% at 68% 0%, var(--wall), transparent), var(--deep);
+    &::before {
+      content: none;
+    }
+  }
+  [data-scene="csti"] .room {
+    --wall: #e2e4e6;
+    --deep: #bdc2c8;
+  }
+  [data-scene="graziago"] .room {
+    --wall: #e0e7df;
+    --deep: #b9c8bc;
+  }
+  [data-seam] {
+    @apply w-[10%] border-white from-white/50;
+  }
+  .device::before,
+  .device::after {
+    content: none;
+  }
+  .glass {
+    box-shadow: 0 0 0 1px #0003, 0 2px 4px #0003, 0 26px 44px -18px #0009;
+  }
+  .desktop {
+    @apply top-0 bottom-auto;
+  }
+  .phone {
+    @apply right-0;
+  }
+}
+
+@media (width < 600px) {
+  .project-showcase {
+    .set {
+      --u: calc((100vw - 2 * var(--spacing-gutter)) / 1.6);
+    }
+    .devices {
+      @apply h-[calc(var(--u)*2.12)] w-full;
+    }
+  }
+}

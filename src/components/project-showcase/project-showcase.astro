@@ -1,0 +1,53 @@
+---
+// The three real projects, each moving on a desktop screen and a phone together, with a light that crosses from one to
+// the next. Kept ready for the Work section; for now only the pages at /prototype-projects show it.
+//
+// To use it in Work: put <ProjectShowcase lang={lang} /> in work.astro, from edge to edge (outside the section's
+// `px-gutter`), then delete src/pages/prototype-projects and src/pages/pt/prototype-projects. It brings its own names
+// to choose from, pause button and script, and sizes itself to its width and the window's height.
+//
+// - project-desk.astro: one project's two screens. The pictures are in public/images, CSTI's film in public/videos.
+// - devices.css: the screens, their shadows and the surface under them. Needs --u, --tall and --lap set around it.
+// - project-showcase.css: this layout and each project's colours.
+// - scenes.ts: what moves on the screens (Church's schedule fills, pages scroll) and when.
+// - crossing.ts: the left-to-right crossing. The offers prototype uses it too.
+// - run.ts: plays them one after the other while on screen, with src/examples-player.ts.
+import { type Lang, languages } from '../../content';
+import MotionButton from '../motion-button.astro';
+import ProjectDesk from './project-desk.astro';
+import './project-showcase.css';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { work, offers } = languages[lang].content;
+const { heading, projects } = work;
+---
+
+<div class="project-showcase band-stone group/motion" data-projects>
+  <div class="px-gutter py-4 flex items-center justify-between gap-4">
+    <div role="radiogroup" aria-label={heading} class="flex flex-wrap gap-2">
+      {
+        projects.map(({ id, name }, i) => (
+          <label class="relative isolate flex min-h-11 cursor-pointer items-center overflow-hidden rounded-[10px] bg-ink/7 px-3.5 text-[15px] leading-tight font-medium hover:bg-ink/14 has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+            <input type="radio" name="project" value={id} checked={i === 0} class="peer sr-only" />
+            {name}
+            <i aria-hidden="true" class="absolute inset-0 -z-1 hidden peer-checked:block"><i data-clock class="absolute inset-0 origin-left bg-white/14"></i></i>
+          </label>
+        ))
+      }
+    </div>
+    <MotionButton labels={offers.motion} class="size-11 shrink-0 bg-ink/10 text-ink hover:bg-ink/20" />
+  </div>
+  <div class="set" data-set>
+    <div data-stage class="grid size-full">
+      {projects.map(({ id }) => <ProjectDesk project={id} lang={lang} />)}
+    </div>
+  </div>
+</div>
+
+<script>
+  import './run';
+</script>

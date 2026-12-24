@@ -1,0 +1,46 @@
+---
+// One project on its desk: the same product on a desktop screen and a phone, in a room lit in its own colours.
+import { type Lang, languages } from '../../content';
+import type { WorkProjectId } from '../../content/types';
+import ChurchBoard from '../church-board.astro';
+import OfferVideo from '../offer-video.astro';
+import './devices.css';
+
+interface Props {
+  project: WorkProjectId;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const { offers, work } = languages[lang].content;
+const { alts } = offers;
+const { imageAlt } = work.projects.find(({ id }) => id === project)!;
+const picture = { loading: 'lazy', decoding: 'async' } as const;
+---
+
+<div data-scene={project} data-sweep class="scene">
+  <div data-wipe class="room">
+    <div class="devices">
+      <div class="device desktop">
+        <div class="glass">
+          {project === 'church' && <ChurchBoard alt={alts.board} />}
+          {project === 'csti' && <OfferVideo alt={alts.csti} />}
+          {project === 'graziago' && <img data-scroll src="/images/graziago-page.webp" width="1600" height="1672" alt={imageAlt} {...picture} />}
+        </div>
+      </div>
+      <div class="device phone">
+        <div class="glass">
+          {project === 'church' && (
+            <>
+              <img data-first src="/images/church-phone.webp" width="780" height="1688" alt={alts.phone} {...picture} />
+              <div data-second class="absolute inset-0 translate-x-full"><img src="/images/church-phone-schedule.webp" width="780" height="1688" alt="" {...picture} /></div>
+            </>
+          )}
+          {project === 'csti' && <img data-scroll src="/images/csti-phone.webp" width="640" height="2380" alt="" {...picture} />}
+          {project === 'graziago' && <img src="/images/graziago-phone.webp" width="640" height="1386" alt="" {...picture} />}
+        </div>
+      </div>
+    </div>
+  </div>
+  <i data-seam aria-hidden="true"></i>
+</div>
