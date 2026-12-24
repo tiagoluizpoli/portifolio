@@ -15,6 +15,7 @@
   --color-skin: #d9b08f;
   --color-mark: #ece9e4;
   --color-bad: #ef5b50;
+  --color-good: #8fc9a3;
   --spacing-gutter: clamp(20px, 4.2vw, 72px);
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
   /* A section band: `px-gutter py-room`, with `mb-room-title` under its h2. */

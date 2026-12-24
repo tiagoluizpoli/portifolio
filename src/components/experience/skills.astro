@@ -1,0 +1,80 @@
+---
+// The skills and education under the open timeline, in blocks like its own. A skill used in the open job lies on
+// a light of that job's tone, as the phrase that names the job does (skills.ts). Words keep their places.
+import type { ExperienceContent } from '../../content/types';
+import { tools } from './career';
+
+interface Props {
+  content: ExperienceContent;
+}
+
+const { now, jobs, skills, education } = Astro.props.content;
+// `at` a company, but not at "Self-employed".
+const SELF = jobs.length - 1;
+const phrases = jobs.map(({ company }, job) => {
+  if (now === 'hoje') return job === SELF ? 'Usadas como autônomo' : `Usadas na ${company}`;
+  return job === SELF ? 'Used while self-employed' : `Used at ${company}`;
+});
+
+// How the first areas share the width: with these, their chips fill the same number of rows on a small laptop.
+const SHARES = [216, 222, 200];
+const groups = skills.lines.map(([area, list]) => {
+  const words = list.split(', ').map((name) => {
+    const used = tools.flatMap((names, job) => (names.includes(name) ? [job] : []));
+    return { name, used, where: used.map((job) => jobs[job].company).join(', ') };
+  });
+  return { area, words };
+});
+// The last two areas are short: on wide windows they share a column.
+const columns = [...groups.slice(0, -2).map((group) => [group]), groups.slice(-2)];
+---
+
+<div
+  data-skills
+  data-phrases={JSON.stringify(phrases)}
+  class="relative isolate mt-[clamp(14px,2.2svh,26px)] grid gap-x-5 gap-y-7 max-[999px]:scripted:-mx-2 max-[999px]:mt-7 max-[379px]:scripted:-mx-3 min-[1200px]:grid-cols-[minmax(0,1fr)_clamp(236px,20vw,340px)]"
+>
+  <div class="flex flex-col">
+    <div class="mb-1.5 flex items-center gap-2.5 leading-6 max-[999px]:scripted:px-2 max-[379px]:scripted:px-3">
+      <h3 class="relative z-2 text-[17px] leading-6">{skills.heading}</h3>
+      <p data-phrase class="relative px-2.5 text-[13px] leading-6 font-medium text-[#1d1b19] not-scripted:hidden not-data-lit:invisible">
+        <i data-light class="absolute inset-0 z-1 rounded-md bg-[#ddd6ca]"></i>
+        <span data-words class="relative z-2">{phrases[0]}</span>
+      </p>
+    </div>
+    <div class="flex flex-1 flex-col gap-2 text-[14px] [--chip:28px] min-[700px]:flex-row min-[700px]:max-[1199px]:flex-wrap min-[1200px]:gap-1.5 min-[1200px]:text-[12px] min-[1200px]:[--chip:22px] min-[1400px]:text-[13px] min-[1400px]:[--chip:24px] min-[1600px]:gap-2">
+      {columns.map((column, at) => (
+        <div
+          class:list={['contents min-[1200px]:flex min-[1200px]:flex-col min-[1200px]:gap-[inherit]', column.length > 1 ? 'min-[1200px]:w-[19.2em] min-[1600px]:w-[21.5em]' : 'min-[1200px]:flex-[var(--share)_1_0%]']}
+          style={`--share:${SHARES[at] ?? 0}`}
+        >
+          {column.map(({ area, words }, i) => (
+            <div role="group" aria-label={area} class:list={['rounded-[14px] bg-[#35312d] p-3.5 min-[700px]:max-[1199px]:flex-[1_1_40%] min-[1200px]:p-2.5 min-[1400px]:p-3', i === 0 ? 'min-[1200px]:flex-1' : 'min-[1200px]:flex min-[1200px]:items-center min-[1200px]:gap-3']}>
+              <p aria-hidden="true" class:list={['relative z-2 text-[16px] leading-5 font-semibold min-[1200px]:text-[14px] min-[1600px]:text-[15px]', i === 0 ? 'mb-2.5 min-[1200px]:mb-1.5 min-[1400px]:mb-2' : 'max-[1199px]:mb-2.5']}>{area}</p>
+              <div class="flex flex-wrap gap-2 min-[1200px]:gap-1.5 min-[1600px]:gap-2">
+                {words.map(({ name, used, where }) => (
+                  <button
+                    type="button"
+                    data-skill={used.join(' ')}
+                    class="group/skill relative h-(--chip) cursor-default rounded-md bg-[#46413b] px-2 leading-(--chip) font-medium whitespace-nowrap text-[#d3cec5] transition-colors duration-200 hover:bg-[#57514a] hover:text-ink data-lit:text-[#1d1b19] data-lit:delay-(--reach) min-[1600px]:px-2.5"
+                  >
+                    <i data-light class="absolute inset-0 z-1 rounded-md bg-[#ddd6ca] opacity-0 group-data-lit/skill:opacity-100"></i>
+                    <span class="relative z-2">{name}{where && <span class="sr-only">: {where}</span>}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="flex flex-col">
+    <h3 class="mb-1.5 text-[17px] leading-6 max-[999px]:scripted:px-2 max-[379px]:scripted:px-3">{education.heading}</h3>
+    <div class="flex flex-1 flex-col gap-2 min-[700px]:max-[1199px]:flex-row min-[1200px]:max-[1599px]:gap-1.5">
+      {education.lines.map((line) => (
+        <p class="flex-auto rounded-[14px] bg-[#35312d] p-3.5 text-[15px] min-[1200px]:max-[1599px]:px-3 min-[1200px]:max-[1599px]:py-2.5 leading-[1.4] text-pretty text-body min-[1200px]:max-[1399px]:text-[13px] min-[1400px]:max-[1599px]:text-[14px]">{line}</p>
+      ))}
+    </div>
+  </div>
+</div>

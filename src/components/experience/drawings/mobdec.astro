@@ -1,0 +1,169 @@
+---
+import { brackets, models, pieces, planes, spot } from './model';
+// Mobdec. Wireframe models queue for a converter, come out solid and furnish the corner of a room, seen through
+// a phone held up to it. At rest the room is furnished and the next pieces are on their way.
+import Model from './model.astro';
+
+// Models are smaller on the belt than in the room.
+const SMALL = 0.52;
+const STEP = 92;
+const all = Object.keys(models) as (keyof typeof models)[];
+const places = pieces.map((piece, i) => {
+  const { x, y } = spot(piece.at);
+  return { ...piece, i, x, y };
+});
+const at = (model: string) => places.find((piece) => piece.model === model)!;
+// On the wall, then from the far corner to the nearest piece.
+const standing = ['picture', 'lamp', 'sofa', 'plant', 'armchair', 'roll', 'table'].map(at);
+/** The shadow each one casts on the floor: half its width and depth, and how round it is. */
+const shadows: Record<string, [number, number, number]> = {
+  lamp: [19, 19, 19],
+  sofa: [67, 36, 10],
+  plant: [20, 20, 20],
+  armchair: [33, 36, 10],
+  table: [34, 34, 34],
+};
+const around = brackets(136, 70, 78);
+const RESTING = 'plant';
+// Taller boxes, as on phones, have the phone above the queue instead of beside it, and larger. `--over` is the height that
+// is left above the drawing's 340 units.
+const TALL =
+  '[@container(max-aspect-ratio:122/100)]:[--over:calc(tan(atan2(100cqh,100cqw))*544px-340px)] [@container(max-aspect-ratio:122/100)]:[--zoom:min(1.58,tan(atan2(var(--over)+142px,250px)))] [@container(max-aspect-ratio:122/100)]:[--high:calc(-306px-var(--over)+var(--zoom)*125px)] [@container(max-aspect-ratio:122/100)]:[--phone:calc(264px-var(--zoom)*165px)] [@container(max-aspect-ratio:122/100)]:[--machine:-46px]';
+const FRAME = '[transform:translate(var(--phone),var(--high))_scale(var(--zoom))]';
+const RUG = { x: -190, y: 83, width: 128, height: 82 };
+---
+
+<svg viewBox="0 0 544 340" preserveAspectRatio="xMidYMax meet" class={`absolute inset-0 size-full overflow-visible [--more:calc(var(--half)*1px-272px)] [--w:min(330px+var(--more)*.75,490px)] [--phone:calc(var(--half)*1px-var(--w)/2-9px-var(--more)*.09)] [--machine:calc(var(--phone)-var(--w)/2-62px-var(--more)*.08)] [--corner:calc(49px+(var(--w)-330px)*.15)] [--high:-175px] [--zoom:1] ${TALL}`}>
+  <defs>
+    {all.map((model) => <Model model={model} solid />)}
+    {pieces.map(({ model }) => <Model model={model} />)}
+    <clipPath id="mobdec-screen"><rect y="-116" height="232" rx="11" class="w-[calc(var(--w)-18px)] [x:calc(var(--w)/-2+9px)]"></rect></clipPath>
+    <radialGradient id="mobdec-glow">
+      <stop class="[stop-color:var(--color-ink)]" stop-opacity=".62"></stop>
+      <stop offset=".45" class="[stop-color:var(--color-ink)]" stop-opacity=".24"></stop>
+      <stop offset="1" class="[stop-color:var(--color-ink)]" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+  <g transform="translate(272 318)">
+    {/* The queue. What moves up is drawn behind the converter; its window shows it going on. */}
+    <g class="[transform:translate(calc(var(--half)*-1px+6px),-56px)] [--belt:calc(var(--machine)+var(--half)*1px-46px)]">
+      <path d="M20 8v48" class="stroke-[#57524c]" stroke-width="6"></path>
+      <path d="M0 8v48" class="[transform:translateX(calc(var(--belt)-26px))] stroke-[#57524c]" stroke-width="6"></path>
+      <rect height="13" rx="6.500" class="w-(--belt) fill-[#a8a39b]"></rect>
+      <g class="[clip-path:inset(-3px_calc(906px-var(--belt))_-3px_-3px)]"><path data-belt d="M8 6.500h900" class="stroke-[#57524c]" stroke-width="4.400" stroke-linecap="round" stroke-dasharray="0 11.500"></path></g>
+    </g>
+    <g class="[transform:translate(var(--machine),-56px)]">
+      <rect data-out x="-50" y="-50" width="100" height="100" fill="none"></rect>
+      {places.map(({ model, i }) => (
+        <g data-queue transform={`translate(${-STEP * (i + 1)} 0) scale(${SMALL})`}><use href={`#mobdec-${model}-wire`} /></g>
+      ))}
+    </g>
+    <g class="[transform:translate(var(--machine))]">
+      <path d="M-32-4v4M32-4v4" class="stroke-[#57524c]" stroke-width="13" stroke-linecap="round"></path>
+      <rect data-lid x="-30" y="-167" width="60" height="20" rx="7" class="fill-[#57524c]"></rect>
+      <rect x="-52" y="-157" width="104" height="153" rx="13" class="fill-[#8b867e]"></rect>
+      <rect x="-43" y="-148" width="86" height="105" rx="7" class="fill-[#141312]"></rect>
+      <svg x="-43" y="-148" width="86" height="105" viewBox="-43 -92 86 105">
+        <path d="M-43 0H43" class="stroke-[#57524c]" stroke-width="2"></path>
+        {places.map(({ model }) => (
+          <g data-inside class:list={[model !== RESTING && 'opacity-0']}>
+            <g transform={`scale(${SMALL})`}>
+              <use href={`#mobdec-${model}-wire`} />
+              <g data-converted class="[clip-path:inset(-2px_50%_-2px_-2px)]"><use href={`#mobdec-${model}`} /></g>
+            </g>
+          </g>
+        ))}
+        <path data-scan d="M0-86V7" class="stroke-good" stroke-width="2.500" stroke-linecap="round"></path>
+      </svg>
+      <rect x="-43" y="-31" width="86" height="8" rx="4" class="fill-[#57524c]"></rect>
+      <rect data-progress x="-43" y="-31" width="86" height="8" rx="4" class="fill-ink [clip-path:inset(0_50%_0_0_round_4px)]"></rect>
+    </g>
+
+    {/* The phone, its hand behind it, and on its screen the empty corner. */}
+    <svg x="-600" y="-900" width="1200" height="900" viewBox="-600 -900 1200 900">
+      <g class={FRAME}><g class="[transform:translate(calc(var(--w)/2-74px),125px)]">
+        <path d="M-10 60L-9 26C-12 12-24 6-24-12V-30H38V-8C38 8 31 14 30 26L31 60z" class="fill-[#b5b0a8]"></path>
+        <path d="M-17 500V37q0-7 7-7h42q7 0 7 7v463z" class="fill-[#7d786f]"></path>
+      </g></g>
+    </svg>
+    <g class={FRAME}>
+      <rect y="-125" height="250" rx="20" class="w-(--w) fill-ink [x:calc(var(--w)/-2)]"></rect>
+      <g clip-path="url(#mobdec-screen)">
+        <g transform="translate(0 24)"><g class="[transform:translateX(var(--corner))]">
+          <g transform={planes.back}>
+            <rect x="-560" y="-300" width="561" height="300" class="fill-[#5a554f]"></rect>
+            <rect x="-314" y="-158" width="84" height="100" rx="2" class="fill-[#8b867e]"></rect>
+            <path d="M-309-153h35v90h-35zM-270-153h35v90h-35z" class="fill-[#24221f]"></path>
+            <circle cx="-252" cy="-134" r="6.500" class="fill-body"></circle>
+            <rect x="-319" y="-59" width="94" height="6" rx="1" class="fill-[#a8a39b]"></rect>
+            <rect x="-560" y="-8" width="561" height="8" class="fill-[#7d786f]"></rect>
+          </g>
+          <g transform={planes.side}>
+            <rect y="-300" width="500" height="300" class="fill-[#46413c]"></rect>
+            <rect y="-8" width="500" height="8" class="fill-[#6b665f]"></rect>
+          </g>
+          <g transform={planes.floor}>
+            <rect x="-560" width="560" height="560" class="fill-[#393531]"></rect>
+            <path d={Array.from({ length: 14 }, (_, i) => `M-560 ${(i + 1) * 24}H0`).join('')} class="stroke-[#2d2a27]" stroke-width="1.500"></path>
+          </g>
+          <g data-glow>
+            <circle cx={at('lamp').x} cy={at('lamp').y - 108} r="150" fill="url(#mobdec-glow)"></circle>
+            <g transform={planes.floor}><circle cx={-60} cy={60} r="150" fill="url(#mobdec-glow)" opacity=".5"></circle></g>
+          </g>
+        </g></g>
+      </g>
+      <circle r="2.400" class="fill-[#57524c] [cx:calc(var(--w)/-2+4.500px)]"></circle>
+      <rect data-screen y="-116" height="232" fill="none" class="w-[calc(var(--w)-18px)] [x:calc(var(--w)/-2+9px)]"></rect>
+    </g>
+
+    <g class={FRAME}><g class="[transform:translate(var(--corner),24px)]">
+      <rect data-in x="-50" y="-50" width="100" height="100" fill="none"></rect>
+      <g data-rug-swept>
+        <g data-rug-wire class="opacity-0"><g transform={planes.floor}><g data-rug>
+          <rect {...RUG} rx="5" class="fill-[#1c1b19] stroke-ink" stroke-width="2"></rect>
+          <path d={`${Array.from({ length: 7 }, (_, i) => `M${RUG.x + (i + 1) * 16} ${RUG.y}v${RUG.height}`).join('')}${Array.from({ length: 4 }, (_, i) => `M${RUG.x} ${RUG.y + (i + 1) * 16.4}h${RUG.width}`).join('')}`} class="stroke-ink" stroke-width="1.400"></path>
+        </g></g></g>
+        <g data-rug-solid><g transform={planes.floor}><g data-rug>
+          <rect {...RUG} rx="5" class="fill-[#a8a39b]"></rect>
+          <rect x={RUG.x + 7} y={RUG.y + 7} width={RUG.width - 14} height={RUG.height - 14} rx="2" class="fill-none stroke-[#7d786f]" stroke-width="2.500"></rect>
+          <path d={Array.from({ length: 5 }, (_, i) => `M${RUG.x + 24 + i * 20} ${RUG.y + 41}l10-14 10 14-10 14z`).join('')} class="fill-[#8b867e]"></path>
+        </g></g></g>
+      </g>
+      {standing.map(({ model, i, x, y }) => (
+        <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
+          <g data-stand={model} class:list={[model === 'picture' && 'origin-[0px_-44px]']}>
+            {shadows[model] && (
+              <g transform={planes.floor}><rect data-shadow={i} x={-shadows[model][0]} y={-shadows[model][1]} width={shadows[model][0] * 2} height={shadows[model][1] * 2} rx={shadows[model][2]} class="fill-[#141312] opacity-45"></rect></g>
+            )}
+            {model === 'sofa' && <path data-picked d={around.behind} class="stroke-good opacity-0" stroke-width="2.600" stroke-linecap="round"></path>}
+            <g data-across={i}><g data-piece={i} class:list={[model === 'roll' && 'opacity-0']}>
+              <g data-wire={i} class="opacity-0"><use href={`#mobdec-${model}-wire`} /></g>
+              <g data-solid={i}>
+                <use href={`#mobdec-${model}`} />
+                {model === 'lamp' && <g data-lit><use href="#mobdec-lampLit" /></g>}
+              </g>
+            </g></g>
+            {model === 'sofa' && <path data-picked d={around.before} class="stroke-good opacity-0" stroke-width="2.600" stroke-linecap="round"></path>}
+          </g>
+        </g>
+      ))}
+    </g></g>
+
+    {/* The thumb over the phone's edge, a light that crosses its screen, and the hand that moves things on it. */}
+    <g class={FRAME}>
+      <g class="[transform:translate(calc(var(--w)/2-74px),125px)]"><path d="M27 2Q36-14 25-33" class="fill-none stroke-[#c9c4bc]" stroke-width="17" stroke-linecap="round"></path></g>
+      <path data-sweep d="M0-114V114" class="stroke-good opacity-0" stroke-width="3" stroke-linecap="round"></path>
+    </g>
+    <svg x="-600" y="-900" width="1200" height="900" viewBox="-600 -900 1200 900">
+      <g class={FRAME}><g class="[transform:translate(var(--corner),24px)]"><g data-reach class="opacity-0"><g data-touch>
+        {/* A left hand from behind: forearm and cuff, the folded thumb, the finger that points and the three folded ones. */}
+        <path d="M0 84L4 150h36l-3-66z" class="fill-[#c9c4bc]"></path>
+        <path d="M-6 500V134q0-7 7-7h42q7 0 7 7v366z" class="fill-[#8b867e]"></path>
+        <path d="M31 88Q41 76 33 60" class="fill-none stroke-[#b5b0a8]" stroke-width="13" stroke-linecap="round"></path>
+        <path d="M-18 60Q-18 44-4 44H20Q33 46 34 62 36 86 36 96H1Q-17 84-18 60" class="fill-[#c9c4bc]"></path>
+        <path d="M21 56Q17 30 5 6" class="fill-none stroke-[#c9c4bc]" stroke-width="12.500" stroke-linecap="round"></path>
+        {[[-13, 57], [-2, 52], [9, 49]].map(([x, y]) => <path d={`M${x} ${y}v13`} class="stroke-[#dedad3]" stroke-width="10.500" stroke-linecap="round"></path>)}
+      </g></g></g></g>
+    </svg>
+  </g>
+</svg>

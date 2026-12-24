@@ -1,0 +1,35 @@
+---
+// The one person every drawing uses. Its origin is the ground between the feet, it is 110 units tall and it
+// faces right; `flip` turns it round. `arm` and `fore` are the resting angles of the shoulder and the elbow.
+interface Props {
+  name?: string;
+  flip?: boolean;
+  dim?: boolean;
+  arm?: number;
+  fore?: number;
+}
+
+const { name, flip, dim, arm = 0, fore = 0 } = Astro.props;
+const shirt = dim ? 'fill-dim stroke-dim' : 'fill-ink stroke-ink';
+const sleeve = dim ? 'stroke-[#c9c4bc]' : 'stroke-[#b5b0a8]';
+const legs = dim ? 'stroke-[#6b665f]' : 'stroke-[#8b867e]';
+---
+
+<g data-person={name} transform={`scale(${flip ? -1.25 : 1.25} 1.25) translate(-21 -88)`}>
+  <g data-body class="origin-[21px_88px]">
+    <path data-leg d="M17 54L13 83.500h3" class={`origin-[17px_54px] fill-none ${legs}`} stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path data-leg d="M22 54l4 29.500h3" class={`origin-[22px_54px] fill-none ${legs}`} stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M18.500 22c7.500 0 10.500 4 10 10.500L27.500 55q-.200 3-3 3H13.500q-3 0-3-3l-.500-21c-.200-8 2.500-12 8.500-12" class={`stroke-none ${shirt}`}></path>
+    <circle data-head cx="21.500" cy="10" r="8.500" class="origin-[19px_22px] fill-ink"></circle>
+    <g data-swing class="origin-[19px_30px]">
+      <g data-arm class="origin-[19px_30px]" style={`rotate:${arm}deg`}>
+        <path d="M19 30v12" class={sleeve} stroke-width="6.500" stroke-linecap="round"></path>
+        <g data-fore class="origin-[19px_42px]" style={`rotate:${fore}deg`}>
+          <path d="M19 42v8" class={sleeve} stroke-width="6.500" stroke-linecap="round"></path>
+          <circle cx="19" cy="53" r="3.600" class="fill-ink"></circle>
+          <slot />
+        </g>
+      </g>
+    </g>
+  </g>
+</g>

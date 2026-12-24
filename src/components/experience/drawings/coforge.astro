@@ -1,0 +1,153 @@
+---
+// Coforge. An application whose pieces are swapped one switch at a time, old for new, while customers' requests
+// run through it and come out answered. Sizes in em: 1em is 10 units.
+interface Props {
+  portuguese: boolean;
+}
+
+const { portuguese } = Astro.props;
+const words = portuguese
+  ? { customers: 'Clientes', answered: 'Atendidos' }
+  : { customers: 'Customers', answered: 'Answered' };
+
+/** What a piece shows, the same in both looks: [kind, x, y, width, height] in a box of 124 by 44. */
+type Shape = ['field' | 'solid' | 'line' | 'main', number, number, number, number];
+const shapes: Record<string, Shape[]> = {
+  login: [
+    ['field', 1, 2, 84, 17],
+    ['solid', 8, 8, 34, 5],
+    ['field', 1, 25, 84, 17],
+    ['solid', 8, 31, 22, 5],
+    ['main', 94, 25, 29, 17],
+  ],
+  orders: [0, 1, 2].flatMap((row): Shape[] => [
+    ['solid', 1, 2 + row * 15, 11, 11],
+    ['line', 19, 5 + row * 15, [58, 44, 52][row], 5],
+    [row ? 'line' : 'main', 94, 4 + row * 15, 29, 7],
+  ]),
+  payments: [
+    ['field', 1, 2, 66, 40],
+    ['solid', 1, 10, 66, 8],
+    ['line', 8, 29, 26, 5],
+    ['line', 80, 6, 43, 5],
+    ['main', 80, 25, 43, 17],
+  ],
+  reports: [14, 24, 19, 31, 27, 40].map(
+    (height, i): Shape => [i === 5 ? 'main' : i % 2 ? 'solid' : 'line', 1 + i * 21, 42 - height, 16, height],
+  ),
+  messages: [
+    ['field', 1, 2, 72, 17],
+    ['line', 9, 8, 48, 5],
+    ['main', 45, 25, 78, 17],
+  ],
+  stock: [
+    ...[0, 1, 2].map((i): Shape => ['solid', 1 + i * 25, 24, 21, 18]),
+    ...[0, 1].map((i): Shape => ['field', 13 + i * 25, 2, 21, 18]),
+    ['main', 94, 25, 29, 17],
+  ],
+};
+const names = portuguese
+  ? {
+      login: 'Login',
+      orders: 'Pedidos',
+      payments: 'Pagamentos',
+      reports: 'Relatórios',
+      messages: 'Mensagens',
+      stock: 'Estoque',
+    }
+  : {
+      login: 'Login',
+      orders: 'Orders',
+      payments: 'Payments',
+      reports: 'Reports',
+      messages: 'Messages',
+      stock: 'Stock',
+    };
+// Whole pixels keep the second part exactly like the first. `swap` is the order. Small boxes leave the third column out, so the story also has to hold there.
+const pieces = [
+  { name: 'login', swap: 0, modern: true },
+  { name: 'orders', swap: 2, modern: true },
+  { name: 'payments', swap: 3, modern: true },
+  { name: 'reports', swap: 4, modern: false },
+  { name: 'messages', swap: 1, modern: true },
+  { name: 'stock', swap: 5, modern: false },
+] as const;
+// The second part of the application is off to the right, as the first one was at the start.
+const parts = [pieces, pieces.map((piece) => ({ ...piece, modern: false }))];
+
+const OLD = {
+  field: 'fill-[#d3cfc8] stroke-[#57524c]',
+  solid: 'fill-[#6b665f]',
+  line: 'fill-[#7a746c]',
+  main: 'fill-[#8b867e] stroke-[#383430]',
+};
+const NEW = { field: 'fill-[#d3cfc8]', solid: 'fill-[#6b665f]', line: 'fill-[#b5b0a8]', main: 'fill-good' };
+const COLUMNS = 3;
+const LANES = [0, 1];
+// Two requests every 15em, not evenly apart. The belt is as long as the widest box and one repeat more.
+const requests = Array.from({ length: 8 }, (_, i) => [i * 15 + 2, i * 15 + 8.6]).flat();
+const title = 'flex h-[3.2em] items-center whitespace-nowrap [&>span]:text-[length:max(12px,calc(var(--k)*15.5))]';
+const caption =
+  'absolute top-[.9em] grid h-[2.4em] items-center text-dim [&>span]:text-[length:max(12px,calc(var(--k)*13.5))] [@container_not_((width>=660px)_and_(height>=290px))]:hidden';
+const key = 'flex items-center gap-[.5em]';
+---
+
+<div class="absolute inset-x-0 bottom-0 h-[34em] text-[length:calc(var(--k)*10)] [--gap:round(.8em,1px)] [--row:round(13.4em,1px)] [--side:round(7.8em,1px)]">
+  <div class="absolute inset-x-(--side) top-[round(.6em,1px)] bottom-[2.2em] overflow-hidden rounded-t-[1.2em] rounded-b-[.4em] bg-[#141312]">
+    <div class="flex h-[round(2.8em,1px)] items-center gap-[.6em] px-[1.3em]">
+      {[0, 1, 2].map(() => <i class="size-[.8em] rounded-full bg-[#57524c]" />)}
+      <span class="ml-auto flex items-center gap-[1.4em] text-dim [@container_(width<400px)]:hidden">
+        <span class={key}><i class="size-[1em] border-[max(1px,.15em)] border-t-[#d3cfc8] border-r-[#57524c] border-b-[#57524c] border-l-[#d3cfc8] bg-[#a8a39b]" /><span class="text-[length:max(12px,calc(var(--k)*13))]">.NET Framework</span></span>
+        <span class={key}><i class="size-[1em] rounded-[.35em] bg-ink" /><span class="text-[length:max(12px,calc(var(--k)*13))]">.NET</span></span>
+      </span>
+    </div>
+    <div data-pan class="relative mx-(--gap)">
+      {parts.map((part, second) => (
+        <div class:list={['grid w-full auto-rows-(--row) grid-cols-[repeat(3,round(down,(100%-2*var(--gap))/3,1px))] gap-(--gap)', '[@container_not_((width>=660px)_and_(height>=290px))]:grid-cols-[repeat(2,round(down,(100%-var(--gap))/2,1px))]', second && 'absolute top-0 left-[calc(100%+var(--gap))]']}>
+          {part.map(({ name, swap, modern }, i) => (
+            <div data-piece={second ? undefined : swap} class:list={['relative', i % COLUMNS === 2 && '[@container_not_((width>=660px)_and_(height>=290px))]:hidden']}>
+              <span data-old class:list={['absolute inset-0 border-[max(2px,.3em)] border-t-[#d3cfc8] border-r-[#57524c] border-b-[#57524c] border-l-[#d3cfc8] bg-[#a8a39b]', modern && '[clip-path:inset(0_0_0_100%)]']}>
+                <span class={`${title} mx-[.2em] mt-[.2em] bg-[#57524c] px-[.6em] text-ink`}><span>{names[name]}</span></span>
+              </span>
+              <span data-new class:list={['absolute inset-0 rounded-[1.2em] bg-ink text-[#1a1917]', !modern && '[clip-path:inset(0_100%_0_0)]']}>
+                <span class={`${title} mt-[.5em] px-[1.1em] font-bold`}><span>{names[name]}</span></span>
+              </span>
+              {[OLD, NEW].map((look, isNew) => (
+                <svg data-old={isNew ? undefined : ''} data-new={isNew ? '' : undefined} viewBox="0 0 124 44" class:list={['absolute top-[4.4em] left-[1.1em] h-[4.4em] w-[12.4em]', isNew ? !modern && '[clip-path:inset(0_100%_0_0)]' : modern && '[clip-path:inset(0_0_0_100%)]']}>
+                  {shapes[name].map(([kind, x, y, width, height]) => <rect {...{ x, y, width, height }} rx={isNew ? Math.min(width, height, 14) / 2 : 0} class={look[kind]} stroke-width={isNew ? 0 : 1.6} />)}
+                </svg>
+              ))}
+              <span class="absolute top-[1em] right-[.9em] flex w-[max(22px,3.8em)] rounded-full bg-[#141312] p-[max(2px,.3em)]">
+                <i data-knob class:list={['relative block aspect-square w-1/2 rounded-full bg-dim', modern && 'translate-x-full']}>
+                  <i data-lit class:list={['absolute inset-0 rounded-full bg-good', !modern && 'opacity-0']} />
+                </i>
+              </span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <span class={`${caption} left-0`}><span>{words.customers}</span></span>
+  <span class={`${caption} right-0`}><span>{words.answered}</span></span>
+  {LANES.map((lane) => (
+    <div class="absolute inset-x-0 h-[2.4em]" style={`top:calc(3.4em + 9.7em + ${lane}*(var(--row) + var(--gap)))`}>
+      <span class="absolute inset-y-[.2em] right-(--side) left-[1.5em] overflow-hidden rounded-l-full bg-[#141312]">
+        <span data-belt class="absolute inset-y-0 left-[-15em]">
+          {requests.map((at) => <i class="absolute top-1/2 size-[.9em] -translate-1/2 rounded-full bg-ink" style={`left:${at + 1 + lane * 4.7}em`} />)}
+        </span>
+      </span>
+      <span class="absolute inset-y-0 right-0 w-(--side) overflow-hidden mask-r-from-60%">
+        <span data-belt class="absolute inset-y-0 left-[calc(-13.500em-100cqw+var(--side))]">
+          {requests.map((at) => (
+            <svg viewBox="0 0 24 24" class="absolute top-0 h-[2.4em] w-[2.4em] -translate-x-1/2" style={`left:${at + 1 + lane * 4.7}em`}>
+              <circle cx="12" cy="12" r="11" class="fill-good" />
+              <path d="M7 12.500l3.400 3.500 6.600-7.500" class="fill-none stroke-[#1a1917]" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          ))}
+        </span>
+      </span>
+      <svg viewBox="0 0 40 40" class="absolute top-1/2 left-0 size-[4em] -translate-y-1/2"><circle cx="20" cy="20" r="20" class="fill-[#57524c]" /><circle cx="20" cy="15" r="6.200" class="fill-ink" /><path d="M8.500 31.500a11.500 9.500 0 0 1 23 0 16.500 16.500 0 0 1-23 0" class="fill-ink" /></svg>
+    </div>
+  ))}
+</div>

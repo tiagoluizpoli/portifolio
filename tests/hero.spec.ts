@@ -222,7 +222,7 @@ test.describe('menu', () => {
     await page.goto('/');
     const nav = page.getByRole('navigation');
     await expect(nav.getByRole('link', { name: /PT/ })).toBeVisible();
-    await expect(page.getByRole('group')).toHaveCount(0);
+    await expect(page.getByRole('banner').getByRole('group')).toHaveCount(0);
   });
 
   test.describe('on a narrow phone', () => {

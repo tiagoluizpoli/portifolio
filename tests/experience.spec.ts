@@ -6,11 +6,9 @@ const pages = [
     heading: 'Experience',
     jobs: ['Coforge', 'TIVIT', 'Kronus Tecnologia', 'Mobdec', 'Self-employed'],
     dates: ['Mar 2026 – Present', 'Apr 2023 – Mar 2026', '2022 – 2025', '2022 – 2023', '2015 – 2022'],
-    coforge: /^Worked on moving a large SaaS platform/,
-    tivit: /^Led the development of a multi-tenant platform/,
-    now: 'now',
+    texts: [/^Working on moving/, /^Led the development/, /^Web systems/, /^Backend and internal/, /^Desktop tools/],
+    phrase: 'Used at TIVIT',
     skills: 'Skills',
-    skill: 'Node.js, TypeScript, .NET, C#, PostgreSQL, SQL Server, MongoDB',
     education: 'Education and languages',
     contact: 'Tell me what you need.',
   },
@@ -19,69 +17,118 @@ const pages = [
     heading: 'Experiência',
     jobs: ['Coforge', 'TIVIT', 'Kronus Tecnologia', 'Mobdec', 'Autônomo'],
     dates: ['Mar 2026 – Atual', 'Abr 2023 – Mar 2026', '2022 – 2025', '2022 – 2023', '2015 – 2022'],
-    coforge: /^Trabalhei na migração de uma grande plataforma SaaS/,
-    tivit: /^Liderei o desenvolvimento de uma plataforma multi-tenant/,
-    now: 'hoje',
+    texts: [
+      /^Trabalho na migração/,
+      /^Liderei o desenvolvimento/,
+      /^Sistemas web/,
+      /^Backend e portais/,
+      /^Programas desktop/,
+    ],
+    phrase: 'Usadas na TIVIT',
     skills: 'Competências',
-    skill: 'Node.js, TypeScript, .NET, C#, PostgreSQL, SQL Server, MongoDB',
     education: 'Formação e idiomas',
     contact: 'Me conte o que você precisa.',
   },
 ];
+const TIVIT_SKILLS = [
+  'Node.js',
+  'TypeScript',
+  '.NET',
+  'Drizzle',
+  'Prisma',
+  'PostgreSQL',
+  'TypeScript',
+  'AWS',
+  'Terraform',
+  'OpenAI',
+  'Azure OpenAI',
+  'Rekognition',
+  'Textract',
+  'Azure Document Intelligence',
+];
+const WINDOWS = [
+  { width: 1662, height: 955 },
+  { width: 1440, height: 900 },
+  { width: 1280, height: 720 },
+];
 
 const section = (page: Page) => page.locator('section#experience');
-// Each bar's box, in timeline order (rows top to bottom).
-const bars = (page: Page) =>
-  section(page)
-    .locator('[data-bar]')
-    .evaluateAll((els) =>
-      els.map((el) => {
-        const bar = el.getBoundingClientRect();
-        const lane = (el.parentElement as HTMLElement).getBoundingClientRect();
-        return { left: bar.left - lane.left, width: bar.width, laneWidth: lane.width };
-      }),
-    );
+const job = (page: Page, name: string) => section(page).getByRole('button', { name, exact: true });
+/** Opens the page and brings the timeline into view. */
+async function visit(page: Page, path: string) {
+  await page.goto(path);
+  await expect(section(page).locator('[data-stage]')).toHaveAttribute('data-ready');
+  await section(page).locator('[data-stage]').scrollIntoViewIfNeeded();
+}
 
-// Month counts from the approved dates: TIVIT Apr 2023 – Mar 2026, Self-employed 2015 – 2022 (the prototype's span).
-const TIVIT_MONTHS = 36;
-const SELF_EMPLOYED_MONTHS = 84;
-const PIXEL_TOLERANCE = 1.5;
-
-for (const { path, heading, jobs, dates, coforge, tivit, now, skills, skill, education, contact } of pages) {
+for (const { path, heading, jobs, dates, texts, phrase, skills, education, contact } of pages) {
   test.describe(path, () => {
-    test('lists the five roles with their dates as text, just before Contact', async ({ page }) => {
-      await page.goto(path);
+    test('shows every job with its dates, just before Contact', async ({ page }) => {
+      await visit(page, path);
       const band = section(page);
       await expect(band.getByRole('heading', { level: 2 })).toHaveText(heading);
       await expect(band.locator('article h3')).toHaveText(jobs);
-      for (const date of dates) await expect(band.getByText(date)).toBeVisible();
+      for (const date of dates) await expect(band.getByText(date, { exact: true })).toBeVisible();
       const order = await page.$$eval('main h2', (h2s) => h2s.map((h) => h.textContent));
       expect(order.slice(-2)).toEqual([heading, contact]);
     });
 
-    test('gives Coforge and TIVIT their text, and the other three a single line', async ({ page }) => {
-      await page.goto(path);
-      const rows = section(page).locator('article');
-      await expect(rows.nth(0).getByText(coforge)).toBeVisible();
-      await expect(rows.nth(1).getByText(tivit)).toBeVisible();
-      for (const i of [2, 3, 4]) await expect(rows.nth(i).locator('p')).toHaveCount(1);
+    test('opens a job where it is, without moving the page', async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await visit(page, path);
+      await expect(job(page, jobs[0])).toHaveAttribute('aria-expanded', 'true');
+      for (const i of [1, 2, 3, 4, 0]) {
+        await job(page, jobs[i]).scrollIntoViewIfNeeded();
+        const before = await page.evaluate(() => scrollY);
+        await job(page, jobs[i]).press('Enter');
+        await expect(job(page, jobs[i])).toHaveAttribute('aria-expanded', 'true');
+        await expect(section(page).locator('[aria-expanded=true]')).toHaveCount(1);
+        await expect(section(page).getByText(texts[i])).toBeVisible();
+        expect(await page.evaluate(() => scrollY)).toBe(before);
+      }
     });
 
-    test('hides the bars and the axis from screen readers', async ({ page }) => {
-      await page.goto(path);
-      const snapshot = await section(page).ariaSnapshot();
-      expect(snapshot).not.toContain(now);
-      expect(snapshot).not.toContain('2017');
-      await expect(section(page).getByText(now, { exact: true })).toBeVisible();
-    });
-
-    test('shows skills as plain lines, then education and languages', async ({ page }) => {
-      await page.goto(path);
+    test('lights the skills used in the open job', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await visit(page, path);
       const band = section(page);
       await expect(band.getByRole('heading', { level: 3, name: skills })).toBeVisible();
       await expect(band.getByRole('heading', { level: 3, name: education })).toBeVisible();
-      await expect(band.getByText(skill).first()).toBeVisible();
-      expect(await band.innerText()).not.toMatch(/%|★|level|nível/i);
+      await job(page, 'TIVIT').press('Enter');
+      await expect(band.locator('[data-phrase]')).toHaveText(phrase);
+      const lit = () =>
+        band.locator('[data-skill][data-lit]').evaluateAll((all) => all.map((one) => one.textContent?.split(':')[0]));
+      await expect.poll(lit).toEqual(TIVIT_SKILLS);
+      expect(await band.innerText()).not.toMatch(/Angular|%|★/);
+    });
+
+    test('fits one desktop screen', async ({ page }) => {
+      for (const size of WINDOWS) {
+        await page.setViewportSize(size);
+        await visit(page, path);
+        // The header's height once the page scrolls.
+        const room = await page.evaluate(
+          () => innerHeight - Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+        );
+        const { height } = (await section(page).boundingBox())!;
+        expect(height).toBeLessThanOrEqual(room + 1);
+        // Every chip is inside its area's box, and the boxes are within the timeline's edges.
+        const stage = (await section(page).locator('[data-stage]').boundingBox())!;
+        for (const area of await section(page).locator('[data-skills] [role=group]').all()) {
+          const box = (await area.boundingBox())!;
+          expect(box.x + box.width).toBeLessThanOrEqual(stage.x + stage.width);
+          const chips = await area
+            .getByRole('button')
+            .evaluateAll((all) =>
+              all.map((one) => one.getBoundingClientRect()).map(({ right, bottom }) => ({ right, bottom })),
+            );
+          for (const { right, bottom } of chips) {
+            expect(right).toBeLessThanOrEqual(box.x + box.width);
+            expect(bottom).toBeLessThanOrEqual(box.y + box.height);
+          }
+        }
+      }
     });
 
     test('has a menu link that leads here', async ({ page }) => {
@@ -93,63 +140,56 @@ for (const { path, heading, jobs, dates, coforge, tivit, now, skills, skill, edu
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  for (const { path, jobs, dates, coforge } of pages) {
-    test(`${path} shows the roles, their dates and text, and the bars drawn`, async ({ page }) => {
+  for (const { path, jobs, dates, texts } of pages) {
+    test(`${path} shows every job in full`, async ({ page }) => {
       await page.goto(path);
       const band = section(page);
       await expect(band.locator('article h3')).toHaveText(jobs);
-      for (const date of dates) await expect(band.getByText(date)).toBeVisible();
-      await expect(band.getByText(coforge)).toBeVisible();
-      const clips = await band
-        .locator('[data-bar]')
-        .evaluateAll((els) => els.map((el) => getComputedStyle(el).clipPath));
-      expect(clips).toEqual(jobs.map(() => 'inset(0px)'));
+      for (const text of [...dates, ...texts]) await expect(band.getByText(text)).toBeVisible();
     });
   }
 });
 
-test('draws the bars to scale, with the current role reaching today', async ({ page }) => {
+test('runs the timeline to the day it was built', async ({ page }) => {
+  await page.goto('/');
+  const to = Number(await section(page).locator('article').first().getAttribute('data-to'));
+  const now = new Date();
+  expect(Math.abs(to - (now.getUTCFullYear() + now.getUTCMonth() / 12))).toBeLessThan(0.2);
+});
+
+test('hides the years and the drawings from screen readers', async ({ page }) => {
+  await visit(page, '/');
+  const snapshot = await section(page).ariaSnapshot();
+  expect(snapshot).not.toContain('2019');
+  await expect(section(page).locator('[data-axis], [data-drawing]')).toHaveCount(6);
+  await expect(
+    section(page).locator('[data-axis]:not([aria-hidden=true]), [data-drawing]:not([aria-hidden=true])'),
+  ).toHaveCount(0);
+});
+
+test('plays the open drawing in a loop, until it is paused', async ({ page }) => {
+  await visit(page, '/');
+  const drawing = section(page).locator('[data-drawing="0"]');
+  const running = () =>
+    drawing.evaluate((el) => el.getAnimations({ subtree: true }).filter((one) => one.playState === 'running').length);
+  await drawing.scrollIntoViewIfNeeded();
+  await expect.poll(running).toBeGreaterThan(0);
+  // Its clock has no frames. At the end of the loop it begins again, exactly one loop later.
+  const clock = () =>
+    drawing.evaluate((el) => {
+      const [one] = el.getAnimations().filter(({ effect }) => !(effect as KeyframeEffect).getKeyframes().length);
+      return { began: Number(one.startTime), length: Number(one.effect?.getTiming().duration) };
+    });
+  const { began, length } = await clock();
+  await expect.poll(async () => (await clock()).began, { timeout: length + 5_000 }).toBeCloseTo(began + length, 1);
+  await expect.poll(running).toBeGreaterThan(0);
+  await section(page).getByRole('button', { name: 'Pause animation' }).click();
+  await expect.poll(running).toBe(0);
+});
+
+test('stays still with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  const [coforge, tivit, , , selfEmployed] = await bars(page);
-  expect(selfEmployed.left).toBeCloseTo(0, 0);
-  expect(coforge.left + coforge.width).toBeGreaterThan(coforge.laneWidth - PIXEL_TOLERANCE);
-  const expected = (selfEmployed.width * TIVIT_MONTHS) / SELF_EMPLOYED_MONTHS;
-  expect(Math.abs(tivit.width - expected)).toBeLessThan(PIXEL_TOLERANCE);
-});
-
-test('the Experience menu link scrolls to the section', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await page.getByRole('banner').getByRole('link', { name: 'Experience', exact: true }).first().click();
-  await expect(section(page)).toBeInViewport();
-});
-
-test('draws the bars in when they come into view, and at once without motion', async ({ page }) => {
-  const hidden = () =>
-    section(page)
-      .locator('[data-bar]')
-      .first()
-      .evaluate((el) => getComputedStyle(el).clipPath.startsWith('inset(0px 100%'));
-  await page.goto('/');
-  expect(await hidden()).toBe(true);
-  await section(page).locator('[data-bar]').first().scrollIntoViewIfNeeded();
-  await expect.poll(hidden).toBe(false);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.reload();
-  expect(await hidden()).toBe(false);
-});
-
-test('puts the bars beside the roles on desktop and above them on phones', async ({ page }) => {
-  const beside = async () => {
-    const row = section(page).locator('article').first();
-    const lane = await row.locator('[data-bar]').boundingBox();
-    const title = await row.locator('h3').boundingBox();
-    return lane && title && title.x > lane.x + lane.width;
-  };
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  expect(await beside()).toBe(true);
-  await page.setViewportSize({ width: 390, height: 844 });
-  expect(await beside()).toBe(false);
+  await visit(page, '/');
+  const playing = await section(page).evaluate((el) => el.getAnimations({ subtree: true }).length);
+  expect(playing).toBe(0);
 });

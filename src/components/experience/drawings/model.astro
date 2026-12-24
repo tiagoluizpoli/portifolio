@@ -1,0 +1,20 @@
+---
+// A model of model.ts standing on the origin, as a wireframe or solid. Drawn once here and used by its id.
+import { type Model, models } from './model';
+
+interface Props {
+  model: Model;
+  solid?: boolean;
+}
+
+const { model, solid } = Astro.props;
+const faces = models[model];
+---
+
+{
+  solid ? (
+    <g id={`mobdec-${model}`}>{faces.map(({ path, tone }) => <path d={path} fill={tone} stroke={tone} stroke-width=".8" stroke-linejoin="round" />)}</g>
+  ) : (
+    <g id={`mobdec-${model}-wire`} class="fill-[#1c1b19] stroke-ink" stroke-width="1.7" stroke-linejoin="round">{faces.map(({ path }) => <path d={path} />)}</g>
+  )
+}

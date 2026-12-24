@@ -24,7 +24,7 @@ for (const { path, lang, title, headline } of pages) {
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       // The footer repeats the name; the first one is the page's own.
       await expect(page.getByText('Tiago Poli', { exact: true }).first()).toBeVisible();
-      await expect(page.getByText(title, { exact: true })).toBeVisible();
+      await expect(page.locator('#top').getByText(title, { exact: true })).toBeVisible();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(headline);
     });
 

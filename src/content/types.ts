@@ -89,12 +89,12 @@ export interface HowContent {
   };
 }
 
-// One row of the timeline. Only the roles told in full (Coforge, TIVIT) have `text`; the others are one line.
+// One row of the timeline.
 export interface JobContent {
   company: string;
   role: string;
   dates: string;
-  text?: string;
+  text: string;
 }
 
 // Experience: the career timeline in page order (newest first, matching `careerSpans`), then skills and education.

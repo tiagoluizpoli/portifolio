@@ -1,0 +1,111 @@
+---
+// TIVIT. A platform is built from the ground up, one piece at a time: what it was made with. Then client
+// companies connect to it, and each one's data stays in a space of its own. Sizes in em: 1em is 10 units.
+interface Props {
+  portuguese: boolean;
+}
+
+const client = Astro.props.portuguese ? 'Cliente' : 'Client';
+
+// In the order they are laid. Rows count from the top, and a piece may be made of two blocks, so that it locks into the
+// ones around it: `blocks` are places inside its own area. `hooks` is where its cables hold it.
+const pieces = [
+  { name: 'AWS', area: '5 / 1 / 6 / 25', tone: 'bg-[#6b665f] text-ink', hooks: [22, 78] },
+  { name: 'Terraform', area: '4 / 1 / 5 / 11', tone: 'bg-[#a8a39b]', hooks: [18, 82] },
+  { name: 'CI/CD', area: '4 / 11 / 5 / 19', tone: 'bg-[#8b867e]', hooks: [18, 82] },
+  {
+    name: 'PostgreSQL',
+    area: '3 / 17 / 5 / 25',
+    tone: 'bg-[#b8b3ab]',
+    hooks: [18, 82],
+    blocks: ['1 / 1 / 2 / 9', '1 / 3 / 3 / 9'],
+  },
+  {
+    name: 'Node.js',
+    area: '2 / 1 / 4 / 17',
+    tone: 'bg-[#f3f0eb]',
+    hooks: [14, 66],
+    blocks: ['1 / 1 / 3 / 14', '2 / 1 / 3 / 17'],
+  },
+  {
+    name: 'TypeScript',
+    area: '1 / 14 / 3 / 25',
+    tone: 'bg-[#d3cfc8]',
+    hooks: [55, 91],
+    blocks: ['2 / 1 / 3 / 12', '1 / 6 / 3 / 12'],
+  },
+  { name: 'OpenAI', area: '1 / 1 / 2 / 9', tone: 'bg-[#a8a39b]', hooks: [18, 82] },
+  { name: 'Rekognition', area: '1 / 9 / 2 / 19', tone: 'bg-[#8b867e]', hooks: [18, 82] },
+];
+const SIZES: Record<string, string> = {
+  'Node.js': 'text-[length:max(17px,calc(var(--k)*31))]',
+  TypeScript: 'text-[length:max(13px,calc(var(--k)*20))]',
+};
+const SIZE = 'text-[length:max(12px,calc(var(--k)*15.5))]';
+// Each client's data has a shape of its own, so it shows that none of it ends up in another client's space.
+const clients = [
+  {
+    name: 'A',
+    building: 'M6 48V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v39z',
+    windows: 'M12 14h5v5h-5zM21 14h5v5h-5zM12 24h5v5h-5zM21 24h5v5h-5zM16 37h6v11h-6z',
+    data: 'M8 1.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13',
+  },
+  {
+    name: 'B',
+    building: 'M1 48V25l12-8v8l12-8v8l12-8v31z',
+    windows: 'M7 32h6v5H7zM16 32h6v5h-6zM25 32h6v5h-6zM16 41h6v7h-6z',
+    data: 'M3.500 2h9A1.500 1.500 0 0 1 14 3.500v9a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 2 12.500v-9A1.500 1.500 0 0 1 3.500 2',
+  },
+  {
+    name: 'C',
+    building: 'M3 48V28H1l4-12h28l4 12h-2v20z',
+    windows: 'M8 32h12v9H8zM24 32h7v16h-7z',
+    data: 'M7 2.300a1.200 1.200 0 0 1 2 0l6 10.200a1.200 1.200 0 0 1-1 1.800H2a1.200 1.200 0 0 1-1-1.800z',
+  },
+  {
+    name: 'D',
+    building: 'M2 48V21h13V5a3 3 0 0 1 3-3h15a3 3 0 0 1 3 3v43z',
+    windows:
+      'M20 8h4v5h-4zM28 8h4v5h-4zM20 18h4v5h-4zM28 18h4v5h-4zM20 28h4v5h-4zM28 28h4v5h-4zM6 27h5v5H6zM6 37h5v5H6z',
+    data: 'M8 .8l7.200 7.200L8 15.200.8 8z',
+  },
+];
+const RECORDS = [0, 1, 2, 3, 4, 5, 6, 7];
+const FOURTH = '[@container_(width<880px)]:hidden';
+const CABLE =
+  'pointer-events-none absolute h-[100cqh] w-[max(1px,.16em)] -translate-x-1/2 bg-[#a8a39b] opacity-0 after:absolute after:bottom-0 after:left-1/2 after:h-[.5em] after:w-[1em] after:-translate-x-1/2 after:rounded-t-[.3em] after:bg-[#a8a39b]';
+---
+
+<div class="absolute inset-0 text-[length:calc(var(--k)*10)]">
+  <div data-building class="absolute inset-x-[2.4em] bottom-[2.2em] origin-bottom">
+    <div class="mb-[.35em] flex gap-[1em] px-[.6em]">
+      {clients.map(({ name, building, windows, data }, i) => (
+        <div data-client class:list={['flex min-w-0 flex-1 flex-col items-center', i === 3 && FOURTH]}>
+          <div data-company class="relative h-[5.6em]">
+            <i data-cable class={`${CABLE} bottom-[55%] left-1/2`} />
+            <svg viewBox="0 0 38 48" class="relative h-full"><path d={building} class="fill-[#8b867e]" /><path d={windows} class="fill-[#24221f]" /></svg>
+            <span class="absolute bottom-[.2em] left-[calc(100%+.6em)] whitespace-nowrap text-body"><span class="text-[length:max(12px,calc(var(--k)*15))]"><span class="[@container_(width<600px)]:hidden">{client} </span>{name}</span></span>
+          </div>
+          <i data-pipe class="relative z-1 mt-[.2em] -mb-[.4em] block h-[2.2em] w-[2.2em] origin-top rounded-t-[.4em] bg-[#141312]" />
+          <div data-space class="grid h-[6em] w-full place-items-center rounded-[.9em] border-[max(2px,.3em)] border-[#cbc6be] bg-[#141312]">
+            <div class="grid grid-cols-4 gap-x-[.9em] gap-y-[.6em]">
+              {RECORDS.map(() => <svg data-record viewBox="0 0 16 16" class="relative z-2 size-[1.6em] fill-ink"><path d={data} /></svg>)}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="grid grid-cols-[repeat(24,minmax(0,1fr))] grid-rows-[3em_3.3em_3.3em_3.2em_3.5em] gap-[.35em]">
+      {pieces.map(({ name, area, tone, hooks, blocks = ['1 / 1 / -1 / -1'] }) => (
+        <div data-piece class="relative grid origin-[50%_-20em] grid-cols-subgrid grid-rows-subgrid" style={`grid-area:${area}`}>
+          {hooks.map((left) => <i data-cable class={`${CABLE} bottom-full`} style={`left:${left}%`} />)}
+          {blocks.map((place, i) => (
+            <span class={`flex min-w-0 items-center rounded-[.5em] px-[max(6px,1.1em)] font-bold whitespace-nowrap ${tone} ${tone.includes('text-') ? '' : 'text-[#1a1917]'}`} style={`grid-area:${place}`}>
+              {i === 0 && <span class={`relative z-1 ${SIZES[name] ?? SIZE}`}>{name}</span>}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

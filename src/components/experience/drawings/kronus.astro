@@ -1,0 +1,117 @@
+---
+// Kronus Tecnologia. A small shop and its web system come out of the ground, a customer's request is checked
+// twice on it, and the shop is open for business. What the page is made with only shows while it is being made: the
+// finished page covers both names.
+import Person from './person.astro';
+
+interface Props {
+  portuguese: boolean;
+}
+
+const { portuguese } = Astro.props;
+const words = portuguese
+  ? { checks: ['Crédito', 'Antecedentes'], open: 'Aberto' }
+  : { checks: ['Credit', 'Background'], open: 'Open' };
+
+const GROUND = `kronus-ground-${words.open}`;
+const STRIPES = [0, 1, 2, 3, 4, 5, 6, 7];
+---
+
+<svg viewBox="0 0 544 340" preserveAspectRatio="xMidYMax meet" class="absolute inset-0 size-full overflow-visible [--span:min(var(--half),440)] [--page:min(460px,var(--span)*2px-302px)] [--room:calc((var(--span)*2px-284px-var(--page))/2)]">
+  <clipPath id={GROUND}><rect x="-1000" y="-400" width="4000" height="400"></rect></clipPath>
+  <g transform="translate(272 318)">
+    {/* From here on x is measured from the left edge: the customer, the page and the shop. */}
+    <g class="[transform:translate(calc(var(--span)*-1px))]">
+      <g clip-path={`url(#${GROUND})`}>
+      <g class="[transform:translate(calc(70px+var(--room)),0)]"><g data-page>
+        <rect y="-292" height="292" rx="12" class="w-(--page) fill-[#141312]"></rect>
+        <rect y="-20" height="80" rx="3" class="w-(--page) fill-[#141312]"></rect>
+        {[17, 31, 45].map((x) => <circle cx={x} cy="-279" r="4" class="fill-[#57524c]" />)}
+        <text y="-150" text-anchor="middle" dominant-baseline="central" class="[transform:translateX(calc(var(--page)/2))] fill-ink text-[length:max(34px,var(--label))] font-bold">Node.js</text>
+        <g transform="translate(9 0)" class="[--sheet:calc(var(--page)-18px)]"><g data-sheet>
+          <rect y="-265" height="256" rx="7" class="w-(--sheet) fill-ink"></rect>
+          <text y="-187" text-anchor="middle" dominant-baseline="central" class="[transform:translateX(calc(var(--sheet)/2))] fill-[#1a1917] text-[length:max(34px,var(--label))] font-bold">React</text>
+          {/* The shop's own page: its awning, its name, its menu. */}
+          <g data-part="logo" transform="translate(12 -253)">
+            <path d="M3 0h20l3 9H0z" class="fill-[#57524c]"></path>
+            <path d="M2.500 9h21v11h-21z" class="fill-[#a8a39b]"></path>
+          </g>
+          <g data-part="menu" class="[transform:translateX(var(--sheet))]">
+            {[-32, -58, -84].map((x) => <rect x={x} y="-246" width="19" height="6" rx="3" class="fill-[#a8a39b]" />)}
+          </g>
+          <g data-part="picture">
+            <rect x="10" y="-224" height="72" rx="7" class="w-[calc(var(--sheet)-20px)] fill-[#cbc6be]"></rect>
+          </g>
+          <g data-part="title">
+            <rect x="72" y="-204" width="96" height="9" rx="4.500" class="fill-[#57524c]"></rect>
+            <rect x="72" y="-186" width="66" height="7" rx="3.500" class="fill-[#8b867e]"></rect>
+          </g>
+          {/* The request: who it is from. */}
+          <circle data-part="slot" cx="40" cy="-188" r="22" class="fill-[#aaa59d]"></circle>
+          <g transform="translate(40 -188)"><g data-request>
+            <circle r="22" class="fill-[#57524c]"></circle>
+            <circle cy="-5.500" r="6.800" class="fill-ink"></circle>
+            <path d="M-12.500 13a12.500 10.500 0 0 1 25 0 18 18 0 0 1-25 0" class="fill-ink"></path>
+          </g></g>
+          {words.checks.map((check, i) => (
+            <g data-check transform={`translate(10 ${-142 + i * 63})`}>
+              <rect height="53" rx="9" class="w-[calc(var(--sheet)-20px)] fill-[#d8d4cd]" />
+              <rect data-scan height="53" rx="9" class="w-[calc(var(--sheet)-20px)] fill-[#b9dcc5] opacity-0" />
+              <text x="12" y="26.5" dominant-baseline="central" class="fill-[#1a1917] text-(length:--label) font-semibold">{check}</text>
+              <g class="[transform:translate(calc(var(--sheet)-37px),26.5px)]">
+                <circle r="12" class="fill-none stroke-[#8b867e]" stroke-width="2.500" />
+                <g data-tick>
+                  <circle r="13.500" class="fill-good" />
+                  <path data-mark d="M-5.500 .5l3.800 4L6-4.500" pathLength="1" stroke-dasharray="1" class="fill-none stroke-[#1a1917]" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+              </g>
+            </g>
+          ))}
+        </g></g>
+      </g></g>
+      </g>
+
+      <g transform="translate(34 0)">
+        <Person name="customer" arm={-52} fore={-62}>
+          <rect data-phone x="14.500" y="53" width="9" height="15" rx="2" class="fill-ink stroke-[#24221f]" stroke-width="1.200"></rect>
+        </Person>
+      </g>
+    </g>
+
+    <g class="[transform:translate(calc(var(--span)*1px-216px))_scale(1.07)]" clip-path={`url(#${GROUND})`}><g data-shop>
+      <g data-board>
+      <path d="M50-186v-14M150-186v-14" class="stroke-[#57524c]" stroke-width="5"></path>
+      <rect x="28" y="-250" width="144" height="52" rx="11" class="fill-[#141312]"></rect>
+      <g data-sign>
+        <rect x="32.500" y="-245.500" width="135" height="43" rx="7.500" class="fill-none stroke-good" stroke-width="3"></rect>
+        <text x="100" y="-223.500" text-anchor="middle" dominant-baseline="central" class="fill-good text-[length:max(22px,var(--label))] font-bold">{words.open}</text>
+      </g>
+      </g>
+      <path d="M8 60v-236h184V60z" class="fill-[#8b867e]"></path>
+      <rect x="2" y="-186" width="196" height="13" rx="4" class="fill-[#a8a39b]"></rect>
+      {/* The shop window, with the light on. */}
+      <rect x="20" y="-122" width="98" height="86" rx="4" class="fill-[#24221f]"></rect>
+      <g data-light>
+        <rect x="20" y="-122" width="98" height="86" rx="4" class="fill-ink"></rect>
+      </g>
+      <path d="M20-75h98" class="stroke-[#8b867e]" stroke-width="4"></path>
+      <path d="M33-77v-14a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4v14zM60-77v-22h15v22zM86-77a10 10 0 0 1 20 0z" class="fill-[#6b665f]"></path>
+      <path d="M30-36v-24h22v24zM60-36l4-17h15l4 17zM92-36v-29a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v29z" class="fill-[#6b665f]"></path>
+      <rect x="14" y="-38" width="110" height="7" rx="2" class="fill-[#a8a39b]"></rect>
+      {/* The door, and the owner in it. */}
+      <path d="M132 0v-126h48V0z" class="fill-[#24221f]"></path>
+      <g transform="translate(160 0)"><g data-owner><Person name="owner" flip arm={-95} fore={-48} /></g></g>
+      <path data-door d="M132 0v-126h48V0zM139-7h34v-112h-34z" fill-rule="evenodd" class="origin-[180px_0px] scale-x-[.16] fill-[#57524c]"></path>
+      {/* The awning over them. */}
+      <g data-awning class="origin-[100px_-166px]">
+      {STRIPES.map((i) => (
+        <path
+          d={`M${8 + i * 23}-166h23l${(i - 3) * 0.6 + 0.5} 30a11.900 11 0 0 1-24 0z`}
+          transform={`translate(${(i - 3.5) * 0.6} 0)`}
+          class={i % 2 ? 'fill-[#57524c]' : 'fill-ink'}
+        />
+      ))}
+      </g>
+    </g></g>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+---
+// One job's drawing. It fills its box, at any size from 320x190 to 1000x440. The markup is the resting frame,
+// which explains the idea by itself; play.ts tells how it gets there. `job` follows `experience.jobs`.
+//
+// Every drawing is 340 units tall and stands on the same ground, 22 units above the bottom. For the drawings inside:
+// `--k` is one unit, `--half` is half the box's width in units (272 at 1.6:1), and `--label` and `--small` are text sizes
+// in units that never fall under 12px on the screen.
+import Coforge from './coforge.astro';
+import Desktop from './desktop.astro';
+import Kronus from './kronus.astro';
+import Mobdec from './mobdec.astro';
+import Tivit from './tivit.astro';
+
+interface Props {
+  job: number;
+  portuguese: boolean;
+}
+
+const { job, portuguese } = Astro.props;
+const Job = [Coforge, Tivit, Kronus, Mobdec, Desktop][job];
+const units = [
+  '--k:min(100cqh / 340, 100cqw / 544)',
+  '--half:max(272, tan(atan2(100cqw, 100cqh)) * 170)',
+  '--px:max(tan(atan2(340px, 100cqh)), tan(atan2(544px, 100cqw)))',
+  '--label:max(15px, var(--px) * 12.5px)',
+  '--small:max(13px, var(--px) * 12.2px)',
+].join(';');
+---
+
+<div
+  data-drawing={job}
+  aria-hidden="true"
+  class="relative size-full overflow-hidden leading-none font-medium [--paper:var(--color-bg)] [container-type:size]"
+  style={units}
+>
+  <i class="absolute inset-x-0 bottom-[calc(var(--k)*19)] h-[calc(var(--k)*3)] rounded-full bg-[#57524c]"></i>
+  <Job portuguese={portuguese} />
+</div>

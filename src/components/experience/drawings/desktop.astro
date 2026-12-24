@@ -1,0 +1,163 @@
+---
+// Desktop tools. Somebody turns on a classic computer, four small programs open: a time clock, a sales chart,
+// a table and a karaoke, which they sing along to before turning it off again.
+import Person from './person.astro';
+
+interface Props {
+  portuguese: boolean;
+}
+
+const lyric = Astro.props.portuguese ? ['solta', 'essa', 'voz'] : ['sing', 'it', 'out', 'loud'];
+
+const BARS = [15, 22, 18, 30, 39];
+const ROWS = [
+  [16, 24, 12],
+  [21, 17, 14],
+  [13, 26, 10],
+  [18, 20, 15],
+];
+const COLUMNS = [5, 30, 60];
+const NOTES = [
+  { x: -4, y: -98, single: true },
+  { x: 17, y: -128 },
+  { x: -10, y: -160 },
+];
+const WIDE = '[@container_not_(min-aspect-ratio:205/100)]:hidden';
+---
+
+<svg viewBox="0 0 544 340" preserveAspectRatio="xMidYMax meet" class="absolute inset-0 size-full overflow-visible [--monitor:calc(-92px+(var(--half)-272)*.12px)] [--singer:calc(214px+(var(--half)-272)*.6px)]">
+  <g transform="translate(272 318)">
+    {/* The desk. */}
+    <g class="[transform:translate(calc(var(--half)*-1px+14px),-62px)] [--desk:calc(var(--half)*1px+var(--singer)-62px)]">
+      <path d="M22 6v56" class="stroke-[#57524c]" stroke-width="10"></path>
+      <path d="M0 6v56" class="[transform:translateX(calc(var(--desk)-22px))] stroke-[#57524c]" stroke-width="10"></path>
+      <rect height="13" rx="4" class="w-(--desk) fill-[#8b867e]"></rect>
+    </g>
+
+    <g class={WIDE}>
+      <g class="[transform:translate(calc((var(--monitor)-160px-var(--half)*1px+14px)/2),-62px)]">
+        <rect x="-38" y="-168" width="76" height="168" rx="8" class="fill-[#c9c4bc]"></rect>
+        <path d="M-27-154h54v17h-54zM-27-131h54v17h-54z" class="fill-[#a8a39b]"></path>
+        <path d="M-21-145.500h42M-9-122.500H9" class="stroke-[#57524c]" stroke-width="2.500" stroke-linecap="round"></path>
+        <circle cy="-90" r="8" class="fill-[#a8a39b]"></circle>
+        <circle cx="21" cy="-90" r="2.500" class="fill-[#8b867e]"></circle>
+        <circle data-led cx="21" cy="-90" r="2.500" class="fill-good"></circle>
+        <path d="M-24-52h48M-24-41h48M-24-30h48M-24-19h48" class="stroke-[#a8a39b]" stroke-width="4" stroke-linecap="round"></path>
+      </g>
+    </g>
+
+    <g class="[transform:translate(var(--monitor),-62px)]">
+      <path d="M-40-26h80l9 20H-49z" class="fill-[#8b867e]"></path>
+      <rect x="-64" y="-9" width="128" height="9" rx="4" class="fill-[#a8a39b]"></rect>
+      <rect x="-154" y="-240" width="308" height="220" rx="17" class="fill-[#c9c4bc]"></rect>
+      <rect x="-140" y="-227" width="280" height="183" rx="9" class="fill-[#141312]"></rect>
+      <circle cx="132" cy="-32" r="3.500" class="fill-[#8b867e]"></circle>
+      <circle data-led cx="132" cy="-32" r="3.500" class="fill-good"></circle>
+      <path d="M88-32h24" class="stroke-[#8b867e]" stroke-width="4" stroke-linecap="round"></path>
+
+      <svg x="-135" y="-222" width="270" height="173" viewBox="0 0 270 173">
+        <g data-boot class="opacity-0">
+          <rect x="85" y="80" width="100" height="13" rx="4" class="fill-none stroke-[#a8a39b]" stroke-width="2"></rect>
+          {[0, 1, 2, 3, 4, 5].map((i) => <rect data-block x={89.500 + i * 15.500} y="84" width="13" height="5" rx="1" class="fill-ink" />)}
+        </g>
+        <g data-tube class="origin-[135px_86.500px]">
+        <g data-screen>
+          <rect width="270" height="173" rx="5" class="fill-[#57524c]"></rect>
+          <path d="M0 160h270v13H0z" class="fill-[#8b867e]"></path>
+          <rect x="3" y="162.500" width="26" height="8" rx="2" class="fill-[#c9c4bc]"></rect>
+          {[34, 63, 92, 121].map((x) => <rect data-task x={x} y="162.500" width="26" height="8" rx="2" class="fill-[#57524c]" />)}
+        </g>
+        {['clock', 'chart', 'table'].map((name, i) => (
+          <g transform={`translate(${6 + i * 87.5} 6)`}><g data-program={name} class="origin-[41.500px_35px]">
+            <rect width="83" height="70" rx="5" class="fill-ink" />
+            <path d="M0 11V5a5 5 0 0 1 5-5h73a5 5 0 0 1 5 5v6z" class="fill-[#a8a39b]" />
+            <path d="M75.500 5.500h.01M69 5.500h.01M62.500 5.500h.01" class="stroke-[#57524c]" stroke-width="3.600" stroke-linecap="round" />
+            {name === 'clock' && (
+              <>
+                <circle cx="27" cy="41" r="20" class="fill-[#383430]" />
+                <circle cx="27" cy="41" r="16.500" class="fill-ink" />
+                <path d="M27 27v2.500M27 52.500V55M41 41h-2.500M15.500 41H13" class="stroke-[#8b867e]" stroke-width="1.800" stroke-linecap="round" />
+                <path data-hand="hour" d="M27 41l-7-4.500" class="origin-[27px_41px] stroke-[#1a1917]" stroke-width="3" stroke-linecap="round" />
+                <path data-hand="minute" d="M27 41V29.500" class="origin-[27px_41px] stroke-[#1a1917]" stroke-width="2.200" stroke-linecap="round" />
+                <g data-card>
+                  <rect x="53" y="19" width="22" height="34" rx="2.500" class="fill-[#cbc6be] stroke-[#8b867e]" stroke-width="1.200" />
+                  <path d="M57 25.500h14M57 30.500h9" class="stroke-[#8b867e]" stroke-width="2" stroke-linecap="round" />
+                  <g data-stamp class="origin-[64px_41px]">
+                    <circle cx="64" cy="41" r="7" class="fill-good" />
+                    <path d="M61 41.300l2.100 2.200L67 39" class="fill-none stroke-[#1a1917]" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" />
+                  </g>
+                </g>
+                <path d="M52 57.500h24" class="stroke-[#383430]" stroke-width="7" stroke-linecap="round" />
+              </>
+            )}
+            {name === 'chart' && (
+              <>
+                {BARS.map((height, bar) => (
+                  <rect data-bar x={9 + bar * 13.6} y={62 - height} width="9.500" height={height} rx="1.800" style={`transform-origin:0 62px`} class={bar === BARS.length - 1 ? 'fill-[#1a1917]' : 'fill-[#a8a39b]'} />
+                ))}
+                <path d="M6 63.500h71" class="stroke-[#57524c]" stroke-width="1.800" stroke-linecap="round" />
+              </>
+            )}
+            {name === 'table' && (
+              <>
+                <path d="M5 16h73v8H5z" class="fill-[#57524c]" />
+                {ROWS.map((cells, row) => (
+                  <>
+                    {row % 2 === 0 && <path d={`M5 ${25 + row * 10}h73v10H5z`} class="fill-[#d8d4cd]" />}
+                    {cells.map((width, cell) => (
+                      <rect data-cell x={COLUMNS[cell] + 3} y={28 + row * 10} width={width * 0.92} height="4" rx="2" style={`transform-origin:${COLUMNS[cell] + 3}px 0`} class="fill-[#57524c]" />
+                    ))}
+                  </>
+                ))}
+              </>
+            )}
+          </g></g>
+        ))}
+        <g transform="translate(6 81)"><g data-program="karaoke" class="origin-[129px_37px]">
+          <rect width="258" height="74" rx="5" class="fill-[#141312]"></rect>
+          <path d="M0 11V5a5 5 0 0 1 5-5h248a5 5 0 0 1 5 5v6z" class="fill-[#a8a39b]"></path>
+          <path d="M250.500 5.500h.01M244 5.500h.01M237.500 5.500h.01" class="stroke-[#57524c]" stroke-width="3.600" stroke-linecap="round"></path>
+          <text x="129" y="55" text-anchor="middle" class="fill-ink text-[length:max(25px,var(--label))] font-bold">{lyric.map((word, i) => <Fragment>{i > 0 && ' '}<tspan data-word>{word}</tspan></Fragment>)}</text>
+          <g data-ball-across><circle data-ball cx="129" cy="25" r="5" class="fill-ink"></circle></g>
+        </g></g>
+        </g>
+        {/* What is left of the picture as the tube goes dark. */}
+        <rect data-beam x="0" y="85" width="270" height="3" rx="1.500" class="origin-[135px_86.500px] fill-ink opacity-0"></rect>
+      </svg>
+      {/* Keyboard and mouse. */}
+      <path d="M-78 6l5-9H61l5 9q1 5-4 5H-74q-5 0-4-5z" class="fill-ink"></path>
+      <path d="M-68 2.500H56" class="stroke-[#a8a39b]" stroke-width="3.500" stroke-dasharray="7 3"></path>
+      <path d="M84 10q-2-13 10-13t12 13z" class="fill-ink"></path>
+    </g>
+
+    {/* The speaker and what comes out of it. */}
+    <g class="[transform:translate(calc((var(--monitor)+var(--singer)+62px)/2),-62px)]">
+      <g data-speaker class="origin-[0px_0px]">
+        <rect x="-21" y="-74" width="42" height="74" rx="7" class="fill-[#57524c]"></rect>
+        <circle cy="-54" r="8" class="fill-[#24221f]"></circle>
+        <circle cy="-24" r="14.500" class="fill-[#24221f]"></circle>
+        <circle cy="-24" r="5" class="fill-[#8b867e]"></circle>
+      </g>
+      {NOTES.map(({ x, y, single }) => (
+        <g transform={`translate(${x} ${y})`}>
+          <g data-note class="fill-ink stroke-ink [transform-box:fill-box] origin-center" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round">
+            {single ? (
+              <><ellipse cx="-3" cy="8" rx="4" ry="3" /><path d="M1 8V-8q1 5 7 6" class="fill-none" /></>
+            ) : (
+              <><ellipse cx="-7" cy="8" rx="4" ry="3" /><ellipse cx="7" cy="5" rx="4" ry="3" /><path d="M-3 8V-7l14-3V5" class="fill-none" /></>
+            )}
+          </g>
+        </g>
+      ))}
+    </g>
+
+    <g class="[transform:translate(var(--singer))]">
+      <Person name="singer" flip arm={-38} fore={-122}>
+        <g data-mic class="origin-[19px_53px]">
+          <path d="M19 52v10" class="stroke-[#a8a39b]" stroke-width="4" stroke-linecap="round"></path>
+          <circle cx="19" cy="65" r="5.200" class="fill-[#8b867e] stroke-ink" stroke-width="1.600"></circle>
+        </g>
+      </Person>
+    </g>
+  </g>
+</svg>
