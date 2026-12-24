@@ -21,7 +21,19 @@
   .offer:has([value="event"]:checked) [data-scene="event"],
   .offer:has([value="menu"]:checked) [data-scene="menu"],
   .offer:has([value="shop"]:checked) [data-scene="shop"] {
+    --laid-out: visible;
     visibility: inherit;
+  }
+  .offer:has([value="reply"]:checked) [data-scene="reply"],
+  .offer:has([value="tasks"]:checked) [data-scene="tasks"],
+  .offer:has([value="chart"]:checked) [data-scene="chart"],
+  .offer:has([value="document"]:checked) [data-scene="document"],
+  [data-scene][data-kept] {
+    --laid-out: visible;
+  }
+  /* The others are not laid out, so their pictures and fonts wait until show.ts, or a choice, asks for them. */
+  [data-scene] {
+    content-visibility: var(--laid-out, hidden);
   }
   /* The surface, lit from above the display. */
   .room {
@@ -194,6 +206,33 @@
   }
 }
 
+/* Stacked, an offer is as tall as its tallest example, so those stay laid out, still without loading anything. */
+@media (width < 1120px) {
+  .offers-look[data-look="f"] {
+    :is([data-scene="quote"], [data-scene="event"], [data-scene="reply"], [data-scene="inbox"]) {
+      --laid-out: visible;
+    }
+    .offer:not(:has([value="event"]:checked)) [data-scene="event"]:not([data-kept]) img {
+      @apply hidden;
+    }
+  }
+}
+@media (width < 600px) {
+  .offers-look[data-look="f"] {
+    [data-scene="menu"] {
+      --laid-out: visible;
+    }
+    .offer:not(:has([value="menu"]:checked)) [data-scene="menu"]:not([data-kept]) img {
+      @apply hidden;
+    }
+    .offer:not(:has([value="quote"]:checked)) [data-scene="quote"]:not([data-kept]) .ex,
+    .offer:not(:has([value="menu"]:checked)) [data-scene="menu"]:not([data-kept]) .ex,
+    .offer:not(:has([value="event"]:checked)) [data-scene="event"]:not([data-kept]) .ex {
+      font-family: inherit;
+    }
+  }
+}
+
 @media (width >= 1120px) {
   #offers:has([data-look="f"]) {
     @apply block h-screenful min-h-0 p-0;
@@ -269,6 +308,9 @@
       }
     }
     .offer:not(:has([name="offer"]:checked)) {
+      [data-scene]:not([data-kept]) {
+        --laid-out: hidden;
+      }
       .set,
       .text {
         @apply invisible;

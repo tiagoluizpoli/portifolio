@@ -307,7 +307,14 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
     }
     frames((selector) => arriving.querySelector<HTMLElement>(selector)!, add);
 
-    animations = queue.map(([element, steps]) => element.animate(keyframes(steps, length), length));
+    animations = queue.map(([element, steps]) => {
+      // Only for as long as it moves: one that runs through the whole scene is worked out again in every frame.
+      const [from, to] = [steps[0][0], steps[steps.length - 1][0]];
+      const own = steps.map(
+        ([at, style]): Keyframe => ({ ...style, offset: to > from ? (at - from) / (to - from) : 1 }),
+      );
+      return element.animate(own, { delay: from, duration: to - from, fill: 'both' });
+    });
     animations[0].onfinish = () => {
       // A keyboard user choosing a scene keeps it until they leave the picker.
       if (!picker.querySelector(':focus-visible')) advance();

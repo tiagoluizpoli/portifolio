@@ -17,6 +17,9 @@ const TYPED_FROM = 5700;
 const WORD_MS = 170;
 const photo = {
   src: '/images/examples/garden.webp',
+  srcset: '/images/examples/garden-640.webp 640w, /images/examples/garden.webp 960w',
+  // The same on both screens, so only one is loaded.
+  sizes: '(width >= 1120px) 31vw, 56vw',
   width: 960,
   height: 1010,
   alt: '',
