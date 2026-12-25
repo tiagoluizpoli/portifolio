@@ -138,18 +138,18 @@ export default {
       lines: [
         [
           'Backend',
-          'Node.js, TypeScript, .NET, C#, Fastify, Express, NestJS, Zod, Better Auth, Drizzle, Prisma, PostgreSQL, SQL Server, MongoDB',
+          'Node.js, TypeScript, .NET, C#, Python, Fastify, Express, Zod, NestJS, Better Auth, Drizzle, Prisma, PostgreSQL, SQL Server, SQLite, MongoDB, DynamoDB',
         ],
         [
           'Frontend',
-          'React, TypeScript, Next.js, Tailwind, shadcn/ui, TanStack Query, TanStack Router, TanStack Form, TanStack Table',
+          'React, TypeScript, Next.js, Angular, TanStack Query, Tailwind, TanStack Form, MUI, TanStack Router, shadcn/ui, TanStack Table',
         ],
         [
           'Infraestrutura',
-          'AWS, DigitalOcean, Cloudflare, Docker, Terraform, GitHub Actions, GitLab CI/CD, Grafana, OpenTelemetry',
+          'AWS, S3, Cognito, API Gateway, Fargate, DigitalOcean, GitLab CI/CD, Cloudflare, Firebase, GitHub Actions, Docker, Terraform, Bitbucket CI/CD, Bamboo, Grafana, OpenTelemetry',
         ],
-        ['IA', 'OpenAI, Azure OpenAI, Claude, Rekognition, Textract, Azure Document Intelligence'],
-        ['Testes', 'Vitest, Playwright'],
+        ['IA', 'OpenAI, Claude, Textract, Azure OpenAI, Rekognition, Azure Document Intelligence'],
+        ['Testes', 'Vitest, Playwright, xUnit'],
       ],
     },
     education: {

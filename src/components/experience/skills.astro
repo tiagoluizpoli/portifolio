@@ -16,8 +16,9 @@ const phrases = jobs.map(({ company }, job) => {
   return job === SELF ? 'Used while self-employed' : `Used at ${company}`;
 });
 
-// How the first areas share the width: with these, their chips fill the same number of rows on a small laptop.
-const SHARES = [216, 222, 200];
+// How the first areas share the width: with these, and the order of the skills, their chips fill five rows on a small
+// laptop. One row more and the section no longer fits its screen.
+const SHARES = [220, 185, 240];
 const groups = skills.lines.map(([area, list]) => {
   const words = list.split(', ').map((name) => {
     const used = tools.flatMap((names, job) => (names.includes(name) ? [job] : []));
@@ -32,7 +33,7 @@ const columns = [...groups.slice(0, -2).map((group) => [group]), groups.slice(-2
 <div
   data-skills
   data-phrases={JSON.stringify(phrases)}
-  class="relative isolate mt-[clamp(14px,2.2svh,26px)] grid gap-x-5 gap-y-7 max-[999px]:scripted:-mx-2 max-[999px]:mt-7 max-[379px]:scripted:-mx-3 min-[1200px]:grid-cols-[minmax(0,1fr)_clamp(236px,20vw,340px)]"
+  class="relative isolate mt-[clamp(14px,2.2svh,26px)] grid gap-x-5 gap-y-7 max-[999px]:scripted:-mx-2 max-[999px]:mt-7 max-[379px]:scripted:-mx-3 min-[1200px]:grid-cols-[minmax(0,1fr)_clamp(200px,16vw,340px)]"
 >
   <div class="flex flex-col">
     <div class="mb-1.5 flex items-center gap-2.5 leading-6 max-[999px]:scripted:px-2 max-[379px]:scripted:px-3">
@@ -45,12 +46,12 @@ const columns = [...groups.slice(0, -2).map((group) => [group]), groups.slice(-2
     <div class="flex flex-1 flex-col gap-2 text-[14px] [--chip:28px] min-[700px]:flex-row min-[700px]:max-[1199px]:flex-wrap min-[1200px]:gap-1.5 min-[1200px]:text-[12px] min-[1200px]:[--chip:22px] min-[1400px]:text-[13px] min-[1400px]:[--chip:24px] min-[1600px]:gap-2">
       {columns.map((column, at) => (
         <div
-          class:list={['contents min-[1200px]:flex min-[1200px]:flex-col min-[1200px]:gap-[inherit]', column.length > 1 ? 'min-[1200px]:w-[19.2em] min-[1600px]:w-[21.5em]' : 'min-[1200px]:flex-[var(--share)_1_0%]']}
+          class:list={['contents min-[1200px]:flex min-[1200px]:flex-col min-[1200px]:gap-[inherit]', column.length > 1 ? 'min-[1200px]:w-[17em]' : 'min-[1200px]:flex-[var(--share)_1_0%]']}
           style={`--share:${SHARES[at] ?? 0}`}
         >
           {column.map(({ area, words }, i) => (
-            <div role="group" aria-label={area} class:list={['rounded-[14px] bg-[#35312d] p-3.5 min-[700px]:max-[1199px]:flex-[1_1_40%] min-[1200px]:p-2.5 min-[1400px]:p-3', i === 0 ? 'min-[1200px]:flex-1' : 'min-[1200px]:flex min-[1200px]:items-center min-[1200px]:gap-3']}>
-              <p aria-hidden="true" class:list={['relative z-2 text-[16px] leading-5 font-semibold min-[1200px]:text-[14px] min-[1600px]:text-[15px]', i === 0 ? 'mb-2.5 min-[1200px]:mb-1.5 min-[1400px]:mb-2' : 'max-[1199px]:mb-2.5']}>{area}</p>
+            <div role="group" aria-label={area} class:list={['rounded-[14px] bg-[#35312d] p-3.5 min-[700px]:max-[1199px]:flex-[1_1_40%] min-[1200px]:p-2.5 min-[1400px]:p-3', i === 0 && 'min-[1200px]:flex-1']}>
+              <p aria-hidden="true" class="relative z-2 mb-2.5 text-[16px] leading-5 font-semibold min-[1200px]:mb-1.5 min-[1200px]:text-[14px] min-[1400px]:mb-2 min-[1600px]:text-[15px]">{area}</p>
               <div class="flex flex-wrap gap-2 min-[1200px]:gap-1.5 min-[1600px]:gap-2">
                 {words.map(({ name, used, where }) => (
                   <button

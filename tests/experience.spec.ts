@@ -34,21 +34,34 @@ const TIVIT_SKILLS = [
   'Node.js',
   'TypeScript',
   '.NET',
+  'C#',
+  'NestJS',
   'Drizzle',
   'Prisma',
   'PostgreSQL',
+  'DynamoDB',
+  'React',
   'TypeScript',
+  'MUI',
   'AWS',
+  'S3',
+  'Cognito',
+  'API Gateway',
+  'Fargate',
+  'GitLab CI/CD',
+  'Docker',
   'Terraform',
   'OpenAI',
+  'Textract',
   'Azure OpenAI',
   'Rekognition',
-  'Textract',
   'Azure Document Intelligence',
+  'Vitest',
 ];
 const WINDOWS = [
   { width: 1662, height: 955 },
   { width: 1440, height: 900 },
+  { width: 1290, height: 700 },
   { width: 1280, height: 720 },
 ];
 
@@ -100,7 +113,7 @@ for (const { path, heading, jobs, dates, texts, phrase, skills, education, conta
       const lit = () =>
         band.locator('[data-skill][data-lit]').evaluateAll((all) => all.map((one) => one.textContent?.split(':')[0]));
       await expect.poll(lit).toEqual(TIVIT_SKILLS);
-      expect(await band.innerText()).not.toMatch(/Angular|%|★/);
+      expect(await band.innerText()).not.toMatch(/%|★/);
     });
 
     test('fits one desktop screen', async ({ page }) => {
