@@ -1,6 +1,16 @@
 // Email and WhatsApp number are build settings, never written in this public repo. Errors name the setting and
 // never its value, because build logs are public.
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/tiago-seuaciuc';
+export const GITHUB_URL = 'https://github.com/tiagoluizpoli';
+
+/** A `mailto:` or wa.me link that opens with `text` already written; with no text it is the plain link. */
+export function withMessage(base: string, text: string, subject = ''): string {
+  if (!text) return base;
+  if (!base.startsWith('mailto:')) return `${base}?text=${encodeURIComponent(text)}`;
+  // Email apps expect CRLF line breaks.
+  const body = text.replace(/\r?\n/g, '\r\n');
+  return `${base}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
 
 export interface ContactSettings {
   email: string;

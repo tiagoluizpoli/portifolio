@@ -1,5 +1,5 @@
 ---
-import { LINKEDIN_URL } from '../contact';
+import { GITHUB_URL, LINKEDIN_URL } from '../contact';
 import { type Lang, languages } from '../content';
 
 interface Props {
@@ -21,7 +21,7 @@ const person = {
   jobTitle: hero.title,
   url: canonical,
   image,
-  sameAs: [LINKEDIN_URL],
+  sameAs: [LINKEDIN_URL, GITHUB_URL],
 };
 // Escape "<" so no text in the data can close the script tag.
 const personJson = JSON.stringify(person).replace(/</g, '\\u003c');

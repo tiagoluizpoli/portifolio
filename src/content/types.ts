@@ -29,14 +29,32 @@ export interface ShellContent {
   otherLanguage: { label: string; name: string };
 }
 
-export type ContactApp = 'email' | 'whatsapp';
+export type ContactApp = 'email' | 'whatsapp' | 'linkedin';
+
+interface ContactTopic {
+  label: string;
+  opener: string;
+}
+
+interface ContactButton {
+  app: ContactApp;
+  label: string;
+  note: string;
+}
 
 export interface ContactContent {
   heading: string;
   text: string;
-  /** Labels in the order the buttons appear: the first is the language's preferred app. */
-  apps: [{ app: ContactApp; label: string }, { app: ContactApp; label: string }];
-  downloadCv: string;
+  /** What the visitor wants, each with the message opening it writes. The first is the one the page starts with. */
+  topics: [ContactTopic, ...ContactTopic[]];
+  messageLabel: string;
+  /** The email's "To:" and its subject line. */
+  to: string;
+  subject: string;
+  /** In the order the buttons appear: the first is the language's preferred app. `note` says what the button does. */
+  apps: [ContactButton, ...ContactButton[]];
+  /** Shown once the message is on the clipboard, for LinkedIn. */
+  copied: { title: string; next: string };
 }
 
 export type WorkProjectId = 'church' | 'csti' | 'graziago';

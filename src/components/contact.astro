@@ -1,46 +1,258 @@
 ---
-import { type ContactSettings, LINKEDIN_URL } from '../contact';
-import type { Lang } from '../content';
+import { type ContactSettings, LINKEDIN_URL, withMessage } from '../contact';
 import type { ContactApp, ContactContent } from '../content/types';
-import { BUTTON, LINK } from './classes';
+import AppIcon from './app-icon.astro';
+import { BUTTON } from './classes';
+import Check from './offers/check.astro';
 
 interface Props {
   content: ContactContent;
-  lang: Lang;
 }
 
-const { content, lang } = Astro.props;
-const { heading, text, apps, downloadCv } = content;
+const { content } = Astro.props;
+const { heading, text, topics, messageLabel, to, subject, apps, copied } = content;
 const { email, whatsapp }: ContactSettings = __CONTACT__;
-const hrefs: Record<ContactApp, string> = { email: `mailto:${email}`, whatsapp: `https://wa.me/${whatsapp}` };
+const [{ opener }] = topics;
+const [{ app: firstApp }] = apps;
+const hrefs: Record<ContactApp, string> = {
+  email: withMessage(`mailto:${email}`, opener, subject),
+  whatsapp: withMessage(`https://wa.me/${whatsapp}`, opener),
+  linkedin: LINKEDIN_URL,
+};
+// The note under the window that goes with the app on show.
+const NOTE_SHOWN: Record<ContactApp, string> = {
+  email: 'group-data-[app=email]/app:visible group-data-[app=email]/app:opacity-100',
+  whatsapp: 'group-data-[app=whatsapp]/app:visible group-data-[app=whatsapp]/app:opacity-100',
+  linkedin: 'group-data-[app=linkedin]/app:visible group-data-[app=linkedin]/app:opacity-100',
+};
 ---
 
 <section
   id="contact"
-  class="band-stone grid min-h-[calc(var(--spacing-screenful)-var(--spacing-footer))] content-center gap-y-3 px-gutter py-room text-[17px] leading-[1.6] max-desk:text-[16px] desk:grid-cols-[56.5%_1fr]"
+  class="band-stone grid gap-x-[clamp(32px,6vw,110px)] gap-y-7 px-gutter pt-room pb-6 text-[17px] leading-[1.6] max-desk:text-[16px] desk:grid-cols-[1fr_minmax(0,620px)] desk:items-center"
 >
-  <h2 class="mb-room-title text-[clamp(34px,4.4vw,68px)] leading-[1.08] desk:max-w-[9em]">{heading}</h2>
   <div>
-    <p class="max-w-[48ch] text-pretty">{text}</p>
-    <p class="mt-[26px] flex flex-wrap items-center gap-3">
+    <h2 class="text-[clamp(32px,3.6vw,56px)] leading-[1.08]">{heading}</h2>
+    <p class="mt-5 max-w-[44ch]">{text}</p>
+    {/* Each one rewrites the message's opening. Without scripts the message can't change, so they aren't shown. */}
+    <div class="mt-6 hidden flex-wrap gap-2.5 scripted:flex">
+      {
+        topics.map(({ label, opener: start }, index) => (
+          <button
+            type="button"
+            data-opener={start}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            class="min-h-11 cursor-pointer rounded-full bg-soft px-[18px] text-[16px] font-medium transition-colors hover:bg-[color-mix(in_srgb,var(--color-soft),var(--color-ink)_12%)] aria-pressed:bg-ink aria-pressed:text-bg"
+          >
+            {label}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  {/* The message, drawn as it will look in the app under the pointer. `data-app` is that app. */}
+  <div data-message data-app={firstApp} data-subject={subject} class="group/app min-w-0">
+    <div class="relative overflow-hidden rounded-[18px] bg-[#ebe8e3] shadow-[0_24px_48px_-28px_#1a191799]">
+      <div aria-hidden="true" class="grid h-[62px] items-center px-5 leading-snug *:col-start-1 *:row-start-1 *:transition-[opacity,translate] *:duration-400 *:ease-settle">
+        <div class="flex items-center gap-3 group-data-[app=email]/app:-translate-y-2 group-data-[app=email]/app:opacity-0">
+          <img src="/images/avatar.webp" alt="" width="144" height="144" loading="lazy" decoding="async" class="size-10 shrink-0 rounded-full bg-[#141414]" />
+          <span class="font-semibold">Tiago Poli</span>
+        </div>
+        <div class="translate-y-2 text-[15px] opacity-0 group-data-[app=email]/app:translate-y-0 group-data-[app=email]/app:opacity-100">
+          <p><span class="text-dim">{to}</span> Tiago Poli</p>
+          <p class="font-semibold">{subject}</p>
+        </div>
+      </div>
+      <div class="relative h-[134px] max-desk:h-[160px] [--far:64px] max-desk:[--far:30px]">
+        {/* One shape becomes a WhatsApp bubble, a LinkedIn message or a sheet of email. */}
+        <div class="absolute inset-0 transition-[clip-path,background-color] duration-600 ease-settle group-data-[app=email]/app:bg-white group-data-[app=email]/app:[clip-path:inset(0_0_0_0_round_0_0_0_0)] group-data-[app=linkedin]/app:bg-white group-data-[app=linkedin]/app:[clip-path:inset(4px_var(--far)_18px_18px_round_4px_16px_16px_16px)] group-data-[app=whatsapp]/app:bg-[#d5ebcd] group-data-[app=whatsapp]/app:[clip-path:inset(4px_18px_18px_var(--far)_round_16px_4px_16px_16px)]"></div>
+        <textarea
+          readonly
+          rows="3"
+          maxlength="1000"
+          autocomplete="off"
+          aria-label={messageLabel}
+          class="absolute top-[14px] left-0 h-[88px] max-desk:h-[114px] w-[calc(100%-var(--far)-52px)] translate-x-5 resize-none rounded-[8px] bg-transparent text-[17px] leading-[1.5] text-ink caret-ink transition-[translate] duration-600 ease-settle [scrollbar-color:#a8a39b_transparent] outline-offset-0 group-data-[app=linkedin]/app:translate-x-[34px] group-data-[app=whatsapp]/app:translate-x-[calc(var(--far)+16px)]"
+          set:text={opener}
+        />
+      </div>
+      {/* Covers the message once it is copied, long enough to read before LinkedIn's tab hides the page. */}
+      <div
+        aria-hidden="true"
+        data-copied-panel
+        class="invisible absolute inset-0 flex items-center gap-5 bg-ink px-7 text-bg transition-[clip-path,visibility] duration-500 ease-settle [clip-path:inset(100%_0_0_0)] group-data-leaving/app:visible group-data-leaving/app:[clip-path:inset(0)] max-desk:gap-4 max-desk:px-5"
+      >
+        <span class="grid size-14 shrink-0 place-items-center rounded-full bg-good text-ink group-data-leaving/app:animate-[pop_0.5s_var(--ease-settle)_0.2s_backwards]">
+          <Check class="size-7 [stroke-dasharray:18] group-data-leaving/app:animate-[tick_0.45s_ease-out_0.4s_backwards]" />
+        </span>
+        <span>
+          <b class="block text-[26px] leading-tight font-semibold max-desk:text-[22px]">{copied.title}</b>
+          <span class="mt-1.5 block leading-snug">{copied.next}</span>
+        </span>
+        {/* Fills up while the page waits. */}
+        <i class="absolute inset-x-0 bottom-0 h-1 origin-left bg-good group-data-leaving/app:animate-[draw_var(--wait)_linear]"></i>
+      </div>
+    </div>
+
+    <p class="mt-5 flex flex-wrap items-center gap-3">
       {
         apps.map(({ app, label }, index) => (
           <a
+            data-send={app}
             class:list={[
               BUTTON,
-              'duration-200',
+              'gap-2.5 duration-200 max-menu:px-4',
               index === 0 ? 'bg-ink text-bg hover:bg-body' : 'bg-soft text-ink hover:bg-[color-mix(in_srgb,var(--color-soft),var(--color-ink)_12%)]',
             ]}
             href={hrefs[app]}
+            aria-describedby={`contact-${app}`}
+            {...(app === 'email' ? {} : { target: '_blank', rel: 'noopener' })}
           >
+            <AppIcon app={app} />
             {label}
           </a>
         ))
       }
     </p>
-    <p class="mt-[26px] flex flex-wrap items-center gap-x-7 gap-y-3.5">
-      <a class={LINK} href={LINKEDIN_URL}>LinkedIn</a>
-      <a class={LINK} href={`/cv/${lang}`}>{downloadCv}</a>
-    </p>
+    <div class="mt-3 grid text-[15px] leading-snug text-dim *:col-start-1 *:row-start-1">
+      {
+        apps.map(({ app, note }) => (
+          <p id={`contact-${app}`} class:list={['invisible opacity-0 transition-opacity duration-300 group-data-copied/app:invisible! group-data-copied/app:opacity-0!', NOTE_SHOWN[app]]}>
+            {note}
+            {app === 'email' && ' '}{app === 'email' && <span class="text-ink wrap-anywhere select-all">{email}</span>}
+          </p>
+        ))
+      }
+      <p role="status" data-status data-text={`${copied.title}. ${copied.next}`} class="text-ink"></p>
+    </div>
   </div>
 </section>
+
+<script>
+  import { withMessage } from '../contact';
+
+  const TYPE = 28;
+  const ERASE = 14;
+  const SHOWN_SHARE = 0.5;
+  // Time to read "Message copied". Browsers stop allowing a new tab about 5 seconds after the click.
+  const WAIT = 2000;
+  // The panel is still there for a moment if the visitor comes straight back.
+  const LINGER = 1500;
+  const section = document.querySelector<HTMLElement>('#contact')!;
+  const root = section.querySelector<HTMLElement>('[data-message]')!;
+  const box = root.querySelector('textarea')!;
+  const status = root.querySelector<HTMLElement>('[data-status]')!;
+  const topics = [...section.querySelectorAll<HTMLButtonElement>('[data-opener]')];
+  const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-send]')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let opener = topics[0].dataset.opener!;
+  // What the message says once the typing is over; the links always carry this, never half a sentence.
+  let message = opener;
+  let timer = 0;
+  box.readOnly = false;
+
+  const update = () => {
+    for (const link of links) {
+      if (link.dataset.send === 'linkedin') continue;
+      const [base] = link.href.split('?');
+      link.href = withMessage(base, message, root.dataset.subject);
+    }
+    for (const topic of topics)
+      topic.setAttribute('aria-pressed', `${topic.dataset.opener === opener && message.startsWith(opener)}`);
+  };
+  const finish = () => {
+    clearTimeout(timer);
+    if (box.value !== message) box.value = message;
+  };
+  /** Erases back to where both openings agree, then types the new one. `rest` is the visitor's own text, left alone. */
+  const retype = (from: string, rest: string) => {
+    message = opener + rest;
+    update();
+    if (calm.matches) return finish();
+    let shown = from;
+    const step = () => {
+      const erasing = !opener.startsWith(shown);
+      shown = erasing ? shown.slice(0, -1) : opener.slice(0, shown.length + 1);
+      box.value = shown + rest;
+      if (shown !== opener) timer = window.setTimeout(step, erasing ? ERASE : TYPE);
+    };
+    step();
+  };
+
+  for (const topic of topics)
+    topic.onclick = () => {
+      finish();
+      const kept = message.startsWith(opener);
+      const own = message && ` ${message}`;
+      const from = kept ? opener : '';
+      const rest = kept ? message.slice(opener.length) : own;
+      opener = topic.dataset.opener!;
+      retype(from, rest);
+    };
+  box.onfocus = finish;
+  box.oninput = () => {
+    message = box.value;
+    update();
+  };
+
+  /** Whether the message is now on the clipboard. */
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      return true;
+    } catch {
+      // Refused, or missing because the page isn't on https: the old way copies what is selected.
+      const focused = document.activeElement;
+      box.select();
+      const copied = document.execCommand('copy');
+      box.setSelectionRange(0, 0);
+      box.blur();
+      if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+      return copied;
+    }
+  };
+
+  const show = (app: string) => {
+    if (root.dataset.app === app) return;
+    root.dataset.app = app;
+    delete root.dataset.copied;
+    status.textContent = '';
+  };
+  for (const link of links) {
+    const app = link.dataset.send!;
+    link.onpointerenter = link.onfocus = () => show(app);
+    if (app !== 'linkedin') continue;
+    const open = () => {
+      const tab = window.open(link.href, '_blank');
+      if (tab) tab.opener = null;
+      // A browser that blocks the late tab opens LinkedIn in this one.
+      else location.assign(link.href);
+    };
+    root.style.setProperty('--wait', `${WAIT}ms`);
+    // LinkedIn has no link that fills in a message, so it goes along on the clipboard, and the visitor is told first.
+    link.onclick = async (event) => {
+      finish();
+      if (!message) return;
+      event.preventDefault();
+      if ('leaving' in root.dataset) return;
+      if (!(await copy())) return open();
+      root.dataset.copied = root.dataset.leaving = '';
+      status.textContent = status.dataset.text!;
+      setTimeout(() => {
+        open();
+        setTimeout(() => delete root.dataset.leaving, LINGER);
+      }, WAIT);
+    };
+  }
+
+  // The first message types itself when the section comes into view, unless the visitor got there first.
+  new IntersectionObserver(
+    ([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (!calm.matches && message === opener && document.activeElement !== box) retype('', '');
+    },
+    { threshold: SHOWN_SHARE },
+  ).observe(root);
+</script>

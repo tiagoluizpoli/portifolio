@@ -72,7 +72,7 @@ for (const p of pages) {
       name: 'Tiago Poli',
       jobTitle: p.jobTitle,
       url: `${site}${p.path}`,
-      sameAs: ['https://www.linkedin.com/in/tiago-seuaciuc'],
+      sameAs: ['https://www.linkedin.com/in/tiago-seuaciuc', 'https://github.com/tiagoluizpoli'],
     });
   });
 }

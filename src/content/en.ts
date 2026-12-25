@@ -163,10 +163,23 @@ export default {
   contact: {
     heading: 'Tell me what you need.',
     text: 'Hiring for your team, or looking for someone to take on a project? Either is a good reason to write.',
-    apps: [
-      { app: 'email', label: 'Send an email' },
-      { app: 'whatsapp', label: 'WhatsApp' },
+    topics: [
+      { label: 'I’m hiring', opener: 'Hi Tiago! I saw your portfolio and I’d like to talk about a role on my team.' },
+      { label: 'I have a project', opener: 'Hi Tiago! I saw your portfolio and I’d like to talk about a project.' },
+      { label: 'Something else', opener: 'Hi Tiago! I saw your portfolio and I’d like to have a chat.' },
     ],
-    downloadCv: 'Download CV',
+    messageLabel: 'Your message',
+    to: 'To:',
+    subject: 'Hello from your portfolio',
+    apps: [
+      {
+        app: 'linkedin',
+        label: 'Message on LinkedIn',
+        note: 'Copies this message and opens my profile, so you can paste it there.',
+      },
+      { app: 'whatsapp', label: 'WhatsApp', note: 'Opens our WhatsApp chat with this message ready to send.' },
+      { app: 'email', label: 'Email', note: 'Opens your email app with this message, to' },
+    ],
+    copied: { title: 'Message copied', next: 'Opening LinkedIn. Just paste it there.' },
   },
 } satisfies Content;

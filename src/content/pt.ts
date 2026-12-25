@@ -163,10 +163,22 @@ export default {
   contact: {
     heading: 'Me conte o que você precisa.',
     text: 'Está contratando para o seu time ou procurando alguém para tocar um projeto? Os dois são bons motivos para me escrever.',
-    apps: [
-      { app: 'whatsapp', label: 'Chamar no WhatsApp' },
-      { app: 'email', label: 'Mandar um email' },
+    topics: [
+      { label: 'Tenho um projeto', opener: 'Oi, Tiago! Vi seu portfólio e queria conversar sobre um projeto.' },
+      {
+        label: 'Estou contratando',
+        opener: 'Oi, Tiago! Vi seu portfólio e queria conversar sobre uma vaga no meu time.',
+      },
+      { label: 'Outro assunto', opener: 'Oi, Tiago! Vi seu portfólio e queria trocar uma ideia.' },
     ],
-    downloadCv: 'Baixar currículo',
+    messageLabel: 'Sua mensagem',
+    to: 'Para:',
+    subject: 'Vi seu portfólio',
+    apps: [
+      { app: 'whatsapp', label: 'Chamar no WhatsApp', note: 'Abre nossa conversa no WhatsApp com a mensagem pronta.' },
+      { app: 'linkedin', label: 'LinkedIn', note: 'Copia a mensagem e abre meu perfil. Aí é só colar lá.' },
+      { app: 'email', label: 'Email', note: 'Abre seu app de email com a mensagem pronta, para' },
+    ],
+    copied: { title: 'Mensagem copiada', next: 'Abrindo o LinkedIn. É só colar lá.' },
   },
 } satisfies Content;

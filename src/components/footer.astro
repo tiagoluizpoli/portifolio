@@ -1,16 +1,23 @@
 ---
-import { LINKEDIN_URL } from '../contact';
+import { GITHUB_URL } from '../contact';
+import { type Lang, languages } from '../content';
+import AppIcon from './app-icon.astro';
 import { LINK } from './classes';
 
 interface Props {
-  name: string;
+  lang: Lang;
 }
+
+const { lang } = Astro.props;
+const { name, title, downloadCv } = languages[lang].content.hero;
 ---
 
-<!-- A direct child of body, so it is the page's footer landmark; it continues Contact's stone band. -->
-<footer class="band-stone h-footer px-gutter text-[15px] text-dim">
-  <div class="flex items-baseline justify-between gap-6 border-ink/15 border-t pt-6">
-    <span>{Astro.props.name}</span>
-    <a class={LINK} href={LINKEDIN_URL}>LinkedIn</a>
-  </div>
+<!-- A direct child of body, so it is the page's footer landmark; it continues Contact's stone band. Contact has the
+     ways to talk to Tiago; this has the places to see more of him, so no link is there twice. -->
+<footer class="band-stone flex flex-wrap items-center justify-between gap-x-10 gap-y-3 px-gutter pt-8 pb-9 text-[15px] text-dim">
+  <p><span class="font-semibold text-ink">{name}</span> · {title}</p>
+  <p class="flex items-center gap-7">
+    <a class:list={[LINK, 'inline-flex items-center gap-2']} href={GITHUB_URL}><AppIcon app="github" />GitHub</a>
+    <a class={LINK} href={`/cv/${lang}`}>{downloadCv}</a>
+  </p>
 </footer>
