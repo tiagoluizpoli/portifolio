@@ -23,8 +23,8 @@ const counted = [
 ];
 
 // Web-sized copies of the approved portrait (resized and compressed only), 3344 × 1882 originally.
-const PORTRAIT_WIDTHS = [800, 1280, 1920, 2600, 3344];
-const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${width}w`).join(', ');
+const PORTRAIT_WIDTHS = [800, 1280, 1600, 1920, 2600, 3344];
+const srcset = (widths: number[]) => widths.map((width) => `/images/portrait-${width}.webp ${width}w`).join(', ');
 ---
 
 <section
@@ -35,16 +35,20 @@ const srcset = PORTRAIT_WIDTHS.map((width) => `/images/portrait-${width}.webp ${
   <div
     class="absolute inset-0 desk:h-[min(100%,100svh)] after:absolute after:inset-x-0 after:top-[60%] after:bottom-0 after:bg-linear-to-b after:from-transparent after:to-bg after:content-[''] max-desk:relative max-desk:h-[56svh] max-desk:min-h-[340px] max-desk:after:top-[55%] max-desk:after:-bottom-px"
   >
-    <img
-      src="/images/portrait-1920.webp"
-      srcset={srcset}
-      sizes="(max-width: 820px) 110vh, max(100vw, 178vh)"
-      width="1920"
-      height="1081"
-      alt={portraitAlt}
-      fetchpriority="high"
-      class="size-full object-cover object-[0_30%] motion-safe:animate-settle max-desk:object-[21%_0] desk:[@media(max-height:500px)]:object-top desk:[@media(max-aspect-ratio:3/2)]:object-[42%_30%]"
-    />
+    {/* Phones show half of it, on dense screens: past 1600 they would only download more. */}
+    <picture class="contents">
+      <source media="(max-width: 820px)" srcset={srcset(PORTRAIT_WIDTHS.filter((width) => width <= 1600))} sizes="100vh" />
+      <img
+        src="/images/portrait-1920.webp"
+        srcset={srcset(PORTRAIT_WIDTHS)}
+        sizes="max(100vw, 178vh)"
+        width="1920"
+        height="1081"
+        alt={portraitAlt}
+        fetchpriority="high"
+        class="size-full object-cover object-[0_30%] motion-safe:animate-settle max-desk:object-[21%_0] desk:[@media(max-height:500px)]:object-top desk:[@media(max-aspect-ratio:3/2)]:object-[42%_30%]"
+      />
+    </picture>
   </div>
   <div
     class="relative px-gutter max-desk:-mt-24 max-desk:pb-12 desk:my-auto desk:ml-[56.5vw] desk:not-short:py-8 desk:pl-0 short:py-0 desk:[@media(max-aspect-ratio:3/2)]:ml-[58vw]"

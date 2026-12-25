@@ -55,7 +55,7 @@ for (const [width, height] of SHORT_WIDE_WINDOWS)
   }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/pt/');
-    const portrait = page.locator('img[fetchpriority="high"]').locator('..');
+    const portrait = page.locator('div:has(> picture > img[fetchpriority="high"])');
     expect((await portrait.boundingBox())?.height).toBeLessThanOrEqual(height);
   });
 
@@ -285,7 +285,10 @@ test.describe('menu', () => {
       const bar = await header.evaluate((element) => element.getBoundingClientRect());
       expect(bar.top).toBe(0);
       const section = await page.locator(`#${id}`).evaluate((element) => element.getBoundingClientRect().top);
-      expect(Math.abs(section - bar.bottom)).toBeLessThanOrEqual(1);
+      // Contact is the last section and shorter than the screen, so there the page simply ends.
+      const atEnd = await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 1);
+      if (id === 'contact' && atEnd) expect(section).toBeGreaterThanOrEqual(bar.bottom - 1);
+      else expect(Math.abs(section - bar.bottom)).toBeLessThanOrEqual(1);
     }
   });
 
