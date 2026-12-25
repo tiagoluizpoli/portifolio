@@ -1,5 +1,5 @@
 // PROTOTYPE: draws the two lines of "How I work" at any second of their own story, `LINE_LENGTH` long.
-import { clamp, out, part } from './player';
+import { attribute, clamp, out, part, style } from './player';
 
 export const LINE_LENGTH = 11.4;
 
@@ -17,10 +17,10 @@ export function rushLine(root: HTMLElement) {
     const distance = box.clientWidth - runner.offsetWidth;
     const run = part(t, 0.3, 1.7);
     const broken = part(t, 2.2, 2.6, out);
-    rush.style.transform = `scaleX(${run})`;
-    runner.style.transform = `translate(${(run - 1) * distance}px, ${broken * 12}px) scale(${1 - broken * 0.25})`;
-    runner.style.backgroundColor = broken > 0 ? '' : 'var(--color-ink)';
-    crack.style.opacity = `${broken}`;
+    style(rush, 'transform', `scaleX(${run})`);
+    style(runner, 'transform', `translate(${(run - 1) * distance}px, ${broken * 12}px) scale(${1 - broken * 0.25})`);
+    style(runner, 'background-color', broken > 0 ? '' : 'var(--color-ink)');
+    style(crack, 'opacity', `${broken}`);
   };
 }
 
@@ -84,10 +84,10 @@ export function workLine(root: HTMLElement) {
     for (const { svg, lines, options, heads, rings, weight, gate, bloom, end } of views) {
       if (!svg.clientWidth) continue;
       options.forEach((path, i) => {
-        path.style.strokeDasharray = `${part(t, 0.1 + i * 0.07, 1 + i * 0.07, out)} 2`;
+        style(path, 'stroke-dasharray', `${part(t, 0.1 + i * 0.07, 1 + i * 0.07, out)} 2`);
         // Bright while they are being weighed, faint once one is chosen.
-        path.style.stroke = 'var(--color-ink)';
-        path.style.strokeOpacity = `${0.18 + 0.5 * (1 - part(t, 1.6, 2.1))}`;
+        style(path, 'stroke', 'var(--color-ink)');
+        style(path, 'stroke-opacity', `${0.18 + 0.5 * (1 - part(t, 1.6, 2.1))}`);
       });
       const redone = t >= CAUGHT;
       for (const [name, { path, length }] of lines) {
@@ -96,9 +96,9 @@ export function workLine(root: HTMLElement) {
         const drawn = part(t, from, to);
         // The mistake stays red until it is on its way back.
         const wrong = (name === 'bar2' || name === 'check2') && t >= CAUGHT - 0.1 && t < RETURN[0];
-        path.style.strokeDasharray = wrong ? 'none' : `${drawn * length} ${length * 2}`;
-        path.style.visibility = drawn > 0 || wrong ? 'visible' : 'hidden';
-        path.style.stroke = wrong ? 'var(--color-bad)' : '';
+        style(path, 'stroke-dasharray', wrong ? 'none' : `${drawn * length} ${length * 2}`);
+        style(path, 'visibility', drawn > 0 || wrong ? 'visible' : 'hidden');
+        style(path, 'stroke', wrong ? 'var(--color-bad)' : '');
       }
       heads.forEach((head, i) => {
         let place: { path: SVGPathElement; length: number } | undefined;
@@ -117,28 +117,28 @@ export function workLine(root: HTMLElement) {
           along = part(t, RETURN[0], RETURN[1]);
         }
         const merged = i !== 1 && t > TIMES[`join${i}`][1];
-        head.style.opacity = place && !merged && t < TIMES.last[1] ? '1' : '0';
+        style(head, 'opacity', place && !merged && t < TIMES.last[1] ? '1' : '0');
         for (const circle of head.children as HTMLCollectionOf<SVGElement>)
-          circle.style.fill = isBack ? 'var(--color-bad)' : mine ? 'var(--color-skin)' : '';
+          style(circle, 'fill', isBack ? 'var(--color-bad)' : mine ? 'var(--color-skin)' : '');
         if (!place) return;
         const { x, y } = place.path.getPointAtLength(along * place.length);
-        head.setAttribute('transform', `translate(${x} ${y})`);
+        attribute(head, 'transform', `translate(${x} ${y})`);
       });
       [1.5, 2.8, 9.6].forEach((at, i) => {
         const [circle, dot] = rings[i].children as HTMLCollectionOf<SVGElement>;
         const grown = part(t, at, at + 0.45, out);
-        rings[i].style.opacity = `${clamp(grown * 3)}`;
-        circle.setAttribute('r', `${(34 - 21 * grown) * weight}`);
-        dot.setAttribute('r', `${5 * weight * part(t, at + 0.2, at + 0.5, out)}`);
+        style(rings[i], 'opacity', `${clamp(grown * 3)}`);
+        attribute(circle, 'r', `${(34 - 21 * grown) * weight}`);
+        attribute(dot, 'r', `${5 * weight * part(t, at + 0.2, at + 0.5, out)}`);
       });
       // The gate lights up as each part gets there.
       const light = Math.max(...[6.4, 6.7, 8.3].map((at) => (t < at ? 0 : 1 - part(t, at, at + 0.6, out))));
-      gate.style.strokeWidth = `${(2 + light * 3) * weight}`;
-      gate.style.stroke = t >= CAUGHT && t < CAUGHT + 0.35 ? 'var(--color-bad)' : '';
+      style(gate, 'stroke-width', `${(2 + light * 3) * weight}`);
+      style(gate, 'stroke', t >= CAUGHT && t < CAUGHT + 0.35 ? 'var(--color-bad)' : '');
       const live = part(t, 10.7, 11.3, out);
-      end.setAttribute('r', `${11 * weight * live}`);
-      bloom.setAttribute('r', `${(11 + 48 * live) * weight}`);
-      bloom.style.opacity = live > 0 ? `${1 - live}` : '0';
+      attribute(end, 'r', `${11 * weight * live}`);
+      attribute(bloom, 'r', `${(11 + 48 * live) * weight}`);
+      style(bloom, 'opacity', live > 0 ? `${1 - live}` : '0');
     }
   };
 }

@@ -6,6 +6,23 @@ export const out = (x: number) => 1 - (1 - x) ** 4;
 /** How far `t` is from `a` to `b`, eased. */
 export const part = (t: number, a: number, b: number, ease = inOut) => ease(clamp((t - a) / (b - a)));
 
+const written = new WeakMap<Element, Map<string, string>>();
+/** True the first time, and whenever `value` differs from the last one given for this element and `name`. */
+function changed(element: Element, name: string, value: string) {
+  const values = written.get(element) ?? new Map<string, string>();
+  if (values.get(name) === value) return false;
+  written.set(element, values.set(name, value));
+  return true;
+}
+/** Sets a style only when it changes: most parts stand still at any moment, and rewriting them costs a repaint. */
+export function style(element: HTMLElement | SVGElement, name: string, value: string) {
+  if (changed(element, name, value)) element.style.setProperty(name, value);
+}
+/** The same for an attribute. */
+export function attribute(element: Element, name: string, value: string) {
+  if (changed(element, `@${name}`, value)) element.setAttribute(name, value);
+}
+
 const VISIBLE = 0.35;
 /** The longest step between two frames, so a slow frame never skips part of the story. */
 const MAX_STEP = 0.05;

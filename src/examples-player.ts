@@ -147,6 +147,10 @@ export interface ExamplesPlayer extends Player {
   /** The scene it is at, or the one at `index`. */
   scene(index?: number): HTMLElement;
   index(): number;
+  /** Off screen: lets go of the paused animations, since each holds a layer that slows the whole page's drawing. */
+  rest(): void;
+  /** Puts them back exactly where they were. */
+  wake(): void;
 }
 
 /** Carries the visitor from one whole picture (`data-sweep`) to another; `begin` starts the new one. */
@@ -166,6 +170,7 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
   // Scenes on their way out: what holds each as it was, and what takes it away.
   let exits: { scene: HTMLElement; held: Animation[]; fading: Animation[] }[] = [];
   const moving = () => [...animations, ...exits.flatMap(({ fading }) => fading)];
+  const resting = new Map<Animation, CSSNumberish | null>();
 
   /** Shows a scene: finished and still, or playing from its start, with the boxes coming from the one before. */
   const show = (next: number, playing: boolean) => {
@@ -262,6 +267,18 @@ export function examplesPlayer(root: HTMLElement, onEnd?: () => void, turn?: Tur
     start: (scene) => show(scene, running),
     scene: (index = current) => scenes[index],
     index: () => current,
+    rest() {
+      for (const animation of moving()) {
+        if (animation.playState !== 'paused') continue;
+        resting.set(animation, animation.currentTime);
+        animation.cancel();
+      }
+    },
+    wake() {
+      // Only those still in use: another scene may have started meanwhile.
+      for (const animation of moving()) if (resting.has(animation)) animation.currentTime = resting.get(animation)!;
+      resting.clear();
+    },
     play() {
       running = true;
       film();

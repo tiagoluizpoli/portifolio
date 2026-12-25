@@ -127,6 +127,28 @@ test('plays one example after the other, at one height, until paused', async ({ 
   expect(await time(page, 'book')).toBe(stopped);
 });
 
+test('lets go of its animations off screen and takes them up where they were', async ({ page }) => {
+  await page.goto('/');
+  await offers(page).scrollIntoViewIfNeeded();
+  await expect.poll(() => time(page, 'book')).toBeGreaterThan(1000);
+  await offers(page).getByRole('button', { name: en.motion.pause }).press('Enter');
+  await clock(page, 'book').evaluate((line) => line.getAnimations()[0].ready);
+  const paused = () =>
+    offers(page).evaluate((section) =>
+      section
+        .getAnimations({ subtree: true })
+        .filter(({ playState }) => playState === 'paused')
+        .map(({ currentTime }) => Number(currentTime))
+        .sort((a, b) => a - b),
+    );
+  const before = await paused();
+  expect(before.length).toBeGreaterThan(0);
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+  await expect.poll(paused).toEqual([]);
+  await offers(page).scrollIntoViewIfNeeded();
+  await expect.poll(paused).toEqual(before);
+});
+
 test('keeps an example picked with the keyboard until the visitor leaves the names', async ({ page }) => {
   await page.goto('/');
   await offers(page).scrollIntoViewIfNeeded();

@@ -28,6 +28,7 @@ let open = choices.findIndex((choice) => choice.checked);
 let live = open;
 let waiting = false;
 let seen = false;
+let away = true;
 
 const cross = crossingFrame(() => calm && held);
 
@@ -127,6 +128,7 @@ function update() {
   players.forEach((player, i) => {
     if (!held && seen && i === open) player.play();
     else player.pause();
+    if (away) player.rest();
   });
 }
 
@@ -184,8 +186,18 @@ new IntersectionObserver(
     if (!entry.isIntersecting) return;
     observer.disconnect();
     if (!held) players[open].load();
+    update();
   },
   { rootMargin: NEAR },
+).observe(show);
+// Comes before the next one, so they are awake when it plays them. Behind the page's fixed header is away too.
+new IntersectionObserver(
+  ([entry]) => {
+    away = !entry.isIntersecting;
+    if (!away) for (const player of players) player.wake();
+    update();
+  },
+  { rootMargin: '-64px 0px -8px' },
 ).observe(show);
 new IntersectionObserver(
   ([entry]) => {

@@ -47,7 +47,7 @@ const { shortcut, process, broke, mine, stages } = copy[lang];
 
 <script>
   import { LINE_LENGTH, rushLine, workLine } from './line-art';
-  import { out, part, playStages } from './player';
+  import { out, part, playStages, style } from './player';
 
   const REST = 3.5;
   const STARTS = [0, 2.7, 4.3, 6.2, 9];
@@ -57,6 +57,6 @@ const { shortcut, process, broke, mine, stages } = copy[lang];
   playStages(root, STARTS, LINE_LENGTH, REST, (t) => {
     drawRush(t);
     drawWork(t);
-    broke.style.opacity = `${part(t, 2.2, 2.6, out)}`;
+    style(broke, 'opacity', `${part(t, 2.2, 2.6, out)}`);
   });
 </script>
