@@ -1,0 +1,15 @@
+---
+// PROTOTYPE: vibe coding as a line: straight to the end, where it breaks.
+interface Props {
+  class?: string;
+}
+
+const { class: extra } = Astro.props;
+---
+
+<div data-rush-line class:list={['relative', extra]} aria-hidden="true">
+  <i class="absolute inset-x-1 top-1/2 h-px bg-ink/20"></i>
+  <i data-rush class="absolute inset-x-1 top-1/2 -mt-[1.5px] h-[3px] origin-left rounded-full bg-ink"></i>
+  <i data-crack class="absolute top-1/2 right-0 -mt-[1.5px] h-[3px] w-[22%] bg-bg bg-[repeating-linear-gradient(90deg,var(--color-bad)_0_8px,transparent_8px_18px)]"></i>
+  <i data-runner class="absolute top-1/2 right-0 -mt-[7px] size-3.5 rounded-full bg-bad"></i>
+</div>

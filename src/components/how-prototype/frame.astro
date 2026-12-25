@@ -1,0 +1,32 @@
+---
+// PROTOTYPE: what every variant of "How I work" shares: the heading and the motion button.
+import type { Lang } from '../../content';
+import MotionButton from '../motion-button.astro';
+import { copy } from './copy';
+
+interface Props {
+  lang: Lang;
+  variant: string;
+  /** Fills one desktop screen exactly: the slot shrinks until everything is in it. */
+  fit?: boolean;
+}
+
+const { lang, variant, fit = false } = Astro.props;
+const { heading, lead, motion } = copy[lang];
+---
+
+<section id="how" data-how={variant} class:list={[
+  'group/motion bg-bg px-gutter',
+  fit
+    ? 'flex flex-col justify-center gap-7 py-room desk:h-screenful desk:min-h-[590px] desk:gap-[clamp(12px,2.8svh,32px)] desk:py-[clamp(20px,3.4svh,56px)] desk:max-wide:min-h-[700px]'
+    : 'grid grid-cols-[minmax(0,1fr)] content-center gap-8 py-room desk:min-h-screenful',
+]}>
+  <div class="grid gap-5 desk:grid-cols-2 desk:items-end desk:gap-[clamp(20px,2.6vw,44px)]">
+    <h2 class="max-w-[19em]">{heading}</h2>
+    <div class="flex items-end justify-between gap-6">
+      <p class="max-w-[62ch] text-[16px] text-body">{lead}</p>
+      <MotionButton labels={motion} class="shrink-0 bg-soft text-ink hover:bg-ink hover:text-bg focus-visible:outline-mark" />
+    </div>
+  </div>
+  <slot />
+</section>

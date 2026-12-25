@@ -30,3 +30,9 @@ home-modern.webp      Matt Bango           https://stocksnap.io/photo/modern-des
 home-kitchen.webp     NeONBRAND            https://stocksnap.io/photo/house-interior-APBDJIC32G
 home-dining.webp      Matt Bango           https://stocksnap.io/photo/kitchen-interior-3ZX53UFU8B
 teapot.webp           Nashad Abdu          https://stocksnap.io/photo/ceramic-teapot-5811FEC469
+
+The bakery's photos are from Wikimedia Commons, also under CC0 1.0, cropped and converted to WebP.
+
+bakery-croissant.webp Herry Wibisono       https://commons.wikimedia.org/w/index.php?curid=45733817
+bakery-rings.webp     Fumikas Sagisavas    https://commons.wikimedia.org/w/index.php?curid=148638056
+bakery-cupcake.webp   Kmangwane   https://commons.wikimedia.org/wiki/File:Birthday_Cupcakes.jpg

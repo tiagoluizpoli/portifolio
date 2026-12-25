@@ -1,0 +1,393 @@
+---
+// PROTOTYPE B: the same page made twice, side by side. One is thrown together and falls apart at the first click; the
+// other is chosen, planned, built by several hands at once, checked, and goes online when Tiago says so.
+// Everything inside a window is in ems, 100 across, so it grows with it.
+import type { Lang } from '../../content';
+import Check from '../offers/check.astro';
+import { copy } from './copy';
+import Frame from './frame.astro';
+import RushLine from './rush-line.astro';
+import WorkLine from './work-line.astro';
+
+interface Props {
+  lang: Lang;
+  /** Draws each page's work as a line under it, in step with it. */
+  lines?: boolean;
+}
+
+const { lang, lines = false } = Astro.props;
+const { shortcut, process, broke, stages, decisions, checks, page } = copy[lang];
+// What the plan says so far, on top of the page: two arrangements, then what was decided.
+const notes = ['Layout A', 'Layout B', decisions.map(({ options, chosen }) => options[chosen]).join(' · ')];
+const photos = ['croissant', 'cupcake', 'rings'];
+// left, top, width, height
+const boxes = {
+  title: [6, 9, 38, 20],
+  text: [6, 31, 38, 5],
+  order: [6, 40, 24, 9],
+  photo0: [48, 6, 14.5, 46],
+  photo1: [64.5, 6, 14.5, 46],
+  photo2: [81, 6, 14.5, 46],
+} as const;
+type Piece = keyof typeof boxes;
+const pieces = Object.keys(boxes) as Piece[];
+const place = (piece: Piece) => {
+  const [left, top, width, height] = boxes[piece];
+  return `left: ${left}em; top: ${top}em; width: ${width}em; height: ${height}em`;
+};
+// Where the quick version ends up; the same page, nobody looked.
+const wrong: Record<Piece, string> = {
+  title: 'translate(17em, 2em)',
+  text: 'translate(17em, -7em)',
+  order: 'translate(57em, 3.500em) rotate(14deg)',
+  photo0: 'translate(0, 5em)',
+  photo1: 'translate(-5em, -2em) rotate(-3deg)',
+  photo2: 'translate(6em, 3em)',
+};
+// Three layouts to choose from, as [left, top, width, height] in percent.
+const layouts = [
+  [
+    [8, 10, 84, 40],
+    [8, 58, 50, 9],
+    [8, 74, 26, 12],
+  ],
+  [
+    [56, 18, 36, 24],
+    [56, 50, 28, 7],
+    [56, 64, 22, 14],
+    [7, 12, 13, 76],
+    [22, 12, 13, 76],
+    [37, 12, 13, 76],
+  ],
+  [
+    [8, 12, 26, 34],
+    [37, 12, 26, 34],
+    [66, 12, 26, 34],
+    [26, 58, 48, 12],
+    [38, 76, 24, 12],
+  ],
+];
+const agents = ['#7fb2d6', '#8fc9a3', '#d6a8d0'];
+const POINTER = 'M2 1.500v17l4.600-4 2.900 6.800 3.200-1.400-2.900-6.600 6-.5z';
+---
+
+<Frame lang={lang} variant={lines ? 'both' : 'screens'} fit>
+  {/* `--gap` is between the two sides, `--under` the checks' height below a page. */}
+  <div data-scene-box class:list={['flex min-h-0 flex-col [--gap:clamp(20px,2.6vw,44px)] [--under:64px] wide:[--under:36px]', lines ? 'gap-2' : 'gap-5']}>
+    <div class="flex min-h-0 flex-col gap-6 menu:flex-row menu:gap-(--gap)">
+      {[shortcut, process].map((title, i) => (
+        <div class:list={['min-h-0 min-w-0 menu:flex menu:flex-1 menu:flex-col', i === 0 && 'max-menu:grid max-menu:grid-cols-[46%_1fr] max-menu:content-center max-menu:items-center max-menu:gap-x-4']}>
+          <h3 class:list={['mb-3', i === 0 && 'max-menu:mb-0 max-menu:self-end']}>{title}</h3>
+          {/* On a desktop the page gets as tall as the screen allows; what is in it scales, and stays in the middle. */}
+          <div class:list={['@container min-h-0 desk:h-[calc((100vw-2*var(--spacing-gutter)-var(--gap))/2*0.65+var(--under))] desk:[container-type:size]', i === 0 && 'max-menu:col-start-1 max-menu:row-span-3 max-menu:row-start-1']}>
+            <div data-window={i} aria-hidden="true" class="flex justify-center overflow-hidden rounded-[1.6em] bg-[linear-gradient(#ecdfcb_7em,#fbf5ea_7em)] text-[1cqw] desk:text-[min(1cqw,(100cqh-var(--under))/65)] leading-tight text-[#3a2318] shadow-[0_26px_44px_-22px_#000]">
+              <div class="relative w-[100em] shrink-0">
+              <div data-bar class="flex h-[7em] items-center justify-between px-[2.4em]">
+                <span data-notes={i} class:list={['relative h-[3.8em] rounded-full bg-[#fbf5ea]', i ? 'w-[60em]' : 'w-[34em]']}>
+                  {i === 1 && notes.map((note, n) => <b data-note class:list={['absolute inset-y-0 left-[1em] flex items-center text-[2.2em] font-semibold whitespace-nowrap', n < 2 && 'opacity-0']}>{note}</b>)}
+                </span>
+                <span data-publish class="relative rounded-[0.6em] bg-[#3a2318] px-[1.1em] py-[0.42em] text-[2.6em] font-semibold text-white">
+                  <span data-ask class="absolute inset-0 grid place-items-center opacity-0">{page.publish}</span><span data-live class="flex items-center gap-[0.5em]"><i class:list={['size-[0.6em] rounded-full', i ? 'bg-good' : 'bg-bad']}></i>{page.live}</span>
+                </span>
+              </div>
+              <div class="relative h-[58em]">
+                {i === 1 && pieces.map((piece, n) => <i data-outline={piece} class="absolute grid place-items-center rounded-[1.2em] border-[0.35em] border-dashed border-[#3a2318]/45 not-italic opacity-0" style={place(piece)}><b data-step class="grid size-[1.6em] place-items-center rounded-full bg-skin text-[2.6em] leading-none font-semibold text-[#1a1917]">{n + 1}</b></i>)}
+                {pieces.map((piece) => (
+                  <div data-piece={piece} class="absolute" style={`${place(piece)};${i ? '' : `transform: ${wrong[piece]}`}`}>
+                    {piece === 'title' && <b class="block text-[7em] leading-[1.02] font-semibold tracking-[-0.03em]">{page.title}</b>}
+                    {piece === 'text' && <span class="block text-[3.2em]">{page.text}</span>}
+                    {piece === 'order' && (
+                      <span class="relative grid size-full place-items-center rounded-[1.6em] bg-[#a4481f] text-white">
+                        <b class="text-[3.2em] font-semibold" data-order>{page.order}</b>
+                        {i === 1 && <b data-ordered class="absolute inset-0 rounded-[inherit] bg-[#2f6b4a] opacity-0"><span class="grid size-full grid-flow-col place-content-center items-center gap-[0.4em] text-[3em] font-semibold"><Check class="size-[1em]" />{page.ordered}</span></b>}
+                      </span>
+                    )}
+                    {piece.startsWith('photo') && <img src={`/images/examples/bakery-${photos[Number(piece.at(-1))]}.webp`} alt="" width="300" height="952" loading="lazy" decoding="async" class="size-full rounded-[1.2em] object-cover" />}
+                  </div>
+                ))}
+                {i === 1 && (
+                  <Fragment>
+                    <div data-options class="absolute inset-0 grid grid-cols-3 place-items-center gap-[4em] bg-[#fbf5ea] px-[6em] opacity-0">
+                      {layouts.map((blocks, n) => (
+                        <div data-option={n} class="relative aspect-[100/62] w-full rounded-[1em] bg-white shadow-[0_1em_2.5em_-1em_#3a231866]">
+                          {blocks.map(([left, top, width, height]) => <i class="absolute rounded-[0.5em] bg-[#3a2318]/22" style={`left:${left}%;top:${top}%;width:${width}%;height:${height}%`} />)}
+                        </div>
+                      ))}
+                    </div>
+                    <div data-decisions class="absolute top-[4em] left-[14em] grid h-[50em] w-[72em] content-center gap-[3em] rounded-[1.6em] bg-white px-[2.5em] opacity-0 shadow-[0_2em_5em_-2em_#3a231899]">
+                      {decisions.map(({ about, options }) => (
+                        <div data-decision class="grid h-[8em] grid-cols-[12em_25em_25em] items-center gap-x-[2em]">
+                          <b class="text-[2.7em] font-semibold">{about}</b>
+                          {options.map((option) => <span data-pick class="relative grid h-full place-items-center rounded-[1.2em] border-[0.25em] border-[#3a2318]/20"><i class="absolute -inset-[0.25em] rounded-[inherit] bg-skin opacity-0"></i><b class="relative text-[2.7em] font-semibold whitespace-nowrap">{option}</b></span>)}
+                        </div>
+                      ))}
+                    </div>
+                    <i data-scan class="absolute inset-y-0 left-0 w-[16em] border-r-[0.5em] border-[#2f6b4a] bg-linear-to-l from-[#2f6b4a]/30 to-transparent opacity-0"></i>
+                    <i data-flag class="absolute rounded-[1.6em] border-[0.7em] border-bad opacity-0" style={place('photo1')}></i>
+                  </Fragment>
+                )}
+              </div>
+              {(i === 1 ? agents : []).map((colour, n) => (
+                <div data-agent={n} class="absolute top-0 left-0 opacity-0">
+                  <svg viewBox="0 0 20 24" class="w-[4em]"><path d={POINTER} fill={colour} stroke="#fff" stroke-width="1.500" stroke-linejoin="round"></path></svg>
+                  <b class="absolute top-[1.35em] left-[1.1em] rounded-full px-[0.6em] py-[0.15em] text-[2.6em] whitespace-nowrap text-[#1a1917]" style={`background:${colour}`}>{page.agent} {n + 1}</b>
+                </div>
+              ))}
+              {i === 1 && (
+                <div data-me class="absolute z-2 top-0 left-0 opacity-0">
+                  <svg viewBox="0 0 20 24" class="w-[5em]"><path d={POINTER} fill="#d9b08f" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"></path></svg>
+                  <b class="absolute top-[1.4em] left-[1.2em] rounded-full bg-skin px-[0.7em] py-[0.15em] text-[3em] whitespace-nowrap text-[#1a1917]">{page.me}</b>
+                </div>
+              )}
+              <svg data-visitor viewBox="0 0 20 24" class="absolute top-0 left-0 w-[4.500em] opacity-0"><path d={POINTER} fill="#1a1917" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"></path></svg>
+              </div>
+            </div>
+          {/* What has to pass before it goes online; nobody ran it on the quick one. */}
+          <ul class:list={['mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[14px] leading-snug font-semibold whitespace-nowrap', i === 0 && 'max-menu:hidden']} aria-hidden={i === 0}>
+            {checks.map((check) => (
+              <li data-check={i} class:list={['flex items-center gap-2', i === 0 && 'text-dim']}>
+                <i class:list={['relative grid size-[1.3em] shrink-0 place-items-center rounded-full border-2', i ? 'border-good' : 'border-dashed border-dim/60']}>
+                  {i === 1 && <b data-tick class="absolute -inset-0.5 grid place-items-center rounded-full bg-good text-[#141414]"><Check class="size-[0.75em]" /></b>}
+                </i>
+                {check}
+              </li>
+            ))}
+          </ul>
+          </div>
+          {lines && (i === 0 ? <RushLine class="shrink-0 max-menu:h-8 menu:mt-3 menu:aspect-[1320/184]" /> : <WorkLine view="small" class="mt-3 shrink-0" />)}
+          {i === 0 && <p data-broke class="self-start text-[15px] leading-snug font-semibold text-bad menu:hidden">{broke}</p>}
+        </div>
+      ))}
+    </div>
+    <div class="grid menu:grid-cols-2 menu:gap-(--gap)">
+      <p data-broke class="text-[16px] font-semibold text-bad max-menu:hidden">{broke}</p>
+      <div>
+        <ol class:list={['grid grid-cols-5', !lines && 'gap-3']}>
+          {stages.map(([title]) => (
+            <li data-stage-text data-state="done" class:list={[!lines && 'border-t-[3px] pt-2', 'relative min-w-0 flex-1 border-ink text-[15px] leading-snug font-semibold transition-colors duration-300 data-[state=next]:border-ink/20 data-[state=next]:text-dim max-[1439px]:text-[13px] max-wide:data-[state=next]:[&>span]:invisible max-wide:not-last:data-[state=done]:[&>span]:invisible']}><span class="whitespace-nowrap">{title}</span></li>
+          ))}
+        </ol>
+        <div class="mt-2 grid text-[16px] text-body">
+          {stages.map(([, text], i) => <p data-say={i} class:list={['col-start-1 row-start-1', i < 4 && 'opacity-0']}>{text}</p>)}
+        </div>
+      </div>
+    </div>
+  </div>
+</Frame>
+
+<script>
+  import { rushLine, workLine } from './line-art';
+  import { clamp, inOut, out, part, playStages } from './player';
+
+  type Pose = { x?: number; y?: number; r?: number; s?: number; o?: number };
+  type Steps = [time: number, pose: Pose][];
+  /** Planning takes this much longer than the rest was timed for; from Build on, everything comes later by it. */
+  const PLANNING = 7.4;
+  const HOLD = 4.3;
+  const LENGTH = 14.6 + PLANNING;
+  const REST = 3.5;
+  const STARTS = [0, 3, 11.9, 15.4, 18.4];
+  // The lines tell the same story at their own pace: [second here, second there].
+  type Pace = [here: number, there: number][];
+  const WORK: Pace = [
+    [0, 0], [0.3, 0.1], [1.3, 1], [2.2, 1.5], [3, 2], [11, 2.7], [11.3, 2.8], [11.9, 4.3], [14.9, 6], [15.5, 6.1], [16.4, 6.4], [17, 6.7], [17.7, 7.9],
+    [18.25, 8.4], [19.3, 9.4], [19.55, 9.6], [19.9, 10.4], [20.2, 10.8], [20.8, 11.4],
+  ];
+  const RUSH: Pace = [[0, 0], [0.2, 0.3], [1.5, 1.7], [3.15, 2.2], [3.7, 2.6]];
+  const there = (pace: Pace, t: number) => {
+    const next = pace.findIndex(([here]) => here > t);
+    if (next < 0) return pace[pace.length - 1][1];
+    const [[a, from], [b, to]] = [pace[next - 1], pace[next]];
+    return from + ((t - a) / (b - a)) * (to - from);
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-how=screens], [data-how=both]')) play(root);
+
+  function play(root: HTMLElement) {
+  const [drawRush, drawWork] = root.dataset.how === 'both' ? [rushLine(root), workLine(root)] : [];
+  const [quick, careful] = [...root.querySelectorAll<HTMLElement>('[data-window]')];
+  const find = (box: HTMLElement, selector: string) => box.querySelector<HTMLElement>(selector)!;
+
+  /** Moves an element through its poses, in the window's ems. */
+  const pose = (element: HTMLElement, t: number, steps: Steps, ease = inOut) => {
+    const next = steps.findIndex(([time]) => time > t);
+    const [a, b] = next === 0 ? [steps[0], steps[0]] : next < 0 ? [steps[steps.length - 1], steps[steps.length - 1]] : [steps[next - 1], steps[next]];
+    const k = a === b ? 0 : ease(clamp((t - a[0]) / (b[0] - a[0])));
+    const mix = (key: keyof Pose, rest: number) => {
+      const from = a[1][key] ?? rest;
+      return from + ((b[1][key] ?? rest) - from) * k;
+    };
+    element.style.transform = `translate(${mix('x', 0)}em, ${mix('y', 0)}em) rotate(${mix('r', 0)}deg) scale(${mix('s', 1)})`;
+    show(element, mix('o', 1));
+  };
+  /** Like `fade`, for the drawing only: what can't be seen isn't painted. Text for screen readers keeps `fade`. */
+  const show = (element: HTMLElement, value: number) => {
+    fade(element, value);
+    element.style.visibility = value > 0 ? '' : 'hidden';
+  };
+  const fade = (element: HTMLElement, value: number) => {
+    element.style.opacity = `${value}`;
+  };
+
+  // The quick one: everything at once, and nobody looks.
+  const thrown: Record<string, Pose> = {
+    title: { x: 17, y: 2 }, text: { x: 17, y: -7 }, order: { x: 57, y: 3.5 },
+    photo0: { y: 5 }, photo1: { x: -5, y: -2, r: -3 }, photo2: { x: 6, y: 3 },
+  };
+  // The careful one: who carries each piece, from where, and when it lands.
+  const carried: Record<string, { by: number; from: [x: number, y: number]; at: number; hold: [x: number, y: number] }> = {
+    photo0: { by: 2, from: [60, -70], at: 5.2, hold: [54, 40] },
+    photo1: { by: 2, from: [50, -70], at: 6.3, hold: [71, 40] },
+    photo2: { by: 2, from: [40, -70], at: 7.4, hold: [88, 40] },
+    title: { by: 1, from: [-90, 0], at: 5.5, hold: [30, 28] },
+    text: { by: 1, from: [-90, 10], at: 7, hold: [30, 40] },
+    order: { by: 0, from: [0, 50], at: 6.2, hold: [22, 52] },
+  };
+  const TRIP = 0.85;
+  const TILT = 7;
+  const routes = [0, 1, 2].map((by) => {
+    const steps: Steps = [];
+    for (const { from: [x, y], at, hold } of Object.values(carried).filter((piece) => piece.by === by).sort((a, b) => a.at - b.at)) {
+      steps.push([at - TRIP, { x: hold[0] + x, y: hold[1] + y, o: 1 }], [at, { x: hold[0], y: hold[1] }], [at + 0.15, { x: hold[0], y: hold[1] }]);
+    }
+    const [first, last] = [steps[0], steps[steps.length - 1]];
+    return [[first[0] - 0.01, { ...first[1], o: 0 }] as Steps[number], ...steps, [last[0] + 0.35, { ...last[1], o: 0 }] as Steps[number]];
+  });
+
+  const all = (box: HTMLElement, selector: string) => [...box.querySelectorAll<HTMLElement>(selector)];
+  const quickPieces = all(quick, '[data-piece]');
+  const pieces = all(careful, '[data-piece]');
+  const outlines = all(careful, '[data-outline]');
+  const options = all(careful, '[data-option]');
+  const decisions = all(careful, '[data-decision]').map((row) => all(row, '[data-pick]'));
+  const notes = all(careful, '[data-note]');
+  const [notesBox, decisionsBox] = [find(careful, '[data-notes]'), find(careful, '[data-decisions]')];
+  // The first arrangement is the other way around: how far each piece is from its final place.
+  const FIRST = { photo: -42, words: 51.5 };
+  // The decisions, one by one: when, which row, which option. The third is changed.
+  const PICKS: [at: number, row: number, option: number][] = [[7.3, 0, 0], [7.9, 1, 0], [8.5, 2, 0], [9.2, 2, 1], [9.8, 3, 1]];
+  const PLANNED = 10.3;
+  const agents = all(careful, '[data-agent]');
+  const checks = all(root, '[data-check="1"]');
+  // When each check passes. The first one stops at the crooked photo until it is fixed.
+  const PASSED = [10.35, 8.4, 8.6, 8.8, 10.85];
+  const FAILED = 9;
+  const says = all(root, '[data-say]');
+  const brokes = all(root, '[data-broke]');
+  const [visitor, buyer] = [quick, careful].map((box) => find(box, '[data-visitor]'));
+  const me = find(careful, '[data-me]');
+  const [optionsBox, scan, flag, ordered, publish] = ['[data-options]', '[data-scan]', '[data-flag]', '[data-ordered]', '[data-publish]'].map((selector) => find(careful, selector));
+  const lives = [quick, careful].map((box) => [find(box, '[data-ask]'), find(box, '[data-live]')]);
+
+  playStages(root, STARTS, LENGTH, REST, (clock) => {
+    drawRush?.(there(RUSH, clock));
+    drawWork?.(there(WORK, clock));
+    // The quick one.
+    quickPieces.forEach((piece, i) => {
+      const end = thrown[piece.dataset.piece!];
+      const steps: Steps = [[0.2 + i * 0.09, { ...end, y: (end.y ?? 0) - 16, o: 0 }], [0.65 + i * 0.09, end]];
+      if (piece.dataset.piece === 'order') steps.push([3.25, end], [3.4, { ...end, r: -5 }], [3.55, { ...end, r: 6 }], [3.7, { ...end, r: 4 }], [4.3, { ...end, y: 8.5, r: 14 }]);
+      pose(piece, clock, steps, out);
+    });
+    pose(visitor, clock, [[2.1, { x: 40, y: 70, o: 0 }], [2.3, { x: 44, y: 68 }], [3, { x: 73, y: 53 }], [3.15, { x: 73, y: 53, s: 0.82 }], [3.3, { x: 73, y: 53 }], [4.6, { x: 73, y: 53 }], [5, { x: 60, y: 70, o: 0 }]]);
+    fade(lives[0][0], 1 - part(clock, 1.4, 1.6));
+    fade(lives[0][1], part(clock, 1.4, 1.6));
+    for (const line of brokes) fade(line, part(clock, 4, 4.5));
+
+    // The careful one's own time stands still while the plan is drawn.
+    const t = clock < HOLD ? clock : Math.max(HOLD, clock - PLANNING);
+    // Idea: three ways to do it, and one is picked.
+    show(optionsBox, t < 3.3 ? 1 : 1 - part(t, 3.3, 3.6));
+    options.forEach((option, i) => {
+      const picked = i === 1;
+      pose(option, t, [
+        [0.3 + i * 0.22, { y: 8, s: 0.9, o: 0 }],
+        [0.8 + i * 0.22, {}],
+        [2.1, {}],
+        [2.6, picked ? { s: 1.12 } : { s: 0.92, o: 0.25 }],
+        [2.8, picked ? { s: 1.12 } : { s: 0.92, o: 0.25 }],
+        [3.5, picked ? { s: 3.4 } : { s: 0.92, o: 0 }],
+      ]);
+      option.style.boxShadow = picked && t > 2.1 ? '0 0 0 0.7em var(--color-skin), 0 1em 2.5em -1em #3a231866' : '';
+      option.style.zIndex = picked ? '1' : '';
+    });
+    // Plan: a first arrangement, a better one, what to build it with, and the work split into steps.
+    outlines.forEach((outline, i) => {
+      const lands = carried[outline.dataset.outline!].at;
+      const drawn = part(clock, 3.4 + i * 0.24, 3.75 + i * 0.24);
+      const isPhoto = outline.dataset.outline!.startsWith('photo');
+      const moved = isPhoto ? part(clock, 5.5, 6.2) : part(clock, 5.65, 6.35);
+      outline.style.clipPath = `inset(0 ${(1 - drawn) * 100}% 0 0)`;
+      outline.style.transform = `translateX(${(isPhoto ? FIRST.photo : FIRST.words) * (1 - moved)}em)`;
+      find(outline, '[data-step]').style.transform = `scale(${part(clock, 10.8 + i * 0.1, 11.15 + i * 0.1, out)})`;
+      show(outline, clock < 3.3 ? 0 : 1 - part(t, lands - 0.1, lands + 0.15));
+    });
+    // The card opens, and once everything is decided it goes up into the plan's notes.
+    const filed = part(clock, PLANNED, PLANNED + 0.45);
+    decisionsBox.style.transform = `translateY(${4 * (1 - part(clock, 6.6, 7, out)) - 26 * filed}em) scale(${1 - 0.75 * filed})`;
+    show(decisionsBox, part(clock, 6.6, 6.9) * (1 - part(clock, PLANNED + 0.25, PLANNED + 0.45)));
+    decisions.forEach((row, r) => {
+      const [since = 0, , now] = PICKS.filter(([at, of]) => of === r && clock >= at).at(-1) ?? [];
+      row.forEach((option, o) => {
+        const picked = o === now ? part(clock, since, since + 0.2, out) : 0;
+        find(option, 'i').style.opacity = `${picked}`;
+        fade(option, now === undefined || o === now ? 1 : 0.35);
+      });
+    });
+    const shown = [part(clock, 3.4, 3.7) * (1 - part(clock, 5.7, 5.85)), part(clock, 5.85, 6) * (1 - part(clock, PLANNED, PLANNED + 0.2)), part(clock, PLANNED + 0.3, PLANNED + 0.6)];
+    notes.forEach((note, n) => show(note, shown[n]));
+    notesBox.style.width = `${34 + 26 * filed}em`;
+    // Build: they carry their pieces in at the same time. One lands crooked.
+    for (const piece of pieces) {
+      const { from: [x, y], at } = carried[piece.dataset.piece!];
+      const steps: Steps = [[at - TRIP - 0.01, { x, y, o: 0 }], [at - TRIP, { x, y }], [at, {}]];
+      if (piece.dataset.piece === 'photo1') steps.splice(1, 2, [at - TRIP, { x, y, r: TILT }], [at, { x: 1, y: 3, r: TILT }], [9.75, { x: 1, y: 3, r: TILT }], [10.3, {}]);
+      pose(piece, t, steps);
+    }
+    agents.forEach((agent, i) => {
+      // The third one comes back for the correction.
+      const again: Steps = i === 2 ? [[9.1, { x: 40, y: 72, o: 0 }], [9.6, { x: 75, y: 46 }], [9.75, { x: 75, y: 46 }], [10.3, { x: 73, y: 42 }], [10.7, { x: 73, y: 42, o: 0 }]] : [];
+      pose(agent, t, [...routes[i], ...again]);
+    });
+    // Review: a light goes over it, stops at the mistake, and passes once it is right.
+    const stop = 62;
+    const at = t < 9.9 ? -16 + (stop + 16) * part(t, 8.1, 9) : stop + (104 - stop) * part(t, 10.3, 10.9);
+    scan.style.transform = `translateX(${at}em)`;
+    show(scan, t > 8.1 && t < 10.95 ? 1 : 0);
+    flag.style.transform = `translate(${1 - part(t, 9.75, 10.3)}em, ${3 * (1 - part(t, 9.75, 10.3))}em) rotate(${TILT * (1 - part(t, 9.75, 10.3))}deg)`;
+    show(flag, part(t, 8.9, 9.05) * (1 - part(t, 10.5, 10.8)));
+    flag.style.borderColor = t > 10.25 ? '#2f6b4a' : '';
+    checks.forEach((check, i) => {
+      const [ring] = check.children as HTMLCollectionOf<HTMLElement>;
+      const failing = i === 0 && t >= FAILED && t < PASSED[0];
+      ring.style.borderColor = failing ? 'var(--color-bad)' : t < PASSED[i] ? 'color-mix(in srgb, var(--color-ink) 35%, transparent)' : '';
+      check.style.color = failing ? 'var(--color-bad)' : t < PASSED[i] ? 'var(--color-dim)' : '';
+      const passed = part(t, PASSED[i], PASSED[i] + 0.35, out);
+      find(check, '[data-tick]').style.transform = `scale(${passed})`;
+    });
+    // Tiago's hand: it picks the idea, draws the plan and puts the page online. A visitor's click then works.
+    pose(me, clock, [
+      [1.3, { x: 70, y: 72, o: 0 }], [1.5, { x: 68, y: 68 }], [2.05, { x: 51, y: 38 }], [2.2, { x: 51, y: 38, s: 0.82 }], [2.35, { x: 51, y: 38 }], [2.8, { x: 51, y: 38 }], [3.35, { x: 57, y: 34 }],
+      [3.75, { x: 95, y: 35 }], [4, { x: 95, y: 43 }], [4.23, { x: 82, y: 52 }], [4.4, { x: 8, y: 48 }], [4.95, { x: 53, y: 49 }], [5.35, { x: 30, y: 38 }], [5.5, { x: 30, y: 38, s: 0.82 }], [6.2, { x: 72, y: 38, s: 0.82 }], [6.35, { x: 72, y: 38 }],
+      [7.15, { x: 46, y: 21 }], [7.3, { x: 46, y: 21, s: 0.82 }], [7.45, { x: 46, y: 21 }], [7.75, { x: 47, y: 32 }], [7.9, { x: 47, y: 32, s: 0.82 }], [8.05, { x: 47, y: 32 }],
+      [8.35, { x: 46, y: 43 }], [8.5, { x: 46, y: 43, s: 0.82 }], [8.65, { x: 46, y: 43 }], [9.05, { x: 76, y: 44 }], [9.2, { x: 76, y: 44, s: 0.82 }], [9.35, { x: 76, y: 44 }],
+      [9.65, { x: 75, y: 54 }], [9.8, { x: 75, y: 54, s: 0.82 }], [9.95, { x: 75, y: 54 }], [10.7, { x: 33, y: 50 }], [11.4, { x: 33, y: 50 }], [11.7, { x: 35, y: 56, o: 0 }],
+      [18.5, { x: 70, y: 40, o: 0 }], [18.7, { x: 71, y: 36 }], [19.4, { x: 88, y: 4 }], [19.55, { x: 88, y: 4, s: 0.82 }], [19.7, { x: 88, y: 4 }], [20, { x: 88, y: 4 }], [20.3, { x: 86, y: 14, o: 0 }],
+    ]);
+    pose(buyer, t, [
+      [12.7, { x: 40, y: 70, o: 0 }], [12.9, { x: 38, y: 66 }], [13.5, { x: 20, y: 52 }], [13.65, { x: 20, y: 52, s: 0.82 }], [13.8, { x: 20, y: 52 }],
+    ]);
+    fade(lives[1][0], 1 - part(t, 12.15, 12.35));
+    fade(lives[1][1], part(t, 12.15, 12.35));
+    publish.style.transform = `scale(${1 - 0.08 * part(t, 12, 12.15) + 0.08 * part(t, 12.15, 12.5, out)})`;
+    careful.style.boxShadow = t > 12.15 ? `0 0 0 ${3 * part(t, 12.15, 12.6, out)}px var(--color-good), 0 26px 44px -22px #000` : '';
+    ordered.style.clipPath = `circle(${part(t, 13.65, 14.2) * 110}% at 60% 60%)`;
+    show(ordered, t > 13.65 ? 1 : 0);
+    const now = STARTS.filter((start) => clock >= start).length - 1;
+    says.forEach((say, i) => {
+      const until = STARTS[i + 1] ?? LENGTH + 1;
+      fade(say, i > now ? 0 : part(clock, STARTS[i], STARTS[i] + 0.3) * (1 - part(clock, until - 0.2, until)));
+    });
+  });
+  }
+</script>
