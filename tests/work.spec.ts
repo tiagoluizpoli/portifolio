@@ -5,9 +5,14 @@ const CSTI_URL = 'https://csticonsultoria.com.br';
 const pages = [
   {
     path: '/',
-    heading: 'Work',
-    menu: 'Work',
+    heading: 'Projects',
+    intro: 'Some of the projects I’ve been part of',
+    menu: 'Projects',
     projects: [
+      {
+        name: 'CSTI',
+        texts: ['Partner company', 'Live since December 2026', 'The goal of this site', 'I designed and built it'],
+      },
       {
         name: 'Church',
         texts: [
@@ -15,25 +20,26 @@ const pages = [
           'Temporary name',
           'In Church, volunteers say when they are available',
           'I do all of it: product decisions',
-          'Screenshots use made-up data.',
+          'Made-up data. The interface',
         ],
       },
       {
-        name: 'CSTI',
-        texts: ['Partner company', 'Live since December 2026', 'The goal of this site', 'I designed and built it'],
-      },
-      {
         name: 'Graziago Impressões',
-        texts: ['My family’s print service', 'This page advertises what we do'],
+        texts: ['My family’s print service', 'This page advertises what we do', 'a printer that prints each item'],
       },
     ],
     link: 'Visit csticonsultoria.com.br',
   },
   {
     path: '/pt/',
-    heading: 'Trabalhos',
-    menu: 'Trabalhos',
+    heading: 'Projetos',
+    intro: 'Alguns dos projetos de que participei',
+    menu: 'Projetos',
     projects: [
+      {
+        name: 'CSTI',
+        texts: ['Empresa parceira', 'No ar desde dezembro de 2026', 'O objetivo deste site', 'Fiz o design'],
+      },
       {
         name: 'Church',
         texts: [
@@ -41,16 +47,16 @@ const pages = [
           'Nome provisório',
           'No Church, os voluntários informam quando podem',
           'Faço tudo: decisões de produto',
-          'As telas usam dados fictícios.',
+          'Dados fictícios.',
         ],
       },
       {
-        name: 'CSTI',
-        texts: ['Empresa parceira', 'No ar desde dezembro de 2026', 'O objetivo deste site', 'Fiz o design'],
-      },
-      {
         name: 'Graziago Impressões',
-        texts: ['Serviço de impressão da minha família', 'Esta página divulga o que fazemos'],
+        texts: [
+          'Serviço de impressão da minha família',
+          'Esta página divulga o que fazemos',
+          'uma impressora que vai imprimindo',
+        ],
       },
     ],
     link: 'Visitar csticonsultoria.com.br',
@@ -58,40 +64,48 @@ const pages = [
 ];
 
 const work = (page: Page) => page.locator('#work');
-const door = (page: Page, name: string) => work(page).getByRole('button', { name, exact: true });
+const nameButton = (page: Page, name: string) => work(page).locator('nav').getByRole('button', { name, exact: true });
+const project = (page: Page, index: number) => work(page).locator('[data-stop]').nth(index);
+const isPhone = () => test.info().project.name === 'phone';
 
-async function expectOnlyOpen(page: Page, open: { name: string; texts: string[] }, all: { name: string }[]) {
-  for (const { name } of all) {
-    await expect(door(page, name)).toHaveAttribute('aria-expanded', String(name === open.name));
-    // The open door does nothing, so it says so.
-    await expect(door(page, name)).toHaveAttribute('aria-disabled', String(name === open.name));
-  }
-  for (const text of open.texts) await expect(work(page).getByText(text)).toBeVisible();
-}
+/** How far a project is from filling the window, sideways. */
+const offset = (page: Page, index: number) =>
+  project(page, index).evaluate((stop) => Math.round(Math.abs(stop.getBoundingClientRect().left)));
 
-for (const { path, heading, menu, projects, link } of pages) {
+for (const { path, heading, intro, menu, projects, link } of pages) {
   test.describe(path, () => {
     test('comes right after the Hero, and the menu leads to it', async ({ page }) => {
       await page.goto(path);
       await expect(work(page).getByRole('heading', { level: 2 })).toHaveText(heading);
+      await expect(work(page).getByText(intro)).toBeVisible();
       const afterHero = await page.evaluate(() => document.querySelector('#top ~ section')?.id);
       expect(afterHero).toBe('work');
       await expect(page.getByRole('banner').locator('a[href="#work"]').first()).toHaveText(menu);
     });
 
-    test('opens Church first, and exactly one project at a time by mouse and keyboard', async ({ page }) => {
+    test('has every project’s text and pictures', async ({ page }) => {
       await page.goto(path);
-      const [church, csti, graziago] = projects;
-      await expectOnlyOpen(page, church, projects);
+      for (const [index, { name, texts }] of projects.entries()) {
+        await expect(project(page, index).getByRole('heading', { level: 3 })).toHaveText(name);
+        for (const text of texts) await expect(project(page, index).getByText(text)).toBeVisible();
+        await expect(project(page, index).getByRole('img', { name })).not.toHaveCount(0);
+      }
+    });
 
-      await door(page, csti.name).click();
-      await expectOnlyOpen(page, csti, projects);
-      await expect(work(page).getByText(church.texts[2])).toBeHidden();
-
-      await door(page, graziago.name).focus();
-      await page.keyboard.press('Enter');
-      await expectOnlyOpen(page, graziago, projects);
-      await expect(work(page).getByText(csti.texts[2])).toBeHidden();
+    test('walks to a project by its name, by mouse and keyboard', async ({ page }) => {
+      await page.goto(path);
+      for (const index of [2, 1]) {
+        const button = nameButton(page, projects[index].name);
+        if (index === 2) await button.click();
+        else {
+          await button.focus();
+          await page.keyboard.press('Enter');
+        }
+        await expect.poll(() => offset(page, index)).toBeLessThanOrEqual(1);
+        await expect(button).toHaveAttribute('aria-current', 'true');
+        await expect(work(page).locator('[aria-current]')).toHaveCount(1);
+        await expect(work(page).getByRole('heading', { level: 2 })).toBeInViewport();
+      }
     });
 
     test('links only to CSTI', async ({ page }) => {
@@ -100,69 +114,160 @@ for (const { path, heading, menu, projects, link } of pages) {
         .locator('a')
         .evaluateAll((links) => links.map((anchor) => anchor.getAttribute('href')));
       expect(hrefs).toEqual([CSTI_URL]);
-      await door(page, projects[1].name).click();
       await expect(work(page).getByRole('link', { name: link })).toBeVisible();
-    });
-
-    test('describes every image', async ({ page }) => {
-      await page.goto(path);
-      const alts = await work(page)
-        .locator('img')
-        .evaluateAll((images) => images.map((image) => image.getAttribute('alt') ?? ''));
-      expect(alts).toHaveLength(projects.length);
-      for (const alt of alts) expect(alt.length).toBeGreaterThan(0);
     });
 
     test('does not move when its script takes over', async ({ page, context }) => {
       const measure = async () => {
         await page.goto(path);
-        return work(page).evaluate((section) => {
-          const { height } = section.getBoundingClientRect();
-          return { height, doors: section.querySelector('button')?.getBoundingClientRect().height };
-        });
+        return work(page).evaluate((section) => section.getBoundingClientRect().height);
       };
       const withScript = await measure();
-      // Astro inlines the section's small script, so the page is served without it.
-      await context.route(`**${path}`, async (route) => {
-        const response = await route.fetch();
-        const html = await response.text();
-        const stripped = html.replace(/<script type="module">[^<]*data-work-door[^<]*<\/script>/, '');
-        expect(stripped, 'found the section script').not.toBe(html);
-        await route.fulfill({ response, body: stripped });
-      });
-      const withoutScript = await measure();
-      await expect(door(page, projects[1].name)).toHaveAttribute('aria-expanded', 'false');
-      await door(page, projects[1].name).click();
-      await expect(door(page, projects[1].name), 'the page really runs without the script').toHaveAttribute(
-        'aria-expanded',
-        'false',
-      );
-      expect(withoutScript).toEqual(withScript);
+      await context.route('**/*.js', (route) => route.abort());
+      expect(await measure()).toEqual(withScript);
     });
-  });
 
-  test(`${path} switches projects at once with reduced motion`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(path);
-    const label = door(page, projects[1].name).locator('span');
-    // The project text, the door's label, the door's shade and the door itself.
-    const durations = await label.evaluate((span) => {
-      const doorBox = span.closest('button')?.parentElement as HTMLElement;
-      const text = document.getElementById(span.closest('button')?.getAttribute('aria-controls') ?? '');
-      const styles = [text, span, doorBox].map((el) => getComputedStyle(el as Element));
-      styles.push(getComputedStyle(doorBox, '::after'));
-      return styles.flatMap(({ transitionDuration, animationName }) => [transitionDuration, animationName]);
+    test('plays only the project on screen, and pauses for good when asked', async ({ page }) => {
+      await page.goto(path);
+      const [csti, , graziago] = projects;
+      const playing = () =>
+        work(page)
+          .locator('video')
+          .evaluateAll((all) => all.map((video) => !(video as HTMLVideoElement).paused));
+      await nameButton(page, csti.name).click();
+      await expect.poll(playing).toEqual([true, false]);
+      await nameButton(page, graziago.name).click();
+      await expect.poll(playing).toEqual([false, true]);
+      await work(page).locator('[data-pause]').click();
+      await expect.poll(playing).toEqual([false, false]);
+      await nameButton(page, csti.name).click();
+      await expect.poll(() => offset(page, 0)).toBeLessThanOrEqual(1);
+      await expect(nameButton(page, csti.name)).toHaveAttribute('aria-current', 'true');
+      expect(await playing()).toEqual([false, false]);
     });
-    expect(new Set(durations)).toEqual(new Set(['0s', 'none']));
+
+    test('lets its animations go once out of sight, and takes them up where they were', async ({ page }) => {
+      await page.goto(path);
+      const times = () =>
+        page.evaluate(() =>
+          document
+            .getAnimations()
+            .filter(({ effect }) => {
+              const target = effect instanceof KeyframeEffect ? effect.target : null;
+              return (
+                target?.closest('#work [data-scene]') && effect?.getTiming().iterations === Number.POSITIVE_INFINITY
+              );
+            })
+            .map(({ currentTime }) => Number(currentTime)),
+        );
+      await nameButton(page, projects[1].name).click();
+      await expect.poll(async () => Math.max(0, ...(await times()))).toBeGreaterThan(500);
+      const before = Math.max(...(await times()));
+      await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await expect.poll(times).toEqual([]);
+      await page.waitForTimeout(500);
+      await nameButton(page, projects[1].name).click();
+      await expect.poll(async () => Math.max(0, ...(await times()))).toBeGreaterThanOrEqual(before);
+    });
+
+    test('stands still with reduced motion, and its names still work', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(path);
+      await nameButton(page, projects[1].name).click();
+      expect(await offset(page, 1)).toBeLessThanOrEqual(1);
+      const videos = work(page).locator('video');
+      expect(await videos.evaluateAll((all) => all.every((video) => (video as HTMLVideoElement).paused))).toBe(true);
+    });
+
+    // Too short to pin it, the smallest it is pinned in, and common laptops.
+    for (const [width, height] of [
+      [1024, 640],
+      [821, 760],
+      [1200, 640],
+      [1290, 700],
+      [1440, 780],
+    ])
+      test(`keeps every project clear of the title in a ${width}x${height} window`, async ({ page }) => {
+        test.skip(isPhone(), 'only computers pin it');
+        await page.setViewportSize({ width, height });
+        await page.goto(path);
+        const room = await work(page).evaluate((section) => {
+          const box = (selector: string, from: Element = section) =>
+            (from.querySelector(selector) as Element).getBoundingClientRect();
+          const top = box('header').bottom;
+          const { bottom } = box('[data-view]');
+          return [...section.querySelectorAll('[data-stop]')].flatMap((stop) =>
+            [stop.children[0].getBoundingClientRect(), box('.devices', stop)].flatMap((part) => [
+              part.top - top,
+              bottom - part.bottom,
+            ]),
+          );
+        });
+        for (const space of room) expect(space).toBeGreaterThanOrEqual(0);
+      });
+
+    test('walks from the first notch of the wheel, stops where the wheel stops, and never goes back', async ({
+      page,
+    }) => {
+      test.skip(isPhone(), 'phones swipe');
+      await page.goto(path);
+      await page.getByRole('banner').locator('a[href="#work"]:visible').click();
+      const view = work(page).locator('[data-view]');
+      const top = () => view.evaluate((element) => Math.round(element.getBoundingClientRect().top));
+      const left = () => project(page, 0).evaluate((stop) => -stop.getBoundingClientRect().left);
+      const settled = async () => {
+        let before = Number.NaN;
+        await expect
+          .poll(
+            async () => {
+              const now = await page.evaluate(() => scrollY);
+              const same = now === before;
+              before = now;
+              return same;
+            },
+            { intervals: [150] },
+          )
+          .toBe(true);
+      };
+      await expect.poll(top).toBe(0);
+      await settled();
+      expect(await left()).toBeCloseTo(0);
+
+      await page.evaluate(() => {
+        const track = document.querySelector('#work [data-track]') as HTMLElement;
+        const seen: number[] = [];
+        Object.assign(window, { seen });
+        const look = () => {
+          seen.push(-track.getBoundingClientRect().left);
+          requestAnimationFrame(look);
+        };
+        look();
+      });
+      await page.mouse.move(600, 400);
+      await page.mouse.wheel(0, 120);
+      await settled();
+      const after = await left();
+      expect(after).toBeGreaterThan(20);
+      expect(await top()).toBe(0);
+      await page.waitForTimeout(500);
+      expect(await left()).toBe(after);
+
+      for (let notch = 0; notch < 4; notch++) await page.mouse.wheel(0, 240);
+      await settled();
+      const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+      expect(seen.every((now, index) => index === 0 || now >= seen[index - 1] - 0.5)).toBe(true);
+      expect(new Set(seen).size, 'it glides instead of jumping').toBeGreaterThan(8);
+    });
   });
 
   test.describe(`${path} without JavaScript`, () => {
     test.use({ javaScriptEnabled: false });
 
-    test('shows the text of all three projects', async ({ page }) => {
+    test('shows the projects one under the other', async ({ page }) => {
       await page.goto(path);
-      for (const { texts } of projects) {
+      for (const [index, { texts }] of projects.entries()) {
         for (const text of texts) await expect(work(page).getByText(text)).toBeVisible();
+        expect(await offset(page, index)).toBe(0);
       }
     });
   });

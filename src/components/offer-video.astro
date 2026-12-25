@@ -1,19 +1,23 @@
 ---
-// The CSTI offer's picture: a silent recording over its still. The still is all a visitor sees without JavaScript or with
+// A site's picture (CSTI's by default): a silent recording over its still. The still is all a visitor sees without JavaScript or with
 // reduced motion; offers.astro loads the video once they get near it, and plays it.
 import MotionButton from './motion-button.astro';
 
 interface Props {
+  /** The film in public/videos, with its first frame as `-start.webp` in public/images, so nothing jumps when it starts. */
+  name?: 'csti' | 'graziago';
   alt: string;
   /** For its own pause button; without them, whatever holds the video runs it. */
   labels?: { pause: string; play: string };
 }
 
-const { alt, labels } = Astro.props;
+const { name = 'csti', alt, labels } = Astro.props;
+// As wide as work.astro draws the desktop screen.
+const sizes = '(max-width: 820.98px) 68vw, min(37vw, 84vh)';
 ---
 
 <div data-motion={!!labels || undefined} data-clip class="group/motion relative aspect-[1.6] overflow-hidden rounded-xl bg-[#050d18]">
-  <img src="/images/csti-video.webp" width="1280" height="800" alt={alt} loading="lazy" decoding="async" class="size-full object-cover" />
-  <video muted loop playsinline preload="none" data-src="/videos/csti.mp4" aria-hidden="true" class="absolute inset-0 size-full object-cover"></video>
+  <img src={`/images/${name}-start.webp`} srcset={`/images/${name}-start-800.webp 800w, /images/${name}-start.webp 1280w`} sizes={sizes} width="1280" height="800" alt={alt} loading="lazy" decoding="async" class="size-full object-cover" />
+  <video muted loop playsinline preload="none" data-src={`/videos/${name}.mp4`} aria-hidden="true" class="absolute inset-0 hidden size-full object-cover scripted:block"></video>
   {labels && <MotionButton labels={labels} class="absolute right-2 bottom-2 bg-[#000a] text-white focus-visible:outline-white" />}
 </div>

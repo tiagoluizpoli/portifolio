@@ -6,7 +6,7 @@ export default {
     skip: 'Pular para o conteúdo',
     menu: 'Menu',
     links: [
-      { href: '#work', label: 'Trabalhos' },
+      { href: '#work', label: 'Projetos' },
       { href: '#offers', label: 'O que posso fazer' },
       { href: '#how', label: 'Como trabalho' },
       { href: '#experience', label: 'Experiência' },
@@ -44,36 +44,39 @@ export default {
     },
   },
   work: {
-    heading: 'Trabalhos',
+    heading: 'Projetos',
+    intro:
+      'Alguns dos projetos de que participei. Uns são meus, outros fiz para outras pessoas. Em cada um você vê as telas funcionando, para que ele serve e o que eu fiz.',
     projects: [
-      {
-        id: 'church',
-        name: 'Church',
-        meta: ['Produto próprio', 'Em desenvolvimento', 'Nome provisório'],
-        paragraphs: [
-          'Igrejas dependem de voluntários, e alguém precisa definir quem serve, quando, e quem cobre quando algo muda. No Church, os voluntários informam quando podem, os líderes montam a escala a partir dessas respostas e os pedidos de troca são resolvidos no mesmo lugar.',
-          'Faço tudo: decisões de produto, interface, backend, banco de dados e publicação. Os dados de cada igreja ficam separados dos das outras.',
-        ],
-        imageAlt: 'Church: montagem da escala de janeiro de 2027',
-        note: 'As telas usam dados fictícios.',
-      },
       {
         id: 'csti',
         name: 'CSTI',
         meta: ['Empresa parceira', 'No ar desde dezembro de 2026'],
         paragraphs: [
           'O objetivo deste site é trazer novos clientes para a CSTI. Ele explica redes, Wi-Fi, câmeras e controle de acesso em palavras que qualquer dono de empresa entende, para que ele veja por que cada serviço importa e peça um orçamento pelo WhatsApp.',
-          'Fiz o design e o desenvolvimento, incluindo o escritório 3D interativo que mostra cada serviço funcionando. Cada serviço também tem sua própria página, que os buscadores conseguem ler.',
+          'Fiz o design e o desenvolvimento, incluindo o escritório 3D interativo que mostra cada serviço funcionando. Se o aparelho não consegue rodar o 3D, entra uma imagem do escritório no lugar. Cada serviço também tem sua própria página, que os buscadores conseguem ler.',
         ],
         imageAlt: 'Página inicial da CSTI com o escritório 3D',
         link: { href: 'https://csticonsultoria.com.br', label: 'Visitar csticonsultoria.com.br' },
+      },
+      {
+        id: 'church',
+        name: 'Church',
+        meta: ['Produto próprio', 'Em desenvolvimento', 'Nome provisório'],
+        paragraphs: [
+          'Igrejas dependem de voluntários, e alguém precisa definir quem serve, quando, e quem cobre quando algo muda. No Church, os voluntários informam quando podem, os líderes montam a escala a partir dessas respostas e os pedidos de troca são resolvidos no mesmo lugar.',
+          'Faço tudo: decisões de produto, interface, backend, banco de dados e publicação. Os dados de cada igreja ficam separados dos das outras. O sistema também sugere quem serve onde, para o líder revisar. Com equipes grandes isso demorava, então agora ele só confere de novo o que cada escolha muda: num teste com dados fictícios, caiu de 4,2 para 0,7 segundo.',
+        ],
+        imageAlt: 'Church: montagem da escala de janeiro de 2027',
+        note: 'Dados fictícios.',
       },
       {
         id: 'graziago',
         name: 'Graziago Impressões',
         meta: ['Serviço de impressão da minha família'],
         paragraphs: [
-          'Esta página divulga o que fazemos: impressões, fotos, convites, plastificação e outros trabalhos em papel. Para ela ficar na memória, coloquei algo para brincar: o visitante escolhe o que quer, uma impressora animada vai imprimindo e ele pode nos mandar a lista pelo WhatsApp.',
+          'Esta página divulga o que fazemos: impressões, fotos, convites, plastificação e outros trabalhos em papel. O visitante escolhe o que precisa, vê uma estimativa e pode nos mandar a lista pelo WhatsApp.',
+          'Para ela ficar na memória, coloquei algo para brincar: uma impressora que vai imprimindo cada item escolhido, com uma folha diferente para cada tipo de serviço. Se for uma digitalização, é a tampa que abre.',
         ],
         imageAlt: 'Página inicial da Graziago Impressões',
       },

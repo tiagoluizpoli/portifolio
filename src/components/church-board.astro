@@ -11,14 +11,16 @@ interface Props {
 }
 
 const { alt, labels, class: extra } = Astro.props;
-const shot = { width: 1280, height: 800, loading: 'lazy', decoding: 'async', class: 'size-full' } as const;
+// As wide as work.astro draws the desktop screen.
+const sizes = '(max-width: 820.98px) 68vw, min(37vw, 84vh)';
+const shot = { sizes, width: 1280, height: 800, loading: 'lazy', decoding: 'async', class: 'size-full' } as const;
 ---
 
 <div data-motion={!!labels || undefined} data-board class:list={['group/motion aspect-[1.6] overflow-hidden rounded-xl bg-[#0d131a]', extra]}>
   <div data-camera class="absolute inset-0 origin-top-left">
-    <img src="/images/church-full.webp" alt={alt} {...shot} />
+    <img src="/images/church-full.webp" srcset="/images/church-full-800.webp 800w, /images/church-full.webp 1280w" alt={alt} {...shot} />
     <div data-empty aria-hidden="true" class="absolute inset-0 translate-x-full overflow-hidden">
-      <div data-counter class="absolute inset-0 -translate-x-full"><img src="/images/church-empty.webp" alt="" {...shot} /></div>
+      <div data-counter class="absolute inset-0 -translate-x-full"><img src="/images/church-empty.webp" srcset="/images/church-empty-800.webp 800w, /images/church-empty.webp 1280w" alt="" {...shot} /></div>
       <div data-light class="absolute inset-y-0 left-0 w-1/5 border-l-2 border-[#7cc4e8] bg-linear-to-r from-[#7cc4e866] to-transparent opacity-0"></div>
     </div>
   </div>

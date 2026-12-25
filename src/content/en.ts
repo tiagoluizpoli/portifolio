@@ -6,7 +6,7 @@ export default {
     skip: 'Skip to content',
     menu: 'Menu',
     links: [
-      { href: '#work', label: 'Work' },
+      { href: '#work', label: 'Projects' },
       { href: '#offers', label: 'What I can do' },
       { href: '#how', label: 'How I work' },
       { href: '#experience', label: 'Experience' },
@@ -44,36 +44,39 @@ export default {
     },
   },
   work: {
-    heading: 'Work',
+    heading: 'Projects',
+    intro:
+      'Some of the projects I’ve been part of. Some are my own, others I built for someone else. For each one you can see the screens running, what it’s for and what I did on it.',
     projects: [
-      {
-        id: 'church',
-        name: 'Church',
-        meta: ['My own product', 'In development', 'Temporary name'],
-        paragraphs: [
-          'Churches run on volunteers, and someone has to work out who serves, when, and who covers when plans change. In Church, volunteers say when they are available, leaders build the schedule from those answers, and swap requests are handled in the same place.',
-          'I do all of it: product decisions, interface, backend, database and deployment. Each church’s data is kept separate from the others.',
-        ],
-        imageAlt: 'Church: building the January 2027 schedule',
-        note: 'Screenshots use made-up data.',
-      },
       {
         id: 'csti',
         name: 'CSTI',
         meta: ['Partner company', 'Live since December 2026'],
         paragraphs: [
           'The goal of this site is to bring CSTI new customers. It explains networks, Wi-Fi, cameras and access control in words any business owner understands, so they can see why each one matters and ask for a quote on WhatsApp.',
-          'I designed and built it, including the interactive 3D office that shows each service at work. Every service also has its own page that search engines can read.',
+          'I designed and built it, including the interactive 3D office that shows each service at work. If a device can’t run the 3D, a picture of the office takes its place. Every service also has its own page that search engines can read.',
         ],
         imageAlt: 'CSTI home page with the 3D office',
         link: { href: 'https://csticonsultoria.com.br', label: 'Visit csticonsultoria.com.br' },
+      },
+      {
+        id: 'church',
+        name: 'Church',
+        meta: ['My own product', 'In development', 'Temporary name'],
+        paragraphs: [
+          'Churches run on volunteers, and someone has to work out who serves, when, and who covers when plans change. In Church, volunteers say when they are available, leaders build the schedule from those answers, and swap requests are handled in the same place.',
+          'I do all of it: product decisions, interface, backend, database and deployment. Each church’s data is kept separate from the others. The app can also suggest who serves where, for the leader to review. That was slow with large teams, so now it rechecks only what each choice changes: 4.2 seconds became 0.7 in a test with made-up data.',
+        ],
+        imageAlt: 'Church: building the January 2027 schedule',
+        note: 'Made-up data. The interface is in Portuguese.',
       },
       {
         id: 'graziago',
         name: 'Graziago Impressões',
         meta: ['My family’s print service'],
         paragraphs: [
-          'This page advertises what we do: printing, photos, invitations, lamination and other paper work. To make it memorable, I added something to play with: visitors pick what they want, an animated printer prints it as they go, and they can send us the list by WhatsApp.',
+          'This page advertises what we do: printing, photos, invitations, lamination and other paper work. Visitors pick what they need, see an estimate and can send us the list by WhatsApp.',
+          'To make it memorable, I added something to play with: a printer that prints each item as it’s picked, with a different sheet for each kind of job. Pick a scan and its lid opens instead.',
         ],
         imageAlt: 'Graziago Impressões home page',
       },

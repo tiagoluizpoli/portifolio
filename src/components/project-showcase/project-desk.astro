@@ -25,7 +25,7 @@ const picture = { loading: 'lazy', decoding: 'async' } as const;
         <div class="glass">
           {project === 'church' && <ChurchBoard alt={alts.board} />}
           {project === 'csti' && <OfferVideo alt={alts.csti} />}
-          {project === 'graziago' && <img data-scroll src="/images/graziago-page.webp" width="1600" height="1672" alt={imageAlt} {...picture} />}
+          {project === 'graziago' && <OfferVideo name="graziago" alt={imageAlt} />}
         </div>
       </div>
       <div class="device phone">

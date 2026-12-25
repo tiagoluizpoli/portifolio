@@ -19,7 +19,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const { htmlLang, content } = languages[lang];
-const { hero, work, experience, contact } = content;
+const { hero, experience, contact } = content;
 ---
 
 <Layout htmlLang={htmlLang} title={`${hero.name} · ${hero.title}`}>
@@ -38,7 +38,7 @@ const { hero, work, experience, contact } = content;
         href={`/cv/${lang}`}>{hero.downloadCv}</a
       >
     </Hero>
-    <Work content={work} />
+    <Work lang={lang} />
     <Offers lang={lang} />
     {/* PROTOTYPE: the dev server shows the versions to choose from; builds have the first one. */}
     {import.meta.env.DEV ? <HowPrototype lang={lang} /> : <Screens lang={lang} />}
@@ -47,3 +47,7 @@ const { hero, work, experience, contact } = content;
   </main>
   <Footer lang={lang} />
 </Layout>
+
+<script>
+  import '../smooth';
+</script>

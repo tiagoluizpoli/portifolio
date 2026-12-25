@@ -42,10 +42,8 @@ SCENES.csti = {
   },
 };
 
-// The page is scrolled down to the price list and back.
+// All in the recording: the price list, and the printer printing what is picked.
 SCENES.graziago = {
-  length: 9500,
-  frames(find, add) {
-    visit(add, find('[data-scroll]'), { translate: '0 -40%' }, [2000, 4400, 6400, 8600]);
-  },
+  length: 12_000,
+  frames() {},
 };

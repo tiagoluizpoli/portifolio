@@ -309,10 +309,14 @@ test.describe('menu', () => {
         await page.goto(path);
         const bar = 57;
         const heights = await page.$$eval('main > section', (all) =>
-          all.map((section) => [section.id, section.getBoundingClientRect().height] as const),
+          // Projects is as long as the walk through it; what has to fit is the part that stays on screen.
+          all.map((section) => {
+            const part = section.querySelector('[data-view]') ?? section;
+            return [section.id, part.getBoundingClientRect().height] as const;
+          }),
         );
         for (const [id, sectionHeight] of heights)
-          expect(sectionHeight, id).toBeLessThanOrEqual((id === 'top' ? height : height - bar) + 1);
+          expect(sectionHeight, id).toBeLessThanOrEqual((id === 'top' || id === 'work' ? height : height - bar) + 1);
       });
 
   test('glides to its sections, and jumps with reduced motion', async ({ page }) => {

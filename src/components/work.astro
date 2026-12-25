@@ -1,128 +1,353 @@
 ---
-import type { WorkContent, WorkProjectId } from '../content/types';
+// Every project stands on one long desk, in one long room. On desktop the page's own scroll walks along it, from its very
+// first pixel (smooth.ts); on phones it is swiped. The phones stand nearer than the computers, so they pass faster.
+import { type Lang, languages } from '../content';
+import type { WorkProjectId } from '../content/types';
 import { LINK } from './classes';
+import MotionButton from './motion-button.astro';
+import ProjectDesk from './project-showcase/project-desk.astro';
 
 interface Props {
-  content: WorkContent;
+  lang: Lang;
 }
 
-const { heading, projects } = Astro.props.content;
+const { lang } = Astro.props;
+const { work, offers } = languages[lang].content;
+const { heading, intro, projects } = work;
+const count = projects.length;
 
-// Web-sized 16:10 screenshots (Church's shows made-up data; Graziago's is the upper part of the page only),
-// and how a closed desktop door frames its picture: which part across, from left (0%) to right (100%), and a zoom
-// towards a point, so CSTI shows only its 3D office and Graziago only its drawing, without their menus' cut words.
-type Framing = { shift: string; zoom: number; focus: string };
-const IMAGES: Record<WorkProjectId, { src: string; width: number; height: number } & Framing> = {
-  church: { src: '/images/church-board.webp', width: 2200, height: 1375, shift: '38%', zoom: 1, focus: '50% 50%' },
-  csti: { src: '/images/csti.webp', width: 2000, height: 1250, shift: '78%', zoom: 1.3, focus: '50% 80%' },
-  graziago: { src: '/images/graziago.webp', width: 2000, height: 1250, shift: '82%', zoom: 1.55, focus: '50% 20%' },
+// To add a project: its texts in src/content (in page order), its id in `WorkProjectId`, its two screens in
+// project-desk.astro, what moves on them in scenes.ts, and here its part of the room: the lit wall, and the wall in shade.
+const ROOMS: Record<WorkProjectId, { wall: string; deep: string }> = {
+  csti: { wall: '#4d5a6b', deep: '#1c2430' },
+  church: { wall: '#4a6673', deep: '#1f2c33' },
+  graziago: { wall: '#587a70', deep: '#20362f' },
 };
-const projectDoors = projects.map(({ id, name, imageAlt }, index) => ({
-  id,
-  name,
-  imageAlt,
-  open: index === 0,
-  ...IMAGES[id],
-}));
+const colours = projects.map(({ id }, i) => `${ROOMS[id].deep} ${((i + 0.5) / count) * 100}%`).join(', ');
 ---
 
-<section id="work" class="band-charcoal px-gutter py-room desk:min-h-screenful desk:flex desk:flex-col desk:justify-center">
-  <h2 class="mb-room-title">{heading}</h2>
-  {/* As tall as the screen allows once the heading and the longest project text (225px together) have their place. */}
-  <div
-    class="flex h-(--door) gap-3 [--door:clamp(260px,min(36vw,100svh-var(--spacing-bar)-var(--spacing-room)*2-var(--spacing-room-title)-225px),680px)] max-desk:h-auto max-desk:flex-col"
-  >
-    {
-      projectDoors.map(({ id, name, imageAlt, open, src, width, height, shift, zoom, focus }) => (
-        <div
-          class:list={[
-            // The open door is exactly as wide as its 16:10 picture, so the whole screen shows; the others share the rest.
-            'group relative desk:[container-type:size] min-w-0 shrink grow basis-0 overflow-hidden rounded-[18px] bg-[#0c1118] motion-safe:transition-[flex-grow,flex-basis,height] motion-safe:duration-800 ease-settle desk:has-aria-expanded:grow-0 desk:has-aria-expanded:basis-[calc(var(--door)*1.6)] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-mark',
-            'max-desk:h-[76px] max-desk:flex-none max-desk:has-aria-expanded:h-[calc((100vw-var(--spacing-gutter)*2)/1.6)]',
-            // A shade under a closed door's name, so the picture's own text never runs into it.
-            'after:absolute after:content-[""] after:transition-opacity after:duration-400 has-aria-expanded:after:opacity-0',
-            'desk:after:inset-[45%_0_0] desk:after:bg-linear-to-b desk:after:from-transparent desk:after:to-[#0b0a09e6]',
-            'max-desk:after:inset-0 max-desk:after:bg-linear-to-r max-desk:after:from-[#0b0a09f2] max-desk:after:via-[#0b0a09cc] max-desk:after:via-60% max-desk:after:to-transparent',
-          ]}
-          style={`--shift: ${shift}; --zoom: ${zoom}; --focus: ${focus}; --focus-y: ${focus.split(' ')[1]}`}
-        >
-          <img
-            src={src}
-            width={width}
-            height={height}
-            alt={imageAlt}
-            loading="lazy"
-            class:list={[
-              'absolute inset-0 size-full object-cover object-[0_0] motion-safe:transition-[object-position,scale,filter] motion-safe:duration-800 ease-settle',
-              'group-has-[[aria-expanded=false]]:object-[var(--shift)_0] group-has-[[aria-expanded=false]]:brightness-60 group-has-[[aria-expanded=false]]:group-hover:brightness-85',
-              'desk:origin-(--focus) desk:group-has-[[aria-expanded=false]]:scale-(--zoom)',
-              // In a short window the closed doors are wide, so they keep to the picture's right end, clear of its words.
-              'desk:[@container(min-aspect-ratio:7/8)]:origin-[100%_var(--focus-y)] desk:[@container(min-aspect-ratio:7/8)]:group-has-[[aria-expanded=false]]:object-right',
-              'max-desk:group-has-[[aria-expanded=false]]:object-[0_30%] max-desk:group-has-[[aria-expanded=false]]:brightness-50',
-            ]}
-          />
-          <button
-            type="button"
-            class="absolute inset-0 z-1 cursor-pointer text-left aria-expanded:cursor-default focus-visible:outline-none"
-            aria-expanded={open ? 'true' : 'false'}
-            aria-disabled={open ? 'true' : 'false'}
-            aria-controls={`work-${id}`}
-            data-work-door
-          >
-            <span class="absolute right-3 bottom-4 left-[18px] text-[17px] leading-[1.25] font-semibold text-white transition-opacity duration-300 [text-shadow:0_1px_12px_#000c] group-has-aria-expanded:opacity-0 max-desk:top-1/2 max-desk:bottom-auto max-desk:-translate-y-1/2">
+<section id="work" data-walk style={`--n: ${count}`} class="walk relative bg-[#1c2430] text-white">
+  <div data-view data-motion-group class="view group/motion">
+    <header class="px-gutter pt-room flex flex-wrap items-end justify-between gap-x-10 gap-y-4 relative z-3">
+      <div>
+        <h2>{heading}</h2>
+        <p class="mt-1 max-w-[74ch] text-[16px] leading-normal text-white/80">{intro}</p>
+      </div>
+      <nav aria-label={heading} class="flex flex-wrap items-center gap-1.5 not-scripted:hidden">
+        {
+          projects.map(({ name }, i) => (
+            <button type="button" data-go aria-current={i ? undefined : 'true'} class="min-h-10 cursor-pointer rounded-full bg-black/25 px-3.5 text-[15px] font-medium text-white/90 hover:bg-black/45 aria-[current=true]:bg-white aria-[current=true]:text-black">
               {name}
-            </span>
-          </button>
-        </div>
-      ))
-    }
-  </div>
-  <div class="mt-[26px] grid gap-y-14">
-    {
-      projects.map(({ id, name, meta, paragraphs: [first, second], note, link: site }, index) => (
-        <article
-          id={`work-${id}`}
-          data-closed={index === 0 ? undefined : ''}
-          class="grid content-start gap-4 desk:grid-cols-[3fr_5fr_5fr] desk:gap-[clamp(20px,3.4vw,60px)] scripted:[grid-area:1/1] scripted:transition-[opacity,visibility] scripted:duration-450 scripted:data-closed:invisible scripted:data-closed:opacity-0"
-        >
-          <div>
-            <h3>{name}</h3>
-            <p class="text-[15px] text-dim">
-              {meta.map((line, lineIndex) => (lineIndex === 0 ? line : [<br />, line]))}
-            </p>
-          </div>
-          <div class="text-[16px] text-body">
-            <p>{first}</p>
-          </div>
-          <div class="space-y-[1em] text-[16px] text-body">
-            {second && <p>{second}</p>}
-            {note && <p class="text-[15px] text-dim">{note}</p>}
-            {site && (
-              <p>
-                <a class={LINK} href={site.href}>
-                  {site.label}
-                </a>
-              </p>
-            )}
-          </div>
-        </article>
-      ))
-    }
+            </button>
+          ))
+        }
+        <MotionButton labels={offers.motion} class="size-10 rounded-full bg-black/25 text-white hover:bg-black/45" />
+      </nav>
+    </header>
+    <div data-scroller class="scroller">
+      <div data-track class="track relative grid" style={`background: linear-gradient(to right, ${colours})`}>
+        <i aria-hidden="true" class="absolute inset-x-0 bottom-0 h-(--table) bg-linear-to-b from-black/18 to-black/42 shadow-[0_-1px_0_#ffffff14]"></i>
+        {
+          projects.map(({ id, name, meta, note, paragraphs, link }, i) => (
+            <article
+              data-stop
+              style={`--i: ${i}; background: radial-gradient(38% 62% at 62% 46%, ${ROOMS[id].wall}, transparent)`}
+              class="stop relative row-start-1 grid min-w-0 content-start gap-y-7 px-gutter pt-6 pb-room desk:grid-cols-[minmax(360px,30vw)_minmax(0,1fr)] desk:content-center desk:items-center desk:gap-x-[3vw] desk:pb-8"
+            >
+              <div class="max-desk:order-2 [--color-body:#e6e3de] [--color-dim:#c4c6c6]">
+                <h3>{name}</h3>
+                <p class="text-[15px] leading-normal text-dim">{[...meta, ...(note ? [note] : [])].join(' · ')}</p>
+                <div class="mt-3 space-y-[0.7em] text-[16px] leading-[1.55] text-body">
+                  {paragraphs.map((text) => <p>{text}</p>)}
+                  {link && (
+                    <p>
+                      <a class={LINK} href={link.href}>{link.label}</a>
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div class="grid place-items-center [--u:min(52svh,23vw)] max-desk:[--u:42vw]">
+                <div class="work-desk">
+                  <ProjectDesk project={id} lang={lang} />
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
   </div>
 </section>
 
 <script>
-  // The HTML already shows the first project open; this only moves "open" to the door that was pressed.
-  const doors = [...document.querySelectorAll<HTMLButtonElement>('[data-work-door]')];
-  for (const door of doors) {
-    door.addEventListener('click', () => {
-      for (const other of doors) {
-        const open = other === door;
-        other.setAttribute('aria-expanded', String(open));
-        other.setAttribute('aria-disabled', String(open));
-        const textId = other.getAttribute('aria-controls') ?? '';
-        document.getElementById(textId)?.toggleAttribute('data-closed', !open);
+  import { SCENES, keyframes } from '../examples-player';
+  import { PINS, pin } from '../smooth';
+  import './project-showcase/scenes';
+
+  const walk = document.querySelector<HTMLElement>('[data-walk]')!;
+  const view = walk.querySelector<HTMLElement>('[data-view]')!;
+  const scroller = walk.querySelector<HTMLElement>('[data-scroller]')!;
+  const track = walk.querySelector<HTMLElement>('[data-track]')!;
+  const stops = [...walk.querySelectorAll<HTMLElement>('[data-stop]')];
+  const phones = stops.map((stop) => stop.querySelector<HTMLElement>('.phone')!);
+  const buttons = [...walk.querySelectorAll<HTMLElement>('[data-go]')];
+  const pause = walk.querySelector<HTMLButtonElement>('[data-pause]')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // A project's screens start once it has held the middle of the window this long, so passing by starts nothing.
+  const SETTLE = 150;
+
+  const { go, reveal } = pin(walk, stops.length, (at) => {
+    track.style.transform = `translate3d(${(-at / stops.length) * 100}%, 0, 0)`;
+    phones.forEach((phone, index) => {
+      phone.style.transform = `translate3d(${(index - at) * innerWidth * 0.16}px, 0, 0)`;
+    });
+  });
+  reveal(stops);
+  // Not pinned, CSS places them.
+  PINS.addEventListener('change', () => {
+    if (!PINS.matches) for (const { style } of [track, ...phones]) style.transform = '';
+  });
+  buttons.forEach((button, index) =>
+    button.addEventListener('click', () => {
+      if (PINS.matches) go(index);
+      else scroller.scrollTo({ left: index * scroller.clientWidth, behavior: still ? 'instant' : 'smooth' });
+    }),
+  );
+
+  // Only the project in the middle of the window plays, for as long as it is in sight.
+  const animations = new Map<HTMLElement, Animation[]>();
+  let held = still;
+  let visible = false;
+  let current = 0;
+  let settled = true;
+  let timer = 0;
+
+  function animate(stop: HTMLElement) {
+    const scene = stop.querySelector<HTMLElement>('[data-scene]')!;
+    const { length, frames } = SCENES[scene.dataset.scene!];
+    const timing = { duration: length, iterations: Number.POSITIVE_INFINITY };
+    const made: Animation[] = [];
+    frames(
+      (selector) => scene.querySelector<HTMLElement>(selector)!,
+      (element, steps) => made.push(element.animate(keyframes(steps, length), timing)),
+    );
+    animations.set(stop, made);
+    return made;
+  }
+
+  function update() {
+    stops.forEach((stop, index) => {
+      const video = stop.querySelector('video');
+      if (index === current && visible && settled && !held) {
+        for (const animation of animations.get(stop) ?? animate(stop)) animation.play();
+        if (!video) return;
+        video.src ||= video.dataset.src!;
+        // The still under it shows for as long as the browser refuses to play it.
+        video.play().catch(() => {});
+      } else {
+        // Only a running one: pausing one that was let go would bring it back.
+        for (const animation of animations.get(stop) ?? []) if (animation.playState === 'running') animation.pause();
+        video?.pause();
       }
     });
   }
+
+  const middle = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        current = stops.indexOf(target as HTMLElement);
+        buttons.forEach((button, index) =>
+          index === current ? button.setAttribute('aria-current', 'true') : button.removeAttribute('aria-current'),
+        );
+        settled = false;
+        update();
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          settled = true;
+          update();
+        }, SETTLE);
+      }
+    },
+    // Only across.
+    { rootMargin: '0px -49% 0px -49%' },
+  );
+  for (const stop of stops) middle.observe(stop);
+
+  // Paused animations out of sight still cost work in every frame of the page, so they are let go, and taken up again at
+  // the same moment.
+  const times = new Map<Animation, CSSNumberish | null>();
+  const edge = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries)
+      for (const animation of animations.get(target as HTMLElement) ?? []) {
+        if (!isIntersecting) {
+          times.set(animation, animation.currentTime);
+          animation.cancel();
+        } else if (animation.playState === 'idle') animation.currentTime = times.get(animation) ?? 0;
+      }
+  });
+  for (const stop of stops) edge.observe(stop);
+
+  new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    },
+    { threshold: 0.3 },
+  ).observe(view);
+
+  // Loaded and decoded before the visitor gets here, so walking never waits for a picture. The videos are heavy: each
+  // comes when its project is reached (`update`), over a still of its first frame.
+  new IntersectionObserver(
+    ([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      for (const image of walk.querySelectorAll('img')) {
+        image.loading = 'eager';
+        image.decode().catch(() => {});
+      }
+    },
+    { rootMargin: '100% 0px' },
+  ).observe(view);
+
+  const label = () => {
+    view.toggleAttribute('data-held', held);
+    pause.setAttribute('aria-label', (held ? pause.dataset.play : pause.dataset.pause)!);
+  };
+  pause.hidden = false;
+  pause.addEventListener('click', () => {
+    held = !held;
+    label();
+    update();
+  });
+  label();
 </script>
+
+<style>
+  .walk {
+    --table: 21%;
+  }
+  /* The two screens, sized by --u (see devices.css), in the long room instead of one of their own. */
+  .work-desk {
+    --table-h: 24%;
+    --tall: 1.14;
+    --lap: -0.05;
+    & :global(.scene) {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    & :global(.phone) {
+      right: 0;
+    }
+    & :global([data-seam]) {
+      display: none;
+    }
+    & :global(.room) {
+      background: none;
+      &::before {
+        display: none;
+      }
+    }
+  }
+  .scroller {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .track {
+    width: calc(var(--n) * 100%);
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+  .stop {
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+  @media (width < 821px) {
+    .walk {
+      --table: 46%;
+      --near: 26vw;
+    }
+    .work-desk {
+      --tall: 1.2;
+      --lap: 0.3;
+    }
+  }
+  @media (width >= 821px) {
+    .view {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      min-height: calc(100svh - var(--spacing-bar));
+    }
+    .track {
+      min-height: 100%;
+    }
+  }
+  /* The same as PINS in smooth.ts. */
+  @media (scripting: enabled) and (width >= 821px) and ((height >= 760px) or ((width >= 1200px) and (height >= 640px))) and (prefers-reduced-motion: no-preference) {
+    .walk {
+      /* Sideways it goes nearly as fast as the page scrolled down to it. */
+      height: calc(100svh + (var(--n) - 1) * 80vw);
+      /* Links to it stop where the walk starts, not a header's height before. */
+      scroll-margin-top: calc(var(--spacing-bar) * -1);
+    }
+    .view {
+      display: block;
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+    /* The title stands in the room, on its wall. */
+    header {
+      position: absolute;
+      inset-inline: 0;
+      padding-top: calc(var(--spacing-bar) + clamp(16px, 3svh, 36px));
+    }
+    .stop {
+      padding-top: calc(var(--spacing-bar) + 118px);
+    }
+    .scroller {
+      overflow: clip;
+      height: 100%;
+    }
+    .track {
+      height: 100%;
+      will-change: transform;
+    }
+    .stop :global(.phone) {
+      will-change: transform;
+    }
+  }
+  /* Without JavaScript nothing can walk, so the projects stand one under the other. */
+  @media (scripting: none) {
+    .track {
+      width: 100%;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stop {
+      grid-row: auto;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (scripting: enabled) and (width < 821px) and (prefers-reduced-motion: no-preference) {
+      .stop {
+        view-timeline: --stop inline;
+      }
+      .stop :global(.phone) {
+        animation: pass auto linear both;
+        animation-timeline: --stop;
+        will-change: transform;
+      }
+    }
+  }
+  @keyframes pass {
+    from {
+      transform: translateX(var(--near));
+    }
+    to {
+      transform: translateX(calc(var(--near) * -1));
+    }
+  }
+</style>

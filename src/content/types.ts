@@ -72,7 +72,8 @@ export interface WorkProject {
 
 export interface WorkContent {
   heading: string;
-  /** In page order; the first starts open. */
+  intro: string;
+  /** In page order. */
   projects: WorkProject[];
 }
 
