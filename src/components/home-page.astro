@@ -5,8 +5,7 @@ import Contact from './contact.astro';
 import Experience from './experience/experience.astro';
 import Footer from './footer.astro';
 import Hero from './hero.astro';
-import HowPrototype from './how-prototype/index.astro';
-import Screens from './how-prototype/screens.astro';
+import HowIWork from './how/how-i-work.astro';
 import Layout from './layout.astro';
 import Offers from './offers/offers.astro';
 import SeoHead from './seo-head.astro';
@@ -19,7 +18,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const { htmlLang, content } = languages[lang];
-const { hero, experience, contact } = content;
+const { hero, how, experience, contact } = content;
 ---
 
 <Layout htmlLang={htmlLang} title={`${hero.name} · ${hero.title}`}>
@@ -40,8 +39,7 @@ const { hero, experience, contact } = content;
     </Hero>
     <Work lang={lang} />
     <Offers lang={lang} />
-    {/* PROTOTYPE: the dev server shows the versions to choose from; builds have the first one. */}
-    {import.meta.env.DEV ? <HowPrototype lang={lang} /> : <Screens lang={lang} />}
+    <HowIWork content={how} />
     <Experience content={experience} />
     <Contact content={contact} />
   </main>

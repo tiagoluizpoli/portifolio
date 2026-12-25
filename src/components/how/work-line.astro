@@ -1,0 +1,56 @@
+---
+// The work as one line: options, a choice, parallel parts, a mistake that goes back, and one result. Each part is in the
+// colour of the agent that makes it.
+interface Props {
+  class?: string;
+}
+
+const { class: extra } = Astro.props;
+const p = (along: number, across: number) => `${along} ${150 + across * 0.68}`;
+const OPTIONS = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+const CHOSEN = -2;
+const LANES = [-78, 0, 78];
+const GATE = 880;
+// The same as the agents' pointers in how-i-work.astro.
+const colours = ['#7fb2d6', '#8fc9a3', '#d6a8d0'];
+const view = {
+  options: OPTIONS.map((i) => ({ i, d: `M${p(14, 0)}C${p(80, 0)} ${p(100, i * 28)} ${p(180, i * 28)}` })),
+  chosen: `M${p(14, 0)}C${p(80, 0)} ${p(100, CHOSEN * 28)} ${p(180, CHOSEN * 28)}C${p(236, CHOSEN * 28)} ${p(240, 0)} ${p(300, 0)}L${p(350, 0)}`,
+  splits: LANES.map((v) => `M${p(350, 0)}C${p(430, 0)} ${p(420, v)} ${p(500, v)}L${p(544, v)}`),
+  bars: LANES.map((v) => `M${p(544, v)}L${p(776, v)}`),
+  checks: LANES.map((v) => `M${p(776, v)}L${p(GATE, v)}`),
+  back: `M${p(GATE, 78)}C${p(930, 78)} ${p(930, 124)} ${p(GATE - 10, 124)}L${p(560, 124)}C${p(510, 124)} ${p(510, 78)} ${p(544, 78)}`,
+  joins: LANES.map((v) => `M${p(GATE, v)}L${p(1000, v)}C${p(1090, v)} ${p(1070, 0)} ${p(1150, 0)}`),
+  last: `M${p(1150, 0)}L${p(1290, 0)}`,
+  gate: `M${p(GATE, -110)}L${p(GATE, 146)}`,
+  at: (u: number, v: number) => {
+    const [cx, cy] = p(u, v).split(' ');
+    return { cx, cy };
+  },
+};
+const line = 'fill-none [stroke-linecap:round] [stroke-linejoin:round]';
+---
+
+<svg data-work-line viewBox="0 70 1320 184" class:list={['block w-full overflow-visible', extra]} aria-hidden="true">
+  <g class={`${line} stroke-ink/18`} stroke-width="3">
+    {view.options.map(({ i, d }) => <path data-option={i} d={d} pathLength="1" />)}
+    <path d={view.back} class="stroke-bad/45" stroke-dasharray="4 14" />
+    {[view.chosen, ...view.splits, ...view.bars, ...view.checks, ...view.joins, view.last].map((d) => <path d={d} />)}
+  </g>
+  <path data-gate d={view.gate} class={`${line} stroke-ink/55`} stroke-width="4" />
+  <g class={`${line} stroke-ink`} stroke-width="7">
+    <path data-line="chosen" d={view.chosen} />
+    {view.splits.map((d, i) => <path data-line={`split${i}`} d={d} />)}
+    {view.bars.map((d, i) => <path data-line={`bar${i}`} d={d} stroke={colours[i]} stroke-width="26" />)}
+    {view.checks.map((d, i) => <path data-line={`check${i}`} d={d} />)}
+    {view.joins.map((d, i) => <path data-line={`join${i}`} d={d} />)}
+    <path data-line="last" d={view.last} />
+  </g>
+  <path data-back d={view.back} class="fill-none" />
+  {[0, 1, 2].map((i) => <g data-head={i} style="opacity: 0"><circle r="30" fill={colours[i]} class="opacity-15" /><circle r="13" fill={colours[i]} /></g>)}
+  {[[180, CHOSEN * 28], [350, 0], [1150, 0]].map(([u, v], i) => (
+    <g data-ring={i}><circle {...view.at(u, v)} r="26" class="fill-bg stroke-skin" stroke-width="5" /><circle {...view.at(u, v)} r="10" class="fill-skin" /></g>
+  ))}
+  <circle data-bloom {...view.at(1290, 0)} r="32" class="fill-none stroke-good" stroke-width="4" style="opacity: 0" />
+  <circle data-end {...view.at(1290, 0)} r="22" class="fill-good" />
+</svg>

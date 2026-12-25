@@ -1,4 +1,4 @@
-// PROTOTYPE: plays a scene that can draw itself at any second. The markup is the finished state, so without
+// Plays a scene that can draw itself at any second. The markup is the finished state, so without
 // JavaScript, or with reduced motion, nothing here runs.
 export const clamp = (x: number) => Math.min(1, Math.max(0, x));
 export const inOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);

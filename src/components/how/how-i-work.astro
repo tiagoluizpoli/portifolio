@@ -1,22 +1,22 @@
 ---
-// PROTOTYPE B: the same page made twice, side by side. One is thrown together and falls apart at the first click; the
-// other is chosen, planned, built by several hands at once, checked, and goes online when Tiago says so.
-// Everything inside a window is in ems, 100 across, so it grows with it.
-import type { Lang } from '../../content';
+// "How I work": the same page made twice, side by side, each with its work drawn as a line under it. One is thrown
+// together and falls apart at the first click; the other is chosen, planned, built by several hands at once, checked,
+// and goes online when Tiago says so. The markup is the finished state. Everything inside a page is in ems, 100 across,
+// so it grows with it.
+//
+// - player.ts: the clock, and the helpers that draw any second of it.
+// - rush-line.astro, work-line.astro, line-art.ts: the two lines and how they move.
+import type { HowContent } from '../../content/types';
+import MotionButton from '../motion-button.astro';
 import Check from '../offers/check.astro';
-import { copy } from './copy';
-import Frame from './frame.astro';
 import RushLine from './rush-line.astro';
 import WorkLine from './work-line.astro';
 
 interface Props {
-  lang: Lang;
-  /** Draws each page's work as a line under it, in step with it. */
-  lines?: boolean;
+  content: HowContent;
 }
 
-const { lang, lines = false } = Astro.props;
-const { shortcut, process, broke, stages, decisions, checks, page } = copy[lang];
+const { heading, lead, shortcut, process, broke, stages, decisions, checks, motion, page } = Astro.props.content;
 // What the plan says so far, on top of the page: two arrangements, then what was decided.
 const notes = ['Layout A', 'Layout B', decisions.map(({ options, chosen }) => options[chosen]).join(' · ')];
 const photos = ['croissant', 'cupcake', 'rings'];
@@ -71,9 +71,17 @@ const agents = ['#7fb2d6', '#8fc9a3', '#d6a8d0'];
 const POINTER = 'M2 1.500v17l4.600-4 2.900 6.800 3.200-1.400-2.900-6.600 6-.5z';
 ---
 
-<Frame lang={lang} variant={lines ? 'both' : 'screens'} fit>
+{/* Exactly one desktop screen: the pages shrink until everything is in it. */}
+<section id="how" class="group/motion flex flex-col justify-center gap-7 bg-bg px-gutter py-room desk:h-screenful desk:min-h-[590px] desk:gap-[clamp(12px,2.8svh,32px)] desk:py-[clamp(20px,3.4svh,56px)] desk:max-wide:min-h-[700px]">
+  <div class="grid gap-5 desk:grid-cols-2 desk:items-end desk:gap-[clamp(20px,2.6vw,44px)]">
+    <h2 class="max-w-[19em]">{heading}</h2>
+    <div class="flex items-end justify-between gap-6">
+      <p class="max-w-[62ch] text-[16px] text-body">{lead}</p>
+      <MotionButton labels={motion} class="shrink-0 bg-soft text-ink hover:bg-ink hover:text-bg focus-visible:outline-mark" />
+    </div>
+  </div>
   {/* `--gap` is between the two sides, `--under` the checks' height below a page. */}
-  <div data-scene-box class:list={['flex min-h-0 flex-col [--gap:clamp(20px,2.6vw,44px)] [--under:64px] wide:[--under:36px]', lines ? 'gap-2' : 'gap-5']}>
+  <div data-scene-box class="flex min-h-0 flex-col gap-2 [--gap:clamp(20px,2.6vw,44px)] [--under:64px] wide:[--under:36px]">
     <div class="flex min-h-0 flex-col gap-6 menu:flex-row menu:gap-(--gap)">
       {[shortcut, process].map((title, i) => (
         <div class:list={['min-h-0 min-w-0 menu:flex menu:flex-1 menu:flex-col', i === 0 && 'max-menu:grid max-menu:grid-cols-[46%_1fr] max-menu:content-center max-menu:items-center max-menu:gap-x-4']}>
@@ -154,7 +162,7 @@ const POINTER = 'M2 1.500v17l4.600-4 2.900 6.800 3.200-1.400-2.900-6.600 6-.5z';
             ))}
           </ul>
           </div>
-          {lines && (i === 0 ? <RushLine class="shrink-0 max-menu:h-8 menu:mt-3 menu:aspect-[1320/184]" /> : <WorkLine view="small" class="mt-3 shrink-0" />)}
+          {i === 0 ? <RushLine class="shrink-0 max-menu:h-8 menu:mt-3 menu:aspect-[1320/184]" /> : <WorkLine class="mt-3 shrink-0" />}
           {i === 0 && <p data-broke class="self-start text-[15px] leading-snug font-semibold text-bad menu:hidden">{broke}</p>}
         </div>
       ))}
@@ -162,9 +170,9 @@ const POINTER = 'M2 1.500v17l4.600-4 2.900 6.800 3.200-1.400-2.900-6.600 6-.5z';
     <div class="grid menu:grid-cols-2 menu:gap-(--gap)">
       <p data-broke class="text-[16px] font-semibold text-bad max-menu:hidden">{broke}</p>
       <div>
-        <ol class:list={['grid grid-cols-5', !lines && 'gap-3']}>
+        <ol class="grid grid-cols-5">
           {stages.map(([title]) => (
-            <li data-stage-text data-state="done" class:list={[!lines && 'border-t-[3px] pt-2', 'relative min-w-0 flex-1 border-ink text-[15px] leading-snug font-semibold transition-colors duration-300 data-[state=next]:border-ink/20 data-[state=next]:text-dim max-[1439px]:text-[13px] max-wide:data-[state=next]:[&>span]:invisible max-wide:not-last:data-[state=done]:[&>span]:invisible']}><span class="whitespace-nowrap">{title}</span></li>
+            <li data-stage-text data-state="done" class="relative min-w-0 text-[15px] leading-snug font-semibold transition-colors duration-300 data-[state=next]:text-dim max-[1439px]:text-[13px] max-wide:data-[state=next]:[&>span]:invisible max-wide:not-last:data-[state=done]:[&>span]:invisible"><span class="whitespace-nowrap">{title}</span></li>
           ))}
         </ol>
         <div class="mt-2 grid text-[16px] text-body">
@@ -173,7 +181,7 @@ const POINTER = 'M2 1.500v17l4.600-4 2.900 6.800 3.200-1.400-2.900-6.600 6-.5z';
       </div>
     </div>
   </div>
-</Frame>
+</section>
 
 <script>
   import { rushLine, workLine } from './line-art';
@@ -201,10 +209,8 @@ const POINTER = 'M2 1.500v17l4.600-4 2.900 6.800 3.200-1.400-2.900-6.600 6-.5z';
     return from + ((t - a) / (b - a)) * (to - from);
   };
 
-  for (const root of document.querySelectorAll<HTMLElement>('[data-how=screens], [data-how=both]')) play(root);
-
-  function play(root: HTMLElement) {
-  const [drawRush, drawWork] = root.dataset.how === 'both' ? [rushLine(root), workLine(root)] : [];
+  const root = document.getElementById('how')!;
+  const [drawRush, drawWork] = [rushLine(root), workLine(root)];
   const [quick, careful] = [...root.querySelectorAll<HTMLElement>('[data-window]')];
   const find = (box: HTMLElement, selector: string) => box.querySelector<HTMLElement>(selector)!;
 
@@ -280,8 +286,8 @@ const POINTER = 'M2 1.500v17l4.600-4 2.900 6.800 3.200-1.400-2.900-6.600 6-.5z';
   const lives = [quick, careful].map((box) => [find(box, '[data-ask]'), find(box, '[data-live]')]);
 
   playStages(root, STARTS, LENGTH, REST, (clock) => {
-    drawRush?.(there(RUSH, clock));
-    drawWork?.(there(WORK, clock));
+    drawRush(there(RUSH, clock));
+    drawWork(there(WORK, clock));
     // The quick one.
     quickPieces.forEach((piece, i) => {
       const end = thrown[piece.dataset.piece!];
@@ -389,5 +395,4 @@ const POINTER = 'M2 1.500v17l4.600-4 2.900 6.800 3.200-1.400-2.900-6.600 6-.5z';
       fade(say, i > now ? 0 : part(clock, STARTS[i], STARTS[i] + 0.3) * (1 - part(clock, until - 0.2, until)));
     });
   });
-  }
 </script>

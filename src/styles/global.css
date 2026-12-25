@@ -38,44 +38,9 @@
       opacity: 0;
     }
   }
-  /* The Church example's dots, each running along its wire to the schedule. */
-  --animate-wire-l: wire-l 1.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-  --animate-wire-r: wire-r 1.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-  /* The same run upright, for the phone layout's shorter lines. */
-  --animate-wire-up: wire-up 1.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
   @keyframes tick {
     from {
       stroke-dashoffset: 18;
-    }
-  }
-  @keyframes wire-l {
-    from {
-      left: 0;
-      opacity: 1;
-    }
-    to {
-      left: calc(100% - 12px);
-      opacity: 1;
-    }
-  }
-  @keyframes wire-r {
-    from {
-      right: 0;
-      opacity: 1;
-    }
-    to {
-      right: calc(100% - 12px);
-      opacity: 1;
-    }
-  }
-  @keyframes wire-up {
-    from {
-      bottom: 0;
-      opacity: 1;
-    }
-    to {
-      bottom: calc(100% - 12px);
-      opacity: 1;
     }
   }
   @keyframes settle {
@@ -85,12 +50,6 @@
     }
   }
 }
-
-/* The Church example's states, from its radios, so they work without JavaScript: `running` while it plays, then
-   `fixed` (after the fix) or `failed` (before). */
-@custom-variant running (&:where([data-clash][data-run] *));
-@custom-variant fixed (&:where([data-clash]:not([data-run]):has([value=after]:checked) *));
-@custom-variant failed (&:where([data-clash]:not([data-run]):has([value=before]:checked) *));
 
 /* Bands re-point the same tokens, so a section's utilities keep working on charcoal or light stone. */
 @utility band-charcoal {

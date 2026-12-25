@@ -91,21 +91,19 @@ export interface NotFoundContent {
 // "Things I can help you with": the offers and their examples, in the shape of the English file.
 export type OffersContent = typeof offers;
 
-// "How I work": the bold line, three paragraphs, and the labels of the Church example, where two leaders open the
-// same new schedule at once, before and after the fix.
+// "How I work": one page made twice, quickly and over Tiago's five stages, and the words inside those pages.
 export interface HowContent {
   heading: string;
-  paragraphs: [string, string, string];
-  example: {
-    leaders: [string, string];
-    schedule: string;
-    same: string;
-    before: string;
-    after: string;
-    opening: string;
-    opens: string;
-    error: string;
-  };
+  lead: string;
+  shortcut: string;
+  process: string;
+  broke: string;
+  stages: [title: string, text: string][];
+  /** What is decided while planning: the two options, and the index of the one that stays. */
+  decisions: { about: string; options: [string, string]; chosen: number }[];
+  checks: string[];
+  motion: { pause: string; play: string };
+  page: Record<'title' | 'text' | 'order' | 'ordered' | 'publish' | 'live' | 'agent' | 'me', string>;
 }
 
 // One row of the timeline.
