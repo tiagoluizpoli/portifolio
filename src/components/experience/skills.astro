@@ -46,13 +46,13 @@ const columns = [...groups.slice(0, -2).map((group) => [group]), groups.slice(-2
     <div class="flex flex-1 flex-col gap-2 text-[14px] [--chip:28px] min-[700px]:flex-row min-[700px]:max-[1199px]:flex-wrap min-[1200px]:gap-1.5 min-[1200px]:text-[12px] min-[1200px]:[--chip:22px] min-[1400px]:text-[13px] min-[1400px]:[--chip:24px] min-[1600px]:gap-2">
       {columns.map((column, at) => (
         <div
-          class:list={['contents min-[1200px]:flex min-[1200px]:flex-col min-[1200px]:gap-[inherit]', column.length > 1 ? 'min-[1200px]:w-[17em]' : 'min-[1200px]:flex-[var(--share)_1_0%]']}
+          class:list={['contents min-[1200px]:flex min-[1200px]:flex-col min-[1200px]:gap-[inherit]', column.length > 1 ? 'min-[1200px]:w-[17em] min-[1600px]:w-[18.5em]' : 'min-[1200px]:flex-[var(--share)_1_0%]']}
           style={`--share:${SHARES[at] ?? 0}`}
         >
           {column.map(({ area, words }, i) => (
-            <div role="group" aria-label={area} class:list={['rounded-[14px] bg-[#35312d] p-3.5 min-[700px]:max-[1199px]:flex-[1_1_40%] min-[1200px]:p-2.5 min-[1400px]:p-3', i === 0 && 'min-[1200px]:flex-1']}>
-              <p aria-hidden="true" class="relative z-2 mb-2.5 text-[16px] leading-5 font-semibold min-[1200px]:mb-1.5 min-[1200px]:text-[14px] min-[1400px]:mb-2 min-[1600px]:text-[15px]">{area}</p>
-              <div class="flex flex-wrap gap-2 min-[1200px]:gap-1.5 min-[1600px]:gap-2">
+            <div role="group" aria-label={area} class:list={['rounded-[14px] bg-[#35312d] p-3.5 min-[700px]:max-[1199px]:flex-[1_1_40%] min-[1200px]:p-2.5', i === 0 && 'min-[1200px]:flex-1']}>
+              <p aria-hidden="true" class="relative z-2 mb-2.5 text-[16px] leading-5 font-semibold min-[1200px]:mb-1.5 min-[1200px]:text-[14px] min-[1600px]:text-[15px]">{area}</p>
+              <div class="flex flex-wrap gap-2 min-[1200px]:gap-1.5 min-[1600px]:gap-x-2">
                 {words.map(({ name, used, where }) => (
                   <button
                     type="button"
@@ -72,9 +72,9 @@ const columns = [...groups.slice(0, -2).map((group) => [group]), groups.slice(-2
   </div>
   <div class="flex flex-col">
     <h3 class="mb-1.5 text-[17px] leading-6 max-[999px]:scripted:px-2 max-[379px]:scripted:px-3">{education.heading}</h3>
-    <div class="flex flex-1 flex-col gap-2 min-[700px]:max-[1199px]:flex-row min-[1200px]:max-[1599px]:gap-1.5">
+    <div class="flex flex-1 flex-col gap-2 min-[700px]:max-[1199px]:flex-row min-[1200px]:max-[1650px]:gap-1.5">
       {education.lines.map((line) => (
-        <p class="flex-auto rounded-[14px] bg-[#35312d] p-3.5 text-[15px] min-[1200px]:max-[1599px]:px-3 min-[1200px]:max-[1599px]:py-2.5 leading-[1.4] text-pretty text-body min-[1200px]:max-[1399px]:text-[13px] min-[1400px]:max-[1599px]:text-[14px]">{line}</p>
+        <p class="flex-auto rounded-[14px] bg-[#35312d] p-3.5 text-[15px] min-[1200px]:max-[1650px]:px-3 min-[1200px]:max-[1650px]:py-2.5 leading-[1.4] text-pretty text-body min-[1200px]:max-[1399px]:text-[13px] min-[1400px]:max-[1650px]:text-[14px]">{line}</p>
       ))}
     </div>
   </div>

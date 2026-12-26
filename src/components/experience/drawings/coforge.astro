@@ -84,8 +84,8 @@ const OLD = {
 const NEW = { field: 'fill-[#d3cfc8]', solid: 'fill-[#6b665f]', line: 'fill-[#b5b0a8]', main: 'fill-good' };
 const COLUMNS = 3;
 const LANES = [0, 1];
-// Two requests every 15em, not evenly apart. The belt is as long as the widest box and one repeat more.
-const requests = Array.from({ length: 8 }, (_, i) => [i * 15 + 2, i * 15 + 8.6]).flat();
+// Two requests every 15em, not evenly apart. The belt is as long as the widest box, a low one, and one repeat more.
+const requests = Array.from({ length: 16 }, (_, i) => [i * 15 + 2, i * 15 + 8.6]).flat();
 const title = 'flex h-[3.2em] items-center whitespace-nowrap [&>span]:text-[length:max(12px,calc(var(--k)*15.5))]';
 const caption =
   'absolute top-[.9em] grid h-[2.4em] items-center text-dim [&>span]:text-[length:max(12px,calc(var(--k)*13.5))] [@container_not_((width>=660px)_and_(height>=290px))]:hidden';

@@ -180,6 +180,57 @@ test('hides the years and the drawings from screen readers', async ({ page }) =>
   ).toHaveCount(0);
 });
 
+test('gives every open drawing its room, however wide the window is', async ({ page }) => {
+  for (const width of [390, 768, 820, 960, 999]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto('/');
+    await expect(page.locator('#experience [data-stage][data-ready]')).toBeAttached();
+    const heights = await page
+      .locator('#experience [data-box]')
+      .evaluateAll((boxes) => boxes.map((box) => box.clientHeight));
+    expect(Math.min(...heights), `${width}px: ${heights}`).toBeGreaterThan(150);
+  }
+});
+
+test('keeps the drawings tall enough on a desktop, however many skills there are', async ({ page }) => {
+  await page.setViewportSize({ width: 1653, height: 957 });
+  for (const { path } of pages) {
+    await page.goto(path);
+    await expect(page.locator('#experience [data-stage][data-ready]')).toBeAttached();
+    const heights = await page
+      .locator('#experience [data-box]')
+      .evaluateAll((boxes) => boxes.map((box) => box.clientHeight));
+    // Under 290 Coforge loses its third column and what stands at its sides.
+    expect(heights[0]).toBeGreaterThanOrEqual(290);
+    expect(Math.min(...heights), `${path}: ${heights}`).toBeGreaterThanOrEqual(240);
+  }
+});
+
+test('brings the requests at Coforge to their end, also in a wide, low window', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 870 });
+  await page.goto('/');
+  await page.locator('#experience [data-stage]').scrollIntoViewIfNeeded();
+  const [requests, answers] = await page.locator('[data-drawing="0"] [data-belt]').all();
+  // They repeat every 15em: with one that near the end at any moment, none is ever missing.
+  await expect
+    .poll(() =>
+      requests.evaluate((belt) => {
+        const end = belt.parentElement!.getBoundingClientRect().right;
+        const last = Math.max(...[...belt.children].map((request) => request.getBoundingClientRect().right));
+        return last - end;
+      }),
+    )
+    .toBeGreaterThanOrEqual(0);
+  const covered = await answers.evaluate((belt) => {
+    const { left, right } = belt.parentElement!.getBoundingClientRect();
+    return [...belt.children].some((answer) => {
+      const box = answer.getBoundingClientRect();
+      return box.right > left && box.left < right;
+    });
+  });
+  expect(covered).toBe(true);
+});
+
 test('plays the open drawing in a loop, until it is paused', async ({ page }) => {
   await visit(page, '/');
   const drawing = section(page).locator('[data-drawing="0"]');
