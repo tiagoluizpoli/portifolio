@@ -55,8 +55,11 @@ function prepare(offer: number, leaving: HTMLElement, arriving: HTMLElement, beg
   if (leaving === arriving || leaving.style.visibility || arriving.style.visibility) return begin();
   leaving.style.setProperty('visibility', 'inherit', 'important');
   arriving.style.setProperty('visibility', 'hidden', 'important');
+  // The choice has already moved the words to where the new one has them.
+  texts[offer].style.translate = sides[offer];
   const drop = () => {
     waits[offer] = undefined;
+    texts[offer].style.translate = '';
     for (const scene of [leaving, arriving]) scene.style.removeProperty('visibility');
   };
   waits[offer] = drop;
@@ -180,6 +183,10 @@ for (const button of buttons) {
 label();
 // Everything is measured where it was: a turned tablet or phone starts the example over.
 turns.addEventListener('change', () => players[open].start(players[open].index()));
+// The words' places come from the window's size.
+addEventListener('resize', () => {
+  for (const [i, text] of texts.entries()) if (!waits[i]) sides[i] = getComputedStyle(text).translate;
+});
 
 new IntersectionObserver(
   ([entry], observer) => {
@@ -199,6 +206,16 @@ new IntersectionObserver(
   },
   { rootMargin: '-64px 0px -8px' },
 ).observe(show);
+// The observer tells it a frame late: after a jump, the examples would show finished for that frame.
+addEventListener(
+  'scroll',
+  () => {
+    if (!away) return;
+    const { top, bottom } = show.getBoundingClientRect();
+    if (top < innerHeight && bottom > 0) for (const player of players) player.wake();
+  },
+  { passive: true },
+);
 new IntersectionObserver(
   ([entry]) => {
     seen = entry.isIntersecting;

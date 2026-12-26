@@ -149,6 +149,51 @@ test('lets go of its animations off screen and takes them up where they were', a
   await expect.poll(paused).toEqual(before);
 });
 
+test('is where it was from the first frame after a jump back to it', async ({ page }) => {
+  await page.goto('/');
+  await offers(page).scrollIntoViewIfNeeded();
+  await expect.poll(() => time(page, 'book')).toBeGreaterThan(1000);
+  const counts = await offers(page).evaluate(async (section) => {
+    const frame = () => new Promise(requestAnimationFrame);
+    const count = () =>
+      section.getAnimations({ subtree: true }).filter((animation) => !(animation instanceof CSSTransition)).length;
+    const back = scrollY;
+    const before = count();
+    scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    while (count() === before) await frame();
+    // Between frames, as when a visitor jumps.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    scrollTo({ top: back, behavior: 'instant' });
+    // Scroll events come before this frame's callbacks, and observers after them.
+    await frame();
+    return [before, count()];
+  });
+  expect(counts[1]).toBe(counts[0]);
+});
+
+test('keeps the words where they are until the chosen example is ready', async ({ page }) => {
+  // Its pictures never come, so it waits for as long as it may.
+  await page.route('**/images/examples/bike*', () => {});
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/');
+  // Also after the window has changed size.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await offers(page).scrollIntoViewIfNeeded();
+  await expect.poll(() => time(page, 'book')).toBeGreaterThan(0);
+  const places = await chip(page, 'orders').evaluate(async (name) => {
+    const words = name.closest('.offer')!.querySelector('.text')!;
+    const place = () => Math.round(words.getBoundingClientRect().left);
+    const all = [place()];
+    (name as HTMLElement).click();
+    for (const start = performance.now(); performance.now() - start < 150; ) {
+      await new Promise(requestAnimationFrame);
+      all.push(place());
+    }
+    return [...new Set(all)];
+  });
+  expect(places).toHaveLength(1);
+});
+
 test('keeps an example picked with the keyboard until the visitor leaves the names', async ({ page }) => {
   await page.goto('/');
   await offers(page).scrollIntoViewIfNeeded();
