@@ -51,8 +51,9 @@ const marks = Array.from({ length: Math.ceil((today - FIRST) * MONTHS) }, (_, at
     class="relative grid gap-1.5 [overflow-anchor:none] scripted:block scripted:overflow-clip scripted:not-data-ready:invisible max-[999px]:scripted:-mx-2 max-[999px]:scripted:w-[calc(100%+16px)] max-[999px]:min-h-(--page) max-[999px]:self-start min-[1000px]:scripted:min-h-[232px] min-[1000px]:scripted:flex-1 max-[379px]:scripted:-mx-3 max-[379px]:scripted:w-[calc(100%+24px)]"
   >
     <div data-axis aria-hidden="true" class="absolute inset-0 hidden text-[14px] leading-5 text-dim tabular-nums scripted:block max-[999px]:text-[13px]">
+      {/* `invisible` too: at opacity 0 alone, each of these is still a layer in every frame of the whole page. */}
       {marks.map(({ at, label }) => (
-        <span data-mark={at} class="absolute top-0 left-0 whitespace-nowrap opacity-0 transition-[color,opacity] duration-200 data-in:text-ink data-shown:opacity-100">{label}</span>
+        <span data-mark={at} class="absolute top-0 left-0 whitespace-nowrap opacity-0 invisible transition-[color,opacity,visibility] duration-200 data-in:text-ink data-shown:opacity-100 data-shown:visible">{label}</span>
       ))}
       <span data-now class="absolute top-0 right-0 font-semibold text-ink max-[999px]:right-auto max-[999px]:left-0">{now}</span>
     </div>

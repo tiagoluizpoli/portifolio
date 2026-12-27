@@ -60,7 +60,7 @@ const columns = [...groups.slice(0, -2).map((group) => [group]), groups.slice(-2
                     data-skill={used.join(' ')}
                     class="group/skill relative h-(--chip) cursor-default rounded-md bg-[#46413b] px-2 leading-(--chip) font-medium whitespace-nowrap text-[#d3cec5] transition-colors duration-200 hover:bg-[#57514a] hover:text-ink data-lit:text-[#1d1b19] data-lit:delay-(--reach) min-[1600px]:px-2.5"
                   >
-                    <i data-light class="absolute inset-0 z-1 rounded-md bg-[#ddd6ca] opacity-0 group-data-lit/skill:opacity-100"></i>
+                    <i data-light class="absolute inset-0 z-1 rounded-md bg-[#ddd6ca] invisible opacity-0 group-data-lit/skill:visible group-data-lit/skill:opacity-100"></i>
                     <span class="relative z-2">{name}{where && <span class="sr-only">: {where}</span>}</span>
                   </button>
                 ))}

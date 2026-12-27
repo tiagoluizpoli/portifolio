@@ -183,17 +183,19 @@ const colours = projects.map(({ id }, i) => `${ROOMS[id].deep} ${((i + 0.5) / co
   );
   for (const stop of stops) middle.observe(stop);
 
-  // Paused animations out of sight still cost work in every frame of the page, so they are let go, and taken up again at
+  // Animations out of sight, even paused, still cost work in every frame of the page, so they are let go, and taken up again at
   // the same moment.
   const times = new Map<Animation, CSSNumberish | null>();
   const edge = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries)
+    for (const { target, isIntersecting } of entries) {
+      target.toggleAttribute('data-away', !isIntersecting);
       for (const animation of animations.get(target as HTMLElement) ?? []) {
         if (!isIntersecting) {
           times.set(animation, animation.currentTime);
           animation.cancel();
         } else if (animation.playState === 'idle') animation.currentTime = times.get(animation) ?? 0;
       }
+    }
   });
   for (const stop of stops) edge.observe(stop);
 
@@ -368,7 +370,7 @@ const colours = projects.map(({ id }, i) => `${ROOMS[id].deep} ${((i + 0.5) / co
       .stop {
         view-timeline: --stop inline;
       }
-      .stop :global(.phone) {
+      .stop:not([data-away]) :global(.phone) {
         animation: pass auto linear both;
         animation-timeline: --stop;
         will-change: transform;

@@ -99,10 +99,12 @@ export function workLine(root: HTMLElement) {
         along = part(t, RETURN[0], RETURN[1]);
       }
       const merged = i !== 1 && t > TIMES[`join${i}`][1];
-      style(head, 'opacity', place && !merged && t < TIMES.last[1] ? '1' : '0');
+      const seen = place && !merged && t < TIMES.last[1];
+      style(head, 'opacity', seen ? '1' : '0');
       for (const circle of head.children as HTMLCollectionOf<SVGElement>)
         style(circle, 'fill', isBack ? 'var(--color-bad)' : mine ? 'var(--color-skin)' : '');
-      if (!place) return;
+      // Finding a point on a path is the slowest step here.
+      if (!place || !seen) return;
       const { x, y } = place.path.getPointAtLength(along * place.length);
       attribute(head, 'transform', `translate(${x} ${y})`);
     });

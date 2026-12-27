@@ -44,8 +44,8 @@ export function lights(root: HTMLElement, point: (used?: number[]) => void) {
     for (const animation of light.getAnimations()) animation.cancel();
     light.animate(
       [
-        { opacity, translate },
-        { opacity: 0, translate },
+        { opacity, translate, visibility: 'visible' },
+        { opacity: 0, translate, visibility: 'visible' },
       ],
       LEAVE,
     );

@@ -15,7 +15,16 @@ const { project, lang } = Astro.props;
 const { offers, work } = languages[lang].content;
 const { alts } = offers;
 const { imageAlt } = work.projects.find(({ id }) => id === project)!;
-const picture = { loading: 'lazy', decoding: 'async' } as const;
+// As wide as work.astro draws the phone.
+const sizes = '(max-width: 820.98px) 24vw, min(13vw, 28vh)';
+const picture = (name: string) =>
+  ({
+    src: `/images/${name}.webp`,
+    srcset: `/images/${name}-320.webp 320w, /images/${name}.webp 480w`,
+    sizes,
+    loading: 'lazy',
+    decoding: 'async',
+  }) as const;
 ---
 
 <div data-scene={project} data-sweep class="scene">
@@ -32,12 +41,12 @@ const picture = { loading: 'lazy', decoding: 'async' } as const;
         <div class="glass">
           {project === 'church' && (
             <>
-              <img data-first src="/images/church-phone.webp" width="480" height="1038" alt={alts.phone} {...picture} />
-              <div data-second class="absolute inset-0 translate-x-full"><img src="/images/church-phone-schedule.webp" width="480" height="1038" alt="" {...picture} /></div>
+              <img data-first {...picture('church-phone')} width="480" height="1038" alt={alts.phone} />
+              <div data-second class="absolute inset-0 translate-x-full"><img {...picture('church-phone-schedule')} width="480" height="1038" alt="" /></div>
             </>
           )}
-          {project === 'csti' && <img data-scroll src="/images/csti-phone.webp" width="480" height="1786" alt="" {...picture} />}
-          {project === 'graziago' && <img src="/images/graziago-phone.webp" width="480" height="1040" alt="" {...picture} />}
+          {project === 'csti' && <img data-scroll {...picture('csti-phone')} width="480" height="1786" alt="" />}
+          {project === 'graziago' && <img {...picture('graziago-phone')} width="480" height="1040" alt="" />}
         </div>
       </div>
     </div>
