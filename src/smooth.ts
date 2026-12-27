@@ -4,7 +4,7 @@
 /** Where a section may hold the page still and turn its scroll into another movement; elsewhere it scrolls natively. */
 // Narrow windows wrap the texts into more lines, so they need more height.
 export const PINS = matchMedia(
-  '(width >= 821px) and ((height >= 760px) or ((width >= 1200px) and (height >= 640px))) and (prefers-reduced-motion: no-preference)',
+  '(width >= 821px) and ((height >= 760px) or ((width >= 1200px) and (height >= 560px))) and (prefers-reduced-motion: no-preference)',
 );
 
 // Softer is slower: a wheel's push has played out after about 5 / PULL seconds.

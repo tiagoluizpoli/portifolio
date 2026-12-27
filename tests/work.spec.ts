@@ -68,6 +68,14 @@ const nameButton = (page: Page, name: string) => work(page).locator('nav').getBy
 const project = (page: Page, index: number) => work(page).locator('[data-stop]').nth(index);
 const isPhone = () => test.info().project.name === 'phone';
 
+/** On phones the two paragraphs take turns, each under its own name. */
+async function readable(page: Page, index: number, text: string) {
+  const found = project(page, index).getByText(text);
+  for (const part of await project(page, index).locator('label:visible').all())
+    if (!(await found.isVisible())) await part.click();
+  await expect(found).toBeVisible();
+}
+
 /** How far a project is from filling the window, sideways. */
 const offset = (page: Page, index: number) =>
   project(page, index).evaluate((stop) => Math.round(Math.abs(stop.getBoundingClientRect().left)));
@@ -87,7 +95,7 @@ for (const { path, heading, intro, menu, projects, link } of pages) {
       await page.goto(path);
       for (const [index, { name, texts }] of projects.entries()) {
         await expect(project(page, index).getByRole('heading', { level: 3 })).toHaveText(name);
-        for (const text of texts) await expect(project(page, index).getByText(text)).toBeVisible();
+        for (const text of texts) await readable(page, index, text);
         await expect(project(page, index).getByRole('img', { name })).not.toHaveCount(0);
       }
     });
@@ -184,6 +192,9 @@ for (const { path, heading, intro, menu, projects, link } of pages) {
       [1024, 640],
       [821, 760],
       [1200, 640],
+      [1200, 560],
+      [1280, 585],
+      [1366, 633],
       [1290, 700],
       [1440, 780],
     ])
@@ -266,7 +277,7 @@ for (const { path, heading, intro, menu, projects, link } of pages) {
     test('shows the projects one under the other', async ({ page }) => {
       await page.goto(path);
       for (const [index, { texts }] of projects.entries()) {
-        for (const text of texts) await expect(work(page).getByText(text)).toBeVisible();
+        for (const text of texts) await readable(page, index, text);
         expect(await offset(page, index)).toBe(0);
       }
     });

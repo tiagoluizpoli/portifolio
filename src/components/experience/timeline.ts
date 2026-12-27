@@ -224,7 +224,9 @@ export function start(root: HTMLElement) {
         const rest = sum(stretches.map((stretch, at) => (grown.includes(stretch) ? 0 : shut(i, at))));
         return (job.layout.offsetHeight + GAP) / share + rest;
       });
-      length = Math.ceil(Math.max(...needs));
+      // At least the screen it is given.
+      const room = Number.parseFloat(getComputedStyle(stage).minHeight) || 0;
+      length = Math.ceil(Math.max(room, ...needs));
       stage.style.height = `${length}px`;
     } else {
       stage.style.height = '';

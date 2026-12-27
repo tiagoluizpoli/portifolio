@@ -241,3 +241,32 @@ test('keeps what is on a device inside it while one example turns into the next'
   });
   expect(worst).toBeLessThanOrEqual(1);
 });
+
+test('goes to the next example with a swipe, and back', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  await offers(page).scrollIntoViewIfNeeded();
+  // Paused, so the show doesn't move on by itself meanwhile.
+  await offers(page).getByRole('button').first().click();
+  const swipe = (from: number, to: number) =>
+    offers(page)
+      .locator('.stack')
+      .first()
+      .evaluate(
+        (stack, [start, end]) => {
+          const send = (type: string, clientX: number) => {
+            const touch = new Touch({ identifier: 1, target: stack, clientX, clientY: 300 });
+            const touches = type === 'touchstart' ? [touch] : [];
+            stack.dispatchEvent(new TouchEvent(type, { bubbles: true, touches, changedTouches: [touch] }));
+          };
+          send('touchstart', start);
+          send('touchend', end);
+        },
+        [from, to],
+      );
+  const chosen = () => offers(page).locator('[data-offer=system] .picker input:checked').getAttribute('value');
+  await swipe(300, 80);
+  expect(await chosen()).toBe('orders');
+  await swipe(80, 300);
+  expect(await chosen()).toBe('book');
+});

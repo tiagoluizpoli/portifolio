@@ -15,7 +15,7 @@ const { labels, class: extra } = Astro.props;
   data-pause={labels.pause}
   aria-label={labels.pause}
   class:list={[
-    'grid size-8 cursor-pointer place-items-center rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 [&[hidden]]:hidden',
+    'tap pointer-coarse:after:-inset-x-1.5 relative grid size-8 cursor-pointer place-items-center rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 [&[hidden]]:hidden',
     extra,
   ]}
 >

@@ -38,6 +38,8 @@ export default defineConfig({
     plugins: [tailwindcss()],
     define: { __CONTACT__: JSON.stringify(contact), __COUNTERS__: JSON.stringify(counters) },
   },
+  // It would lie over the phone's menu bar.
+  devToolbar: { enabled: false },
   integrations: [
     {
       name: 'noindex-headers',

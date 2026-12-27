@@ -38,9 +38,17 @@ const MENU_ROW_WIDTHS = [680, 768, 821];
 
 // What a laptop's browser window leaves for the page.
 const LAPTOP_WINDOWS = [
+  [1280, 585],
+  [1366, 633],
   [1290, 700],
   [1440, 780],
   [1536, 730],
+];
+
+// Tablets on their side, with the browser's bars showing.
+const TABLET_WINDOWS = [
+  [1024, 690],
+  [1180, 750],
 ];
 
 // Phones held sideways, and a laptop window zoomed to 200%.
@@ -225,61 +233,69 @@ test.describe('menu', () => {
     await expect(page.getByRole('banner').getByRole('group')).toHaveCount(0);
   });
 
-  test.describe('on a narrow phone', () => {
-    test.use({ viewport: { width: 360, height: 780 } });
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 390, height: 664 } });
 
-    const open = async (page: import('@playwright/test').Page) => {
+    test('is a bar at the bottom that leads to every section and marks the one on screen', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const path of ['/', '/pt/']) {
+        await page.goto(path);
+        const bar = page.locator('[data-tab-bar]');
+        await expect(bar.locator('a[href="#top"]')).toHaveAttribute('aria-current', 'true');
+        for (const id of ['work', 'offers', 'how', 'experience', 'contact', 'top']) {
+          const tab = bar.locator(`a[href="#${id}"]`);
+          await tab.click();
+          await expect(tab).toHaveAttribute('aria-current', 'true');
+          await expect(bar.locator('[aria-current]')).toHaveCount(1);
+          const { y, height } = (await bar.boundingBox())!;
+          expect(y + height).toBe(664);
+          const top = await page.locator(`#${id}`).evaluate((element) => element.getBoundingClientRect().top);
+          expect(Math.abs(top)).toBeLessThanOrEqual(1);
+        }
+      }
+    });
+
+    test('keeps the other language at the top of the page', async ({ page }) => {
       await page.goto('/');
-      const button = page.locator('summary');
-      const link = page.getByRole('navigation').getByRole('link', { name: /PT/ });
-      await expect(link).toBeHidden();
-      await button.click();
-      await expect(link).toBeVisible();
-      return { button, link };
-    };
+      await expect(page.getByRole('banner').getByRole('link', { name: /PT/ })).toBeVisible();
+    });
 
-    test('opens from the keyboard', async ({ page }) => {
+    for (const path of ['/', '/pt/'])
+      for (const [width, height] of [
+        [390, 664],
+        [412, 730],
+        [390, 750],
+      ])
+        test(`${path} fits every section above the bar on a ${width}x${height} screen`, async ({ page }) => {
+          await page.setViewportSize({ width, height });
+          await page.goto(path);
+          await expect(page.locator('#experience [data-stage][data-ready]')).toBeAttached();
+          const bar = 57;
+          const heights = await page.$$eval('main > section', (all) =>
+            all.map((section) => [section.id, section.getBoundingClientRect().height] as const),
+          );
+          for (const [id, sectionHeight] of heights) expect(sectionHeight, id).toBeLessThanOrEqual(height - bar + 1);
+        });
+
+    test('swipes to the introduction, with a dot for each page', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/');
-      const link = page.getByRole('navigation').getByRole('link', { name: /PT/ });
-      await page.locator('summary').focus();
-      await page.keyboard.press('Enter');
-      await expect(link).toBeVisible();
-      await page.keyboard.press('Tab');
-      await expect(page.getByRole('navigation').getByRole('link').first()).toBeFocused();
-    });
-
-    test('closes on Escape and gives focus back to its button', async ({ page }) => {
-      const { button, link } = await open(page);
-      await link.focus();
-      await page.keyboard.press('Escape');
-      await expect(link).toBeHidden();
-      await expect(button).toBeFocused();
-    });
-
-    test('closes on a tap outside', async ({ page }) => {
-      const { link } = await open(page);
-      await page.mouse.click(200, 600);
-      await expect(link).toBeHidden();
-    });
-
-    test('closes on a link tap', async ({ page }) => {
-      const { link } = await open(page);
-      // Stay on the page, so the menu itself is what is checked.
-      await page.evaluate(() => document.addEventListener('click', (event) => event.preventDefault()));
-      await link.click();
-      await expect(link).toBeHidden();
+      const dots = page.locator('#top [data-dots] button');
+      await expect(dots).toHaveCount(2);
+      await dots.nth(1).click();
+      await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
+      await expect(page.locator('[data-counter]').first()).toBeInViewport();
     });
   });
 
   test('stays at the top of the screen, solid, without covering the section it leads to', async ({ page }) => {
+    test.skip(test.info().project.name === 'phone', 'phones have the bar at the bottom');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     const header = page.getByRole('banner');
     await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     // From one section to the next, without going back up.
     for (const id of ['work', 'offers', 'how', 'experience', 'contact']) {
-      const button = header.locator('summary');
-      if (await button.isVisible()) await button.click();
       await header.locator(`a[href="#${id}"]:visible`).click();
       await expect(header).toHaveCSS('background-color', 'rgb(20, 20, 20)');
       const bar = await header.evaluate((element) => element.getBoundingClientRect());
@@ -303,7 +319,7 @@ test.describe('menu', () => {
     });
 
   for (const { path } of pages)
-    for (const [width, height] of LAPTOP_WINDOWS)
+    for (const [width, height] of [...LAPTOP_WINDOWS, ...TABLET_WINDOWS])
       test(`${path} fits every section on one ${width}x${height} screen`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         await page.goto(path);
@@ -331,8 +347,8 @@ test.describe('menu', () => {
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } });
     const page = await context.newPage();
     await page.goto(`${test.info().project.use.baseURL}/`);
-    await page.locator('summary').click();
-    await expect(page.getByRole('navigation').getByRole('link', { name: /PT/ })).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('link', { name: /PT/ })).toBeVisible();
+    await expect(page.locator('[data-tab-bar] a[href="#contact"]')).toBeVisible();
     await context.close();
   });
 });

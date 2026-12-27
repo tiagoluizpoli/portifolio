@@ -33,26 +33,27 @@ const columns = [...groups.slice(0, -2).map((group) => [group]), groups.slice(-2
 <div
   data-skills
   data-phrases={JSON.stringify(phrases)}
-  class="relative isolate mt-[clamp(14px,2.2svh,26px)] grid gap-x-5 gap-y-7 max-[999px]:scripted:-mx-2 max-[999px]:mt-7 max-[379px]:scripted:-mx-3 min-[1200px]:grid-cols-[minmax(0,1fr)_clamp(200px,16vw,340px)]"
+  class="relative isolate min-[1000px]:mt-[clamp(10px,2.2svh,26px)] grid gap-x-5 gap-y-7 menu:max-[999px]:content-start max-menu:flex! max-menu:h-(--page) max-menu:w-[calc(200%+var(--spacing-gutter)*2)]! max-menu:flex-col max-menu:flex-wrap max-menu:content-start max-menu:gap-x-[calc(var(--spacing-gutter)*2)]! max-menu:gap-y-2! max-menu:[scroll-snap-align:none]! min-[1000px]:grid-cols-[minmax(0,1fr)_clamp(200px,16vw,340px)]"
 >
-  <div class="flex flex-col">
-    <div class="mb-1.5 flex items-center gap-2.5 leading-6 max-[999px]:scripted:px-2 max-[379px]:scripted:px-3">
+  <div class="flex min-w-0 flex-col max-menu:contents">
+    <div class="mb-1.5 max-menu:mb-0 max-menu:w-[calc(50%-var(--spacing-gutter))] max-menu:snap-start flex items-center gap-2.5 leading-6">
       <h3 class="relative z-2 text-[17px] leading-6">{skills.heading}</h3>
       <p data-phrase class="relative px-2.5 text-[13px] leading-6 font-medium text-[#1d1b19] not-scripted:hidden not-data-lit:invisible">
         <i data-light class="absolute inset-0 z-1 rounded-md bg-[#ddd6ca]"></i>
         <span data-words class="relative z-2">{phrases[0]}</span>
       </p>
     </div>
-    <div class="flex flex-1 flex-col gap-2 text-[14px] [--chip:28px] min-[700px]:flex-row min-[700px]:max-[1199px]:flex-wrap min-[1200px]:gap-1.5 min-[1200px]:text-[12px] min-[1200px]:[--chip:22px] min-[1400px]:text-[13px] min-[1400px]:[--chip:24px] min-[1600px]:gap-2">
+    {/* On tablets on their side the areas are swiped, the next one always showing at the edge. On phones they fill two pages. */}
+    <div class="flex flex-1 flex-col gap-2 text-[14px] [--chip:28px] max-menu:contents min-[700px]:max-[999px]:flex-row min-[700px]:max-[999px]:flex-wrap min-[1000px]:flex-row min-[1000px]:gap-1.5 min-[1000px]:text-[12px] min-[1000px]:[--chip:22px] low:[--chip:20px]! min-[1400px]:text-[13px] min-[1400px]:[--chip:24px] min-[1600px]:gap-2 min-[1000px]:max-[1199px]:snap-x min-[1000px]:max-[1199px]:snap-mandatory min-[1000px]:max-[1199px]:overflow-x-auto min-[1000px]:max-[1199px]:overscroll-x-contain min-[1000px]:max-[1199px]:pointer-coarse:[scrollbar-width:none]">
       {columns.map((column, at) => (
         <div
-          class:list={['contents min-[1200px]:flex min-[1200px]:flex-col min-[1200px]:gap-[inherit]', column.length > 1 ? 'min-[1200px]:w-[17em] min-[1600px]:w-[18.5em]' : 'min-[1200px]:flex-[var(--share)_1_0%]']}
+          class:list={['contents min-[1000px]:flex min-[1000px]:flex-col min-[1000px]:gap-[inherit] min-[1000px]:max-[1199px]:w-[21rem]! min-[1000px]:max-[1199px]:flex-none! min-[1000px]:max-[1199px]:snap-start', column.length > 1 ? 'min-[1000px]:w-[17em] min-[1600px]:w-[18.5em]' : 'min-[1000px]:flex-[var(--share)_1_0%]']}
           style={`--share:${SHARES[at] ?? 0}`}
         >
           {column.map(({ area, words }, i) => (
-            <div role="group" aria-label={area} class:list={['rounded-[14px] bg-[#35312d] p-3.5 min-[700px]:max-[1199px]:flex-[1_1_40%] min-[1200px]:p-2.5', i === 0 && 'min-[1200px]:flex-1']}>
-              <p aria-hidden="true" class="relative z-2 mb-2.5 text-[16px] leading-5 font-semibold min-[1200px]:mb-1.5 min-[1200px]:text-[14px] min-[1600px]:text-[15px]">{area}</p>
-              <div class="flex flex-wrap gap-2 min-[1200px]:gap-1.5 min-[1600px]:gap-x-2">
+            <div role="group" aria-label={area} class:list={['rounded-[14px] bg-[#35312d] p-3.5 max-menu:w-[calc(50%-var(--spacing-gutter))] max-menu:grow max-menu:p-2.5 max-menu:text-[13px] max-menu:[--chip:26px] max-menu:[@media(height<660px)]:text-[12.5px] max-menu:[@media(height<660px)]:[--chip:23px] max-menu:[@media(height>=700px)]:text-[14px] max-menu:[@media(height>=700px)]:[--chip:30px]', at === 2 && 'max-menu:order-2 max-menu:min-h-[42%] max-menu:snap-start', at === 3 && (i === 0 ? 'max-menu:order-3' : 'max-menu:order-1'), 'min-[700px]:max-[999px]:flex-[1_1_40%] min-[1000px]:p-2.5 low:p-2!', i === 0 && 'min-[1000px]:flex-1']}>
+              <p aria-hidden="true" class="relative z-2 mb-2.5 max-menu:mb-1.5 max-menu:text-[15px] text-[16px] leading-5 font-semibold min-[1000px]:mb-1.5 low:mb-1! min-[1000px]:text-[14px] min-[1600px]:text-[15px]">{area}</p>
+              <div class="flex flex-wrap gap-2 max-menu:gap-1.5 min-[1000px]:gap-1.5 low:gap-1! min-[1600px]:gap-x-2">
                 {words.map(({ name, used, where }) => (
                   <button
                     type="button"
@@ -70,11 +71,11 @@ const columns = [...groups.slice(0, -2).map((group) => [group]), groups.slice(-2
       ))}
     </div>
   </div>
-  <div class="flex flex-col">
-    <h3 class="mb-1.5 text-[17px] leading-6 max-[999px]:scripted:px-2 max-[379px]:scripted:px-3">{education.heading}</h3>
-    <div class="flex flex-1 flex-col gap-2 min-[700px]:max-[1199px]:flex-row min-[1200px]:max-[1650px]:gap-1.5">
+  <div class="flex flex-col max-menu:order-4 max-menu:w-[calc(50%-var(--spacing-gutter))]">
+    <h3 class="mb-1.5 max-menu:mb-1 text-[17px] leading-6">{education.heading}</h3>
+    <div class="flex flex-1 flex-col gap-2 min-[700px]:max-[999px]:flex-row min-[1000px]:max-[1650px]:gap-1.5">
       {education.lines.map((line) => (
-        <p class="flex-auto rounded-[14px] bg-[#35312d] p-3.5 text-[15px] min-[1200px]:max-[1650px]:px-3 min-[1200px]:max-[1650px]:py-2.5 leading-[1.4] text-pretty text-body min-[1200px]:max-[1399px]:text-[13px] min-[1400px]:max-[1650px]:text-[14px]">{line}</p>
+        <p class="flex-auto rounded-[14px] bg-[#35312d] p-3.5 max-menu:px-3 max-menu:py-2 max-menu:text-[14px] text-[15px] min-[1000px]:max-[1650px]:px-3 min-[1000px]:max-[1650px]:py-2.5 low:py-1.5! leading-[1.4] text-pretty text-body min-[1000px]:max-[1399px]:text-[13px] min-[1400px]:max-[1650px]:text-[14px]">{line}</p>
       ))}
     </div>
   </div>

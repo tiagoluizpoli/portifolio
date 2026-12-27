@@ -16,7 +16,7 @@
   --color-mark: #ece9e4;
   --color-bad: #ef5b50;
   --color-good: #8fc9a3;
-  --spacing-gutter: clamp(20px, 4.2vw, 72px);
+  --spacing-gutter: max(clamp(20px, 4.2vw, 72px), env(safe-area-inset-left), env(safe-area-inset-right));
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
   /* A section band: `px-gutter py-room`, with `mb-room-title` under its h2. */
   --spacing-room: clamp(28px, min(5.4vw, 6svh), 88px);
@@ -74,6 +74,63 @@
 
 /* Desktop windows too short for the roomy spacing, such as a laptop's. */
 @custom-variant short (@media (width >= 821px) and (height < 860px));
+/* Shorter still: a small laptop, or a bigger one zoomed by its system. Down to 1280x585 every section fits. */
+@custom-variant low (@media (width >= 1000px) and (height < 700px));
+/* Pages side by side, one swipe apart (src/pager.ts); with a small `--between` the next one shows at the edge. */
+@utility pager {
+  display: flex;
+  column-gap: var(--between, calc(var(--spacing-gutter) * 2));
+  margin-inline: calc(var(--spacing-gutter) * -1);
+  padding-inline: var(--spacing-gutter);
+  scroll-padding-inline: var(--spacing-gutter);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  & > * {
+    flex: none;
+    width: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+@utility dots {
+  display: flex;
+  &:empty {
+    display: none;
+  }
+  & button {
+    display: grid;
+    width: 24px;
+    height: 44px;
+    place-items: center;
+    cursor: pointer;
+    &::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: currentColor;
+      opacity: 0.35;
+      transition: width 0.3s, opacity 0.3s;
+    }
+    &[aria-current="true"]::before {
+      width: 18px;
+      opacity: 1;
+    }
+  }
+}
+/* A control smaller than a fingertip takes touches from around it too; it needs a position of its own. */
+@utility tap {
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 50% 0;
+      margin-block: -22px;
+    }
+  }
+}
 
 /* The offers below `wide`: on tablets an example's two screens are a `pair`, side by side; on phones, either way up,
    they take turns in one place. src/examples-morph.ts has the same condition. */
@@ -90,11 +147,19 @@
     scrollbar-color: #4a4642 #141414;
     /* The fixed header's height, so it never covers a section's start or a focused control. */
     scroll-padding-top: var(--spacing-bar);
-    /* Phone sections are longer than the screen, so their room doesn't follow its height. */
+    /* Phone sections are longer than the screen, so their room takes little of it. */
     @variant max-desk {
-      --spacing-room: 56px;
-      --spacing-room-title: 24px;
+      --spacing-room: clamp(28px, 5svh, 56px);
+      --spacing-room-title: 18px;
       --spacing-screenful: calc(100svh - var(--spacing-bar));
+    }
+    /* The bar is at the bottom, and a section is the screen above it. */
+    @variant max-menu {
+      --spacing-room: clamp(14px, 2.6svh, 28px);
+      --spacing-room-title: 10px;
+      --spacing-screenful: calc(100svh - var(--spacing-bar) - env(safe-area-inset-bottom));
+      scroll-padding-top: 0;
+      scroll-padding-bottom: calc(var(--spacing-bar) + env(safe-area-inset-bottom));
     }
     /* Menu links glide to their section, as in the prototype; with reduced motion they jump. */
     @variant motion-safe {
@@ -115,6 +180,9 @@
     line-height: 1.6;
     @variant max-desk {
       font-size: 16px;
+    }
+    @variant max-menu {
+      padding-bottom: calc(var(--spacing-bar) + env(safe-area-inset-bottom));
     }
   }
   h1,

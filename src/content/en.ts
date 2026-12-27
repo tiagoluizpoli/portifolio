@@ -6,11 +6,11 @@ export default {
     skip: 'Skip to content',
     menu: 'Menu',
     links: [
-      { href: '#work', label: 'Projects' },
-      { href: '#offers', label: 'What I can do' },
-      { href: '#how', label: 'How I work' },
-      { href: '#experience', label: 'Experience' },
-      { href: '#contact', label: 'Contact' },
+      { href: '#work', label: 'Projects', short: 'Projects' },
+      { href: '#offers', label: 'What I can do', short: 'What I do' },
+      { href: '#how', label: 'How I work', short: 'How I work' },
+      { href: '#experience', label: 'Experience', short: 'Experience' },
+      { href: '#contact', label: 'Contact', short: 'Contact' },
     ],
     otherLanguage: { label: 'PT', name: 'Português' },
   },
@@ -47,6 +47,7 @@ export default {
     heading: 'Projects',
     intro:
       'Some of the projects I’ve been part of. Some are my own, others I built for someone else. For each one you can see the screens running, what it’s for and what I did on it.',
+    parts: ['The project', 'What I did'],
     projects: [
       {
         id: 'csti',

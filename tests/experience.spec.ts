@@ -63,6 +63,8 @@ const WINDOWS = [
   { width: 1440, height: 900 },
   { width: 1290, height: 700 },
   { width: 1280, height: 720 },
+  { width: 1366, height: 633 },
+  { width: 1280, height: 585 },
 ];
 
 const section = (page: Page) => page.locator('section#experience');
@@ -256,4 +258,26 @@ test('stays still with reduced motion', async ({ page }) => {
   await visit(page, '/');
   const playing = await section(page).evaluate((el) => el.getAnimations({ subtree: true }).length);
   expect(playing).toBe(0);
+});
+
+test("cuts no job's text, on small laptops and sideways tablets too", async ({ page }) => {
+  for (const { path } of pages)
+    for (const [width, height] of [
+      [1280, 585],
+      [1366, 633],
+      [1024, 690],
+      [1440, 780],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      await expect(page.locator('#experience [data-stage][data-ready]')).toBeAttached();
+      const spare = await page.locator('#experience [data-job] > [data-body]').evaluateAll((bodies) =>
+        bodies.map((body) => {
+          const text = document.createRange();
+          text.selectNodeContents([...body.querySelectorAll('p[data-words]')].pop() as Element);
+          return body.getBoundingClientRect().bottom - text.getBoundingClientRect().bottom;
+        }),
+      );
+      expect(Math.min(...spare), `${path} ${width}x${height}: ${spare}`).toBeGreaterThanOrEqual(0);
+    }
 });

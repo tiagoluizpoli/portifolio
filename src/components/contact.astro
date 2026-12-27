@@ -29,20 +29,20 @@ const NOTE_SHOWN: Record<ContactApp, string> = {
 
 <section
   id="contact"
-  class="band-stone grid gap-x-[clamp(32px,6vw,110px)] gap-y-7 px-gutter pt-room pb-6 text-[17px] leading-[1.6] max-desk:text-[16px] desk:grid-cols-[1fr_minmax(0,620px)] desk:items-center"
+  class="band-stone max-menu:min-h-screenful max-menu:content-between max-menu:gap-y-3! max-menu:pb-4! grid gap-x-[clamp(32px,6vw,110px)] gap-y-7 max-desk:gap-y-5 px-gutter pt-room pb-6 text-[17px] leading-[1.6] max-desk:text-[16px] desk:grid-cols-[1fr_minmax(0,620px)] desk:items-center"
 >
   <div>
-    <h2 class="text-[clamp(32px,3.6vw,56px)] leading-[1.08]">{heading}</h2>
-    <p class="mt-5 max-w-[44ch]">{text}</p>
+    <h2 class="text-[clamp(32px,3.6vw,56px)] max-menu:text-[27px] leading-[1.08]">{heading}</h2>
+    <p class="mt-5 max-desk:mt-3 max-menu:mt-2 max-menu:text-[14.5px] max-menu:leading-[1.45] max-w-[44ch]">{text}</p>
     {/* Each one rewrites the message's opening. Without scripts the message can't change, so they aren't shown. */}
-    <div class="mt-6 hidden flex-wrap gap-2.5 scripted:flex">
+    <div class="mt-6 max-desk:mt-4 hidden flex-wrap gap-2.5 max-desk:gap-2 scripted:flex">
       {
         topics.map(({ label, opener: start }, index) => (
           <button
             type="button"
             data-opener={start}
             aria-pressed={index === 0 ? 'true' : 'false'}
-            class="min-h-11 cursor-pointer rounded-full bg-soft px-[18px] text-[16px] font-medium transition-colors hover:bg-[color-mix(in_srgb,var(--color-soft),var(--color-ink)_12%)] aria-pressed:bg-ink aria-pressed:text-bg"
+            class="min-h-11 cursor-pointer rounded-full bg-soft px-[18px] max-menu:px-3 max-menu:text-[15px] text-[16px] font-medium transition-colors hover:bg-[color-mix(in_srgb,var(--color-soft),var(--color-ink)_12%)] aria-pressed:bg-ink aria-pressed:text-bg"
           >
             {label}
           </button>
@@ -64,7 +64,7 @@ const NOTE_SHOWN: Record<ContactApp, string> = {
           <p class="font-semibold">{subject}</p>
         </div>
       </div>
-      <div class="relative h-[134px] max-desk:h-[160px] [--far:64px] max-desk:[--far:30px]">
+      <div class="relative h-[134px] max-menu:h-[clamp(114px,100svh-550px,170px)] menu:max-desk:h-[160px] [--far:64px] max-desk:[--far:30px]">
         {/* One shape becomes a WhatsApp bubble, a LinkedIn message or a sheet of email. */}
         <div class="absolute inset-0 transition-[clip-path,background-color] duration-600 ease-settle group-data-[app=email]/app:bg-white group-data-[app=email]/app:[clip-path:inset(0_0_0_0_round_0_0_0_0)] group-data-[app=linkedin]/app:bg-white group-data-[app=linkedin]/app:[clip-path:inset(4px_var(--far)_18px_18px_round_4px_16px_16px_16px)] group-data-[app=whatsapp]/app:bg-[#d5ebcd] group-data-[app=whatsapp]/app:[clip-path:inset(4px_18px_18px_var(--far)_round_16px_4px_16px_16px)]"></div>
         <textarea
@@ -73,7 +73,7 @@ const NOTE_SHOWN: Record<ContactApp, string> = {
           maxlength="1000"
           autocomplete="off"
           aria-label={messageLabel}
-          class="absolute top-[14px] left-0 h-[88px] max-desk:h-[114px] w-[calc(100%-var(--far)-52px)] translate-x-5 resize-none rounded-[8px] bg-transparent text-[17px] leading-[1.5] text-ink caret-ink transition-[translate] duration-600 ease-settle [scrollbar-color:#a8a39b_transparent] outline-offset-0 group-data-[app=linkedin]/app:translate-x-[34px] group-data-[app=whatsapp]/app:translate-x-[calc(var(--far)+16px)]"
+          class="absolute top-[14px] left-0 h-[88px] max-menu:h-[calc(100%-42px)] menu:max-desk:h-[114px] max-menu:text-[16px] w-[calc(100%-var(--far)-52px)] translate-x-5 resize-none rounded-[8px] bg-transparent text-[17px] leading-[1.5] text-ink caret-ink transition-[translate] duration-600 ease-settle [scrollbar-color:#a8a39b_transparent] outline-offset-0 group-data-[app=linkedin]/app:translate-x-[34px] group-data-[app=whatsapp]/app:translate-x-[calc(var(--far)+16px)]"
           set:text={opener}
         />
       </div>
@@ -95,7 +95,7 @@ const NOTE_SHOWN: Record<ContactApp, string> = {
       </div>
     </div>
 
-    <p class="mt-5 flex flex-wrap items-center gap-3">
+    <p class="mt-5 max-menu:mt-3 max-menu:gap-2 max-menu:*:flex-1 max-menu:*:first:basis-full max-menu:*:justify-center flex flex-wrap items-center gap-3">
       {
         apps.map(({ app, label }, index) => (
           <a
@@ -115,7 +115,7 @@ const NOTE_SHOWN: Record<ContactApp, string> = {
         ))
       }
     </p>
-    <div class="mt-3 grid text-[15px] leading-snug text-dim *:col-start-1 *:row-start-1">
+    <div class="mt-3 max-menu:mt-2 max-menu:text-[14px] grid text-[15px] leading-snug text-dim *:col-start-1 *:row-start-1">
       {
         apps.map(({ app, note }) => (
           <p id={`contact-${app}`} class:list={['invisible opacity-0 transition-opacity duration-300 group-data-copied/app:invisible! group-data-copied/app:opacity-0!', NOTE_SHOWN[app]]}>

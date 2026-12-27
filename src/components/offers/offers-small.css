@@ -42,6 +42,8 @@
       @apply px-gutter py-room;
     }
     .stack {
+      /* Sideways is ours (run.ts), up and down the page's. */
+      touch-action: pan-y pinch-zoom;
       @apply h-(--high) w-full;
     }
     .offer:not(:has([name="offer"]:checked)) {
@@ -91,7 +93,7 @@
 /* Tablets: every name in sight, and the two screens side by side. */
 @media (700px <= width < 1280px) and (height >= 500px) {
   .offers-show {
-    --high: clamp(34rem, 100svh - 26rem, 38rem);
+    --high: clamp(26rem, 100svh - 38.5rem, 38rem);
     /* The third offer has the longest names. */
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
     grid-template-rows: repeat(5, auto);
@@ -117,6 +119,7 @@
     }
     .ex {
       --pw: calc(var(--high) * 0.462);
+      --s: min(0.9375rem, var(--high) / 36);
       @apply grid gap-x-7;
     }
     .book,
@@ -153,12 +156,21 @@
 /* On its side the names go beside the display, as on a desktop. */
 @media (900px <= width < 1280px) and (height >= 500px) and (orientation: landscape) {
   .offers-show {
-    --high: 33rem;
+    --spacing-room: 20px;
+    min-height: calc(100svh - var(--spacing-bar));
+    /* One screen: what the title, the text under the display and the room around them leave. */
+    --high: clamp(28rem, 100svh - var(--spacing-bar) - 11.5rem, 38rem);
     --gap: 28px;
     grid-template-columns: clamp(228px, 23vw, 270px) minmax(0, 1fr);
     grid-template-rows: repeat(7, auto) minmax(0, 1fr) auto;
-    .head p {
-      @apply max-w-none;
+    .head {
+      @apply mb-3 flex items-center justify-between gap-8;
+      h2 {
+        @apply whitespace-nowrap;
+      }
+      p {
+        @apply mt-0 max-w-none text-[15px];
+      }
     }
     h3,
     .offer > .picker {
@@ -169,10 +181,10 @@
       grid-row: calc(var(--i) * 2 + 2);
     }
     .offer > .picker {
-      @apply mb-5;
+      @apply mb-3;
       grid-row: calc(var(--i) * 2 + 3);
       label {
-        @apply px-2.5 text-[0.875rem];
+        @apply px-2 text-[0.8125rem];
       }
     }
     .stack {
@@ -180,11 +192,12 @@
     }
     .text,
     .pause {
-      @apply col-start-2 row-start-9;
+      @apply col-start-2 row-start-9 mt-3;
     }
     .ex,
     .ai-scene {
-      --s: 0.875rem;
+      /* No taller than its frame. */
+      --s: min(0.875rem, var(--high) / 38);
       @apply gap-x-6;
     }
   }
@@ -194,8 +207,14 @@
    second one (`over`) rising over the first; when is in turns.ts. Every example is as tall, so nothing below moves. */
 @media (width < 700px), (width < 1280px) and (height < 500px) {
   .offers-show {
-    --high: clamp(28.5rem, 100svh - var(--spacing-bar) - 13rem, 34rem);
+    --high: clamp(26.5rem, 100svh - var(--spacing-bar) - 12rem, 34rem);
     --gap: 0px;
+    .head {
+      @apply mb-3;
+      p {
+        @apply text-[15px] leading-normal;
+      }
+    }
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: repeat(5, auto);
     h3 {
@@ -213,7 +232,7 @@
       }
     }
     .offer > .picker {
-      @apply col-span-full row-start-3 mt-3.5 mb-5 grid;
+      @apply col-span-full row-start-3 mt-3 mb-4 grid;
       grid-template-columns: repeat(3, auto);
       label {
         @apply px-2 whitespace-normal;
@@ -231,7 +250,7 @@
     }
     .ex,
     .ai-scene {
-      --s: 0.875rem;
+      --s: min(0.875rem, var(--high) / 32.5);
       --peek: 3.4em;
       @apply grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-0;
       > * {
@@ -316,6 +335,43 @@
     }
     .pause {
       @apply col-start-1 col-end-4 row-start-4 mt-0 mr-0;
+    }
+  }
+}
+/* On a phone all of it is one screen: the names are one row to swipe, and the display takes what is left. */
+@media (width < 680px) and (height >= 500px) {
+  .offers-show {
+    --high: clamp(19rem, 100svh - var(--spacing-bar) - 18.75rem, 36rem);
+    min-height: var(--spacing-screenful);
+    align-content: space-between;
+    .head {
+      /* The pause button lies in its row. */
+      @apply pointer-events-none mb-1;
+      h2 {
+        @apply pr-12 text-[24px] min-[360px]:whitespace-nowrap;
+      }
+      p {
+        @apply mt-0.5 text-[14px] leading-[1.4];
+      }
+    }
+    .opener {
+      @apply min-h-11 py-1.5 text-[14px] leading-[1.2];
+    }
+    .offer > .picker {
+      @apply -mx-gutter mt-2 mb-2.5 flex overflow-x-auto overscroll-x-contain px-gutter;
+      scrollbar-width: none;
+      label {
+        @apply min-h-10 shrink-0 px-3.5 whitespace-nowrap;
+      }
+    }
+    .text {
+      @apply mt-2 mr-0;
+      p {
+        @apply text-[13.5px] leading-[1.35];
+      }
+    }
+    .pause {
+      @apply row-start-1 mt-(--spacing-room) size-8 self-start;
     }
   }
 }

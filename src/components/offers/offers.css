@@ -267,6 +267,12 @@
       p {
         @apply max-w-[82ch] text-[clamp(16px,1.12vw,20px)] leading-[1.5] text-body;
       }
+      @variant low {
+        margin-top: calc(var(--u) + 12px);
+        p {
+          @apply text-[15px] leading-[1.4];
+        }
+      }
     }
     .room {
       @apply content-start justify-items-start;

@@ -73,7 +73,8 @@ for (const { path, content } of pages) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);
       await expectFinished(page, content.how);
-      await expect(section(page).getByRole('button')).toHaveCount(0);
+      // Only the phone's two tabs are left.
+      await expect(section(page).locator('button:not([data-tab])').filter({ visible: true })).toHaveCount(0);
     });
 
     for (const [width, height] of [

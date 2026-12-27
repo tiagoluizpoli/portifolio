@@ -13,7 +13,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const { work, offers } = languages[lang].content;
-const { heading, intro, projects } = work;
+const { heading, intro, parts, projects } = work;
 const count = projects.length;
 
 // To add a project: its texts in src/content (in page order), its id in `WorkProjectId`, its two screens in
@@ -26,38 +26,47 @@ const ROOMS: Record<WorkProjectId, { wall: string; deep: string }> = {
 const colours = projects.map(({ id }, i) => `${ROOMS[id].deep} ${((i + 0.5) / count) * 100}%`).join(', ');
 ---
 
-<section id="work" data-walk style={`--n: ${count}`} class="walk relative bg-[#1c2430] text-white">
-  <div data-view data-motion-group class="view group/motion">
-    <header class="px-gutter pt-room flex flex-wrap items-end justify-between gap-x-10 gap-y-4 relative z-3">
-      <div>
+<section id="work" data-walk style={`--n: ${count}`} class="walk relative max-menu:flex max-menu:min-h-screenful max-menu:flex-col bg-[#1c2430] text-white">
+  <div data-view data-motion-group class="view group/motion max-menu:flex max-menu:flex-1 max-menu:flex-col">
+    <header class="px-gutter pt-room flex flex-wrap items-end justify-between gap-x-10 gap-y-4 relative z-3 max-desk:gap-y-3 low:flex-nowrap low:items-center">
+      <div class="low:flex low:items-center low:gap-8">
         <h2>{heading}</h2>
-        <p class="mt-1 max-w-[74ch] text-[16px] leading-normal text-white/80">{intro}</p>
+        <p class="mt-1 max-w-[74ch] text-[16px] leading-normal text-white/80 max-desk:text-[15px] max-menu:text-[14px] max-menu:leading-[1.4] low:mt-0 low:max-w-[72ch] low:text-[15px]">{intro}</p>
       </div>
-      <nav aria-label={heading} class="flex flex-wrap items-center gap-1.5 not-scripted:hidden">
+      <nav aria-label={heading} class="flex low:shrink-0 flex-wrap items-center gap-1.5 not-scripted:hidden">
         {
           projects.map(({ name }, i) => (
-            <button type="button" data-go aria-current={i ? undefined : 'true'} class="min-h-10 cursor-pointer rounded-full bg-black/25 px-3.5 text-[15px] font-medium text-white/90 hover:bg-black/45 aria-[current=true]:bg-white aria-[current=true]:text-black">
+            <button type="button" data-go aria-current={i ? undefined : 'true'} class="min-h-10 pointer-coarse:min-h-11 cursor-pointer rounded-full bg-black/25 px-3.5 text-[15px] max-menu:px-2.5 max-menu:text-[14px] font-medium text-white/90 hover:bg-black/45 aria-[current=true]:bg-white aria-[current=true]:text-black">
               {name}
             </button>
           ))
         }
-        <MotionButton labels={offers.motion} class="size-10 rounded-full bg-black/25 text-white hover:bg-black/45" />
+        <MotionButton labels={offers.motion} class="size-10 rounded-full bg-black/25 text-white hover:bg-black/45 max-menu:absolute! max-menu:top-(--spacing-room) max-menu:right-gutter max-menu:size-8 max-menu:rounded-[10px]" />
       </nav>
     </header>
-    <div data-scroller class="scroller">
-      <div data-track class="track relative grid" style={`background: linear-gradient(to right, ${colours})`}>
+    <div data-scroller class="scroller max-menu:grid max-menu:flex-1">
+      <div data-track class="track relative grid max-menu:min-h-full" style={`background: linear-gradient(to right, ${colours})`}>
         <i aria-hidden="true" class="absolute inset-x-0 bottom-0 h-(--table) bg-linear-to-b from-black/18 to-black/42 shadow-[0_-1px_0_#ffffff14]"></i>
         {
           projects.map(({ id, name, meta, note, paragraphs, link }, i) => (
             <article
               data-stop
               style={`--i: ${i}; background: radial-gradient(38% 62% at 62% 46%, ${ROOMS[id].wall}, transparent)`}
-              class="stop relative row-start-1 grid min-w-0 content-start gap-y-7 px-gutter pt-6 pb-room desk:grid-cols-[minmax(360px,30vw)_minmax(0,1fr)] desk:content-center desk:items-center desk:gap-x-[3vw] desk:pb-8"
+              class="stop relative row-start-1 grid min-w-0 content-start gap-y-5 max-menu:content-stretch max-menu:grid-rows-[minmax(0,1fr)_auto] max-menu:gap-y-3 px-gutter pt-4 max-menu:pt-3 pb-room desk:grid-cols-[minmax(360px,30vw)_minmax(0,1fr)] desk:content-center desk:items-center desk:gap-x-[3vw] desk:pt-6 desk:pb-8 low:grid-cols-[minmax(400px,35vw)_minmax(0,1fr)] low:pb-4"
             >
-              <div class="max-desk:order-2 [--color-body:#e6e3de] [--color-dim:#c4c6c6]">
-                <h3>{name}</h3>
-                <p class="text-[15px] leading-normal text-dim">{[...meta, ...(note ? [note] : [])].join(' · ')}</p>
-                <div class="mt-3 space-y-[0.7em] text-[16px] leading-[1.55] text-body">
+              <div class="texts-box max-desk:order-2 [--color-body:#e6e3de] [--color-dim:#c4c6c6]">
+                <h3 class="max-menu:sr-only">{name}</h3>
+                <p class="text-[15px] max-menu:text-[13.5px] leading-normal text-dim">{[...meta, ...(note ? [note] : [])].join(' · ')}</p>
+                {/* Phones show one paragraph at a time. */}
+                <div class="flex gap-5 menu:hidden">
+                  {parts.map((part, at) => (
+                    <label class="flex min-h-11 cursor-pointer items-center border-b-2 border-transparent text-[15px] font-semibold text-dim has-checked:border-white has-checked:text-white has-focus-visible:outline-2">
+                      <input type="radio" name={`part-${id}`} value={at} checked={at === 0} class="sr-only" />
+                      {part}
+                    </label>
+                  ))}
+                </div>
+                <div class="texts mt-3 max-menu:mt-1.5! space-y-[0.7em] text-[16px] leading-[1.55] text-body max-desk:mt-2 max-desk:text-[15px] max-desk:leading-normal low:mt-2 low:text-[15px] low:leading-normal">
                   {paragraphs.map((text) => <p>{text}</p>)}
                   {link && (
                     <p>
@@ -66,7 +75,7 @@ const colours = projects.map(({ id }, i) => `${ROOMS[id].deep} ${((i + 0.5) / co
                   )}
                 </div>
               </div>
-              <div class="grid place-items-center [--u:min(52svh,23vw)] max-desk:[--u:42vw]">
+              <div class="grid place-items-center [--u:min(52svh,23vw)] max-desk:[--u:42vw] max-menu:[--u:clamp(92px,100svh-545px,42vw)]">
                 <div class="work-desk">
                   <ProjectDesk project={id} lang={lang} />
                 </div>
@@ -250,6 +259,26 @@ const colours = projects.map(({ id }, i) => `${ROOMS[id].deep} ${((i + 0.5) / co
       }
     }
   }
+  /* One paragraph in the other's place, so nothing below moves. */
+  @media (width < 680px) {
+    .texts {
+      display: grid;
+      & > p {
+        grid-area: 1 / 1;
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.42;
+      }
+      & > p:nth-child(3) {
+        grid-area: 2 / 1;
+        margin-top: 6px;
+      }
+    }
+    .texts-box:has([value="0"]:checked) .texts > p:nth-child(2),
+    .texts-box:has([value="1"]:checked) .texts > p:nth-child(1) {
+      visibility: hidden;
+    }
+  }
   .scroller {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -285,7 +314,7 @@ const colours = projects.map(({ id }, i) => `${ROOMS[id].deep} ${((i + 0.5) / co
     }
   }
   /* The same as PINS in smooth.ts. */
-  @media (scripting: enabled) and (width >= 821px) and ((height >= 760px) or ((width >= 1200px) and (height >= 640px))) and (prefers-reduced-motion: no-preference) {
+  @media (scripting: enabled) and (width >= 821px) and ((height >= 760px) or ((width >= 1200px) and (height >= 560px))) and (prefers-reduced-motion: no-preference) {
     .walk {
       /* Sideways it goes nearly as fast as the page scrolled down to it. */
       height: calc(100svh + (var(--n) - 1) * 80vw);
@@ -307,6 +336,10 @@ const colours = projects.map(({ id }, i) => `${ROOMS[id].deep} ${((i + 0.5) / co
     }
     .stop {
       padding-top: calc(var(--spacing-bar) + 118px);
+      /* The title, its text and the names share one row. */
+      @media (height < 700px) and (width >= 1000px) {
+        padding-top: calc(var(--spacing-bar) + 78px);
+      }
     }
     .scroller {
       overflow: clip;

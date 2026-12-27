@@ -24,7 +24,8 @@ export interface HeroContent {
 export interface ShellContent {
   skip: string;
   menu: string;
-  links: { href: `#${string}`; label: string }[];
+  /** `short` is the name under its icon in the phone's bar. */
+  links: { href: `#${string}`; label: string; short: string }[];
   // How the other language's link reads: its short visible label and the language's name for screen readers.
   otherLanguage: { label: string; name: string };
 }
@@ -73,6 +74,8 @@ export interface WorkProject {
 export interface WorkContent {
   heading: string;
   intro: string;
+  /** On phones a project's two paragraphs take turns, under these names. */
+  parts: [string, string];
   /** In page order. */
   projects: WorkProject[];
 }

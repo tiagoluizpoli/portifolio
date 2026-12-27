@@ -85,11 +85,21 @@ function enter(offer: number, begin: () => void) {
   update();
 }
 
+/** Where the names are a row to swipe, brings the one that plays to its middle. */
+function follow(example: HTMLElement) {
+  const name = example.closest('label')!;
+  const row = name.closest<HTMLElement>('.picker')!;
+  if (row.scrollWidth <= row.clientWidth) return;
+  const [chip, all] = [name.getBoundingClientRect(), row.getBoundingClientRect()];
+  row.scrollBy({ left: chip.left + chip.width / 2 - all.left - all.width / 2, behavior: calm ? 'instant' : 'smooth' });
+}
+
 let ready = 0;
 /** Only the examples marked `data-kept` and the checked ones are laid out, so the others load no pictures or fonts.
     The one now playing is kept, and later the next one too; what was on screen goes once the change is over. */
 function render(offer: number) {
   players[offer].scene().toggleAttribute('data-kept', true);
+  follow(examples[offer][players[offer].index()]);
   clearTimeout(ready);
   ready = window.setTimeout(() => {
     const kept = new Set([players[open].scene()]);
@@ -161,6 +171,31 @@ offers.forEach((offer, i) => {
     const example = (target as Element).closest('.picker label')?.querySelector('input');
     if (example) players[i].scene(examples[i].indexOf(example)).toggleAttribute('data-kept', true);
   });
+});
+
+// A swipe across the display goes to the next example or the one before, on into the offers beside it.
+const SWIPE = 40;
+let touched: { x: number; y: number } | undefined;
+show.addEventListener(
+  'touchstart',
+  ({ target, touches }) => {
+    const [{ clientX: x, clientY: y }] = touches;
+    touched = touches.length === 1 && (target as Element).closest('.stack') ? { x, y } : undefined;
+  },
+  { passive: true },
+);
+show.addEventListener('touchend', ({ changedTouches }) => {
+  if (!touched) return;
+  const [{ clientX, clientY }] = changedTouches;
+  const across = clientX - touched.x;
+  const down = clientY - touched.y;
+  touched = undefined;
+  if (Math.abs(across) < SWIPE || Math.abs(across) < Math.abs(down) * 1.5) return;
+  const step = across < 0 ? 1 : -1;
+  const next = examples[open][examples[open].findIndex(({ checked }) => checked) + step];
+  if (next) return next.click();
+  const beside = (open + step + offers.length) % offers.length;
+  go(beside, step > 0 ? 0 : examples[beside].length - 1);
 });
 
 show.addEventListener('focusout', ({ relatedTarget }) => {
