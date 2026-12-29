@@ -65,7 +65,7 @@ export default {
         name: 'Church',
         meta: ['Produto próprio', 'Em desenvolvimento', 'Nome provisório'],
         paragraphs: [
-          'Igrejas dependem de voluntários, e alguém precisa definir quem serve, quando, e quem cobre quando algo muda. No Church, os voluntários informam quando podem, os líderes montam a escala a partir dessas respostas e os pedidos de troca são resolvidos no mesmo lugar.',
+          'Um só lugar para o dia a dia da igreja, construído módulo por módulo. No primeiro, os voluntários informam quando podem, os líderes montam a escala a partir dessas respostas e as trocas são resolvidas ali mesmo. O próximo é o check-in do ministério infantil.',
           'Faço tudo: decisões de produto, interface, backend, banco de dados e publicação. Os dados de cada igreja ficam separados dos das outras. O sistema também sugere quem serve onde, para o líder revisar. Com equipes grandes isso demorava, então agora ele só confere de novo o que cada escolha muda: num teste com dados fictícios, caiu de 4,2 para 0,7 segundo.',
         ],
         imageAlt: 'Church: montagem da escala de janeiro de 2027',

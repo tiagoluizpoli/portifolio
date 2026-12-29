@@ -65,7 +65,7 @@ export default {
         name: 'Church',
         meta: ['My own product', 'In development', 'Temporary name'],
         paragraphs: [
-          'Churches run on volunteers, and someone has to work out who serves, when, and who covers when plans change. In Church, volunteers say when they are available, leaders build the schedule from those answers, and swap requests are handled in the same place.',
+          'One place for a church to run its day-to-day work, built one module at a time. In the first, volunteers say when they are available, leaders build the schedule from those answers, and swap requests are handled in the same place. Kids’ check-in comes next.',
           'I do all of it: product decisions, interface, backend, database and deployment. Each church’s data is kept separate from the others. The app can also suggest who serves where, for the leader to review. That was slow with large teams, so now it rechecks only what each choice changes: 4.2 seconds became 0.7 in a test with made-up data.',
         ],
         imageAlt: 'Church: building the January 2027 schedule',

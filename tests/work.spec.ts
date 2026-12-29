@@ -18,7 +18,7 @@ const pages = [
         texts: [
           'My own product',
           'Temporary name',
-          'In Church, volunteers say when they are available',
+          'volunteers say when they are available',
           'I do all of it: product decisions',
           'Made-up data. The interface',
         ],
@@ -45,7 +45,7 @@ const pages = [
         texts: [
           'Produto próprio',
           'Nome provisório',
-          'No Church, os voluntários informam quando podem',
+          'os voluntários informam quando podem',
           'Faço tudo: decisões de produto',
           'Dados fictícios.',
         ],
