@@ -123,6 +123,9 @@ for (const { path, heading, intro, menu, projects, link } of pages) {
         .locator('a')
         .evaluateAll((links) => links.map((anchor) => anchor.getAttribute('href')));
       expect(hrefs).toEqual([CSTI_URL, GRAZIAGO_URL]);
+      await expect(page.locator('a[href^="http"]:not([target="_blank"])'), 'other sites open in a new tab').toHaveCount(
+        0,
+      );
       await expect(work(page).getByRole('link', { name: link })).toBeVisible();
     });
 

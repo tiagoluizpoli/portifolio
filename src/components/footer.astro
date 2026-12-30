@@ -17,7 +17,7 @@ const { name, title, downloadCv } = languages[lang].content.hero;
 <footer class="band-stone flex flex-wrap items-center justify-between gap-x-10 gap-y-3 px-gutter pt-8 pb-9 text-[15px] text-dim">
   <p><span class="font-semibold text-ink">{name}</span> · {title}</p>
   <p class="flex items-center gap-7">
-    <a class:list={[LINK, 'inline-flex items-center gap-2']} href={GITHUB_URL}><AppIcon app="github" />GitHub</a>
+    <a class:list={[LINK, 'inline-flex items-center gap-2']} href={GITHUB_URL} target="_blank" rel="noopener"><AppIcon app="github" />GitHub</a>
     <a class={LINK} href={`/cv/${lang}`}>{downloadCv}</a>
   </p>
 </footer>

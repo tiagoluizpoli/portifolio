@@ -70,7 +70,7 @@ const colours = projects.map(({ id }, i) => `${ROOMS[id].deep} ${((i + 0.5) / co
                   {paragraphs.map((text) => <p>{text}</p>)}
                   {link && (
                     <p>
-                      <a class={LINK} href={link.href}>{link.label}</a>
+                      <a class={LINK} href={link.href} target="_blank" rel="noopener">{link.label}</a>
                     </p>
                   )}
                 </div>
