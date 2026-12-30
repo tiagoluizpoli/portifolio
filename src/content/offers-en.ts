@@ -1,7 +1,7 @@
 // The offers' text and their sixteen examples. The businesses, people and numbers in the examples are made up.
 export default {
   heading: 'Things I can help you with',
-  intro: 'Some examples of what I can do for you, whether you run a company or have a project of your own.',
+  intro: 'Some examples, for your company or for a project of your own.',
   offers: [
     {
       title: 'Building a web product',
@@ -13,7 +13,7 @@ export default {
     },
     {
       title: 'Putting AI to use',
-      text: 'These are examples of what I can set up, connected to the systems you already use: answering and sorting messages, turning a meeting into tasks, asking about your numbers and filling in forms.',
+      text: 'Examples of what I can set up with the systems you already use: answering and sorting messages, turning a meeting into a task list, answering questions about your sales and filling in forms.',
     },
   ],
   chips: {

@@ -27,7 +27,7 @@ const pages = [
     phrase: 'Usadas na TIVIT',
     skills: 'Competências',
     education: 'Formação e idiomas',
-    contact: 'Me conte o que você precisa.',
+    contact: 'Me conta do que você precisa.',
   },
 ];
 const TIVIT_SKILLS = [

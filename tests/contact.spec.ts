@@ -23,7 +23,7 @@ const pages = [
   },
   {
     path: '/pt/',
-    heading: 'Me conte o que você precisa.',
+    heading: 'Me conta do que você precisa.',
     order: ['whatsapp', 'linkedin', 'email'],
     start: 'Oi, Tiago! Vi seu portfólio e queria conversar sobre um projeto.',
     other: {

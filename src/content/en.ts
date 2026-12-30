@@ -46,7 +46,7 @@ export default {
   work: {
     heading: 'Projects',
     intro:
-      'Some of the projects I’ve been part of. Some are my own, others I built for someone else. For each one you can see the screens running, what it’s for and what I did on it.',
+      'Projects I work on, my own and other people’s. Some are live, others are still being built. See each one running, what it’s for and what my part is.',
     parts: ['The project', 'What I did'],
     projects: [
       {
@@ -54,8 +54,8 @@ export default {
         name: 'CSTI',
         meta: ['Partner company', 'Live since December 2026'],
         paragraphs: [
-          'The goal of this site is to bring CSTI new customers. It explains networks, Wi-Fi, cameras and access control in words any business owner understands, so they can see why each one matters and ask for a quote on WhatsApp.',
-          'I designed and built it, including the interactive 3D office that shows each service at work. If a device can’t run the 3D, a picture of the office takes its place. Every service also has its own page that search engines can read.',
+          'The goal of this site is to bring CSTI new customers. It presents networks, Wi-Fi, cameras and access control with the technical detail a specialist looks for and the clarity a business owner needs. Quotes are requested on WhatsApp.',
+          'I designed and built it, including the interactive 3D office that shows each service at work. If a device can’t run the 3D, a picture of the office takes its place. I also took care of the SEO: every service has its own page, with structured data, so it can be found on Google.',
         ],
         imageAlt: 'CSTI home page with the 3D office',
         link: { href: 'https://csticonsultoria.com.br', label: 'Visit csticonsultoria.com.br' },
@@ -80,13 +80,14 @@ export default {
           'To make it memorable, I added something to play with: a printer that prints each item as it’s picked, with a different sheet for each kind of job. Pick a scan and its lid opens instead.',
         ],
         imageAlt: 'Graziago Impressões home page',
+        link: { href: 'https://graziago-impressoes.lunalabs.com.br', label: 'Visit Graziago Impressões' },
       },
     ],
   },
   offers,
   how: {
     heading: 'AI helps me write the code. The engineering is still my job.',
-    lead: 'This isn’t vibe coding. I’ve been building software since 2015, and I use that experience to decide how things should work, what could go wrong and what has to be secure. Here is the same idea done wrong, then done my way.',
+    lead: 'This isn’t vibe coding. I’ve been building software since 2015, and I use that experience to decide how things should work and foresee what could go wrong, always putting security first. Here is the same idea done wrong, then done my way.',
     shortcut: 'Vibe coding',
     process: 'The way I work',
     broke: 'The mistake goes online with it.',
@@ -181,7 +182,7 @@ export default {
   },
   contact: {
     heading: 'Tell me what you need.',
-    text: 'Hiring for your team, or looking for someone to take on a project? Either is a good reason to write.',
+    text: 'Have an opening on your team, or a project you want to get off the ground? Message me and let’s talk.',
     topics: [
       { label: 'I’m hiring', opener: 'Hi Tiago! I saw your portfolio and I’d like to talk about a role on my team.' },
       { label: 'I have a project', opener: 'Hi Tiago! I saw your portfolio and I’d like to talk about a project.' },

@@ -2,19 +2,19 @@ import type { OffersContent } from './types';
 
 export default {
   heading: 'No que eu posso te ajudar',
-  intro: 'Alguns exemplos do que eu posso fazer por você, seja para a sua empresa ou para um projeto seu.',
+  intro: 'Alguns exemplos, para a sua empresa ou para um projeto seu.',
   offers: [
     {
       title: 'Criar um sistema web',
-      text: 'Um sistema que a sua equipe ou os seus clientes usam pelo navegador, como agendamento ou acompanhamento de pedidos. Faço da primeira tela até estar no ar.',
+      text: 'Um sistema para a sua equipe ou os seus clientes usarem direto no navegador, como agendamento ou acompanhamento de pedidos. Faço tudo, da primeira tela até colocar no ar.',
     },
     {
       title: 'Fazer um site',
-      text: 'Um site que explica o que você faz, carrega rápido, pode ser encontrado no Google e deixa fácil falar com você ou comprar de você.',
+      text: 'Um site que explica o que você faz, abre rápido, pode ser encontrado no Google e facilita a vida de quem quer falar com você ou comprar.',
     },
     {
       title: 'Usar IA no dia a dia',
-      text: 'São exemplos do que eu posso montar junto com os sistemas que você já usa: responder e separar mensagens, tirar as tarefas de uma reunião, perguntar sobre os números e preencher cadastros.',
+      text: 'Exemplos do que eu posso montar com os sistemas que você já usa: responder e separar mensagens, transformar uma reunião em lista de tarefas, tirar dúvidas sobre as vendas e preencher cadastros.',
     },
   ],
   chips: {
@@ -33,7 +33,7 @@ export default {
     chart: 'Vendas',
     document: 'Cadastros',
     inbox: 'E-mails',
-    product: 'Foto para produto',
+    product: 'Produto pela foto',
   },
   pick: 'Exemplos de IA no trabalho',
   motion: { pause: 'Pausar animação', play: 'Reproduzir animação' },
@@ -63,7 +63,7 @@ export default {
       jobs: {
         bars: 'Fita do guidão',
         tyre: 'Pneu furado',
-        gears: 'Trocar marchas',
+        gears: 'Câmbio novo',
         saddle: 'Selim novo',
         brakes: 'Freios',
       },
@@ -141,7 +141,7 @@ export default {
       now: 'Agora',
       next: 'Próxima',
       finish: 'Marcar como feita',
-      route: 'Ver o caminho',
+      route: 'Ver rota',
       done: 'Feita',
       there: 'Em andamento',
       going: 'A caminho',
@@ -229,7 +229,7 @@ export default {
       name: 'Casa com jardim na frente',
       price: 'R$ 3.400',
       month: 'por mês',
-      facts: ['3 quartos', '2 banheiros', 'Garagem para 2 carros'],
+      facts: ['3 quartos', '2 banheiros', '2 vagas na garagem'],
       visit: 'Agendar visita',
     },
     reply: {

@@ -1,12 +1,13 @@
 import { type Page, expect, test } from '@playwright/test';
 
 const CSTI_URL = 'https://csticonsultoria.com.br';
+const GRAZIAGO_URL = 'https://graziago-impressoes.lunalabs.com.br';
 
 const pages = [
   {
     path: '/',
     heading: 'Projects',
-    intro: 'Some of the projects I’ve been part of',
+    intro: 'Projects I work on',
     menu: 'Projects',
     projects: [
       {
@@ -33,7 +34,7 @@ const pages = [
   {
     path: '/pt/',
     heading: 'Projetos',
-    intro: 'Alguns dos projetos de que participei',
+    intro: 'Projetos em que atuo',
     menu: 'Projetos',
     projects: [
       {
@@ -45,7 +46,7 @@ const pages = [
         texts: [
           'Produto próprio',
           'Nome provisório',
-          'os voluntários informam quando podem',
+          'os voluntários avisam quando podem servir',
           'Faço tudo: decisões de produto',
           'Dados fictícios.',
         ],
@@ -116,12 +117,12 @@ for (const { path, heading, intro, menu, projects, link } of pages) {
       }
     });
 
-    test('links only to CSTI', async ({ page }) => {
+    test('links to the live sites, and not to Church', async ({ page }) => {
       await page.goto(path);
       const hrefs = await work(page)
         .locator('a')
         .evaluateAll((links) => links.map((anchor) => anchor.getAttribute('href')));
-      expect(hrefs).toEqual([CSTI_URL]);
+      expect(hrefs).toEqual([CSTI_URL, GRAZIAGO_URL]);
       await expect(work(page).getByRole('link', { name: link })).toBeVisible();
     });
 
