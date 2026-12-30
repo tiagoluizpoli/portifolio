@@ -4,18 +4,18 @@ A static [Astro](https://astro.build/) site on Cloudflare Workers, in English at
 
 ## Run it
 
-You need the Node version in `.tool-versions` (Astro 7 needs 22.23.4 or newer) and Yarn 1.
+You need the Node version in `.tool-versions` (Astro 7 needs 22.23.4 or newer) and pnpm 12.
 
 ```sh
-yarn install
-yarn dev            # local server with reload
-yarn build          # type check, then build into .cloudflare/output
-yarn preview        # serve that build in Cloudflare's local runtime (workerd)
+pnpm install
+pnpm dev            # local server with reload
+pnpm build          # type check, then build into .cloudflare/output
+pnpm preview        # serve that build in Cloudflare's local runtime (workerd)
 ```
 
 ### Contact settings
 
-The email address and WhatsApp number are never written in this repo. Every build, `yarn dev` and `yarn test`
+The email address and WhatsApp number are never written in this repo. Every build, `pnpm dev` and `pnpm test`
 need them as environment variables, and a missing or malformed one stops the build with a message naming it:
 
 ```sh
@@ -40,27 +40,27 @@ any failure. The function keeps a good answer in Cloudflare's cache for an hour 
 failure. It reads the token as a Worker secret, so the token stays on the server. Without one it answers with an
 error, which the page ignores.
 
-Locally, `yarn preview` has no token, so the function fails and the page shows the build's numbers. The tests point the
+Locally, `pnpm preview` has no token, so the function fails and the page shows the build's numbers. The tests point the
 function at a fake GitHub with a header that only a local server honours; a deployed Worker always asks GitHub.
 
 ### Address
 
-Build without `SITE_ENV` for the test address. `SITE_ENV=production yarn build` builds for `https://tiagopoli.dev`.
+Build without `SITE_ENV` for the test address. `SITE_ENV=production pnpm build` builds for `https://tiagopoli.dev`.
 Addresses live in `src/site.ts`; every build except production sends `X-Robots-Tag: noindex` on every response.
 
 ## Text
 
 All copy is in `src/content/en.ts` and `src/content/pt.ts`, one key per page section, both checked against
-`src/content/types.ts`. A missing or extra field fails `yarn build`.
+`src/content/types.ts`. A missing or extra field fails `pnpm build`.
 
 ## Test
 
 ```sh
-yarn lint
-yarn typecheck
-yarn build
-yarn playwright install chromium   # once
-yarn test                           # Playwright and axe against the build, at desktop and phone width
+pnpm lint
+pnpm typecheck
+pnpm build
+pnpm playwright install chromium   # once
+pnpm test                           # Playwright and axe against the build, at desktop and phone width
 ```
 
 The tests run on the built site, so build first. To check the live site's build, run both with `SITE_ENV=production`:
@@ -91,4 +91,4 @@ same name, never printed. While it is absent the build uses the saved numbers an
 current secret, if it has one. Removing it from GitHub doesn't remove it from the Worker: that needs the Cloudflare
 dashboard.
 
-To check a deploy without uploading anything: `yarn build && yarn cf deploy --prebuilt --dry-run --no-provision`.
+To check a deploy without uploading anything: `pnpm build && pnpm cf deploy --prebuilt --dry-run --no-provision`.

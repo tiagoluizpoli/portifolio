@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Parallel worktrees set their own port, so one never tests another's build.
 const PORT = Number(process.env.TEST_PORT ?? 8788);
 
-// Tests run against the built site in Cloudflare's local runtime: run `yarn build` first.
+// Tests run against the built site in Cloudflare's local runtime: run `pnpm build` first.
 export default defineConfig({
   testDir: 'tests',
   forbidOnly: !!process.env.CI,
@@ -17,7 +17,7 @@ export default defineConfig({
   ],
   webServer: {
     // --ignore-lock keeps preview in the foreground; Astro 7 otherwise backgrounds it when it detects an agent.
-    command: `yarn astro preview --port ${PORT} --ignore-lock`,
+    command: `pnpm astro preview --port ${PORT} --ignore-lock`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: false,
   },

@@ -1,0 +1,4 @@
+# pnpm fails the install until every install script is allowed or declined. These two work without theirs.
+allowBuilds:
+  '@biomejs/biome': false
+  workerd: false

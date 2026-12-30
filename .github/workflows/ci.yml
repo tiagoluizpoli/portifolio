@@ -28,17 +28,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v7
         with:
           node-version-file: .tool-versions
-          cache: yarn
+          cache: pnpm
 
-      - run: yarn install --frozen-lockfile
-      - run: yarn lint
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
         if: env.RUN_CHECKS == 'true'
-      - run: yarn typecheck
+      - run: pnpm typecheck
         if: env.RUN_CHECKS == 'true'
-      - run: yarn playwright install --with-deps chromium
+      - run: pnpm playwright install --with-deps chromium
         if: env.RUN_CHECKS == 'true'
 
       # A production build first, so the test build below is the last one made: the one tested.
@@ -47,14 +49,14 @@ jobs:
         env:
           SITE_ENV: production
         run: |
-          yarn build
-          yarn test tests/noindex.spec.ts tests/seo.spec.ts --no-deps
+          pnpm build
+          pnpm test tests/noindex.spec.ts tests/seo.spec.ts --no-deps
 
-      - run: yarn build
+      - run: pnpm build
         env:
           # Read-only token for the counters. Without it the build uses src/content/counters.json.
           COUNTERS_GITHUB_TOKEN: ${{ secrets.COUNTERS_GITHUB_TOKEN }}
-      - run: yarn test
+      - run: pnpm test
         if: env.RUN_CHECKS == 'true'
 
       - name: Deploy the build to develop.tiagopoli.dev
@@ -70,4 +72,4 @@ jobs:
             echo 'COUNTERS_GITHUB_TOKEN=' > "$RUNNER_TEMP/worker-secrets.env"
             secrets=(--secrets-file "$RUNNER_TEMP/worker-secrets.env")
           fi
-          yarn cf deploy --prebuilt --no-provision "${secrets[@]}"
+          pnpm cf deploy --prebuilt --no-provision "${secrets[@]}"
