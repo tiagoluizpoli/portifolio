@@ -1,14 +1,14 @@
 import { bindings, defineConfig } from 'cf/config';
-import { isNoindex, siteFor } from './src/site.ts';
 
-// One Worker per environment, chosen by SITE_ENV at build time like the site's address.
-const site = siteFor(process.env.SITE_ENV);
+// One Worker per environment, chosen by SITE_ENV at build time like the site's address (src/site.ts, which refuses
+// unknown names). Not imported from there: that breaks `pnpm dev`.
+const live = process.env.SITE_ENV === 'production';
 
 export default defineConfig({
   worker: {
-    name: isNoindex(site) ? 'portfolio-test' : 'portfolio-live',
+    name: live ? 'portfolio-live' : 'portfolio-test',
     compatibilityDate: '2026-12-01',
-    domains: [new URL(site).hostname],
+    domains: [live ? 'tiagopoli.dev' : 'develop.tiagopoli.dev'],
     workersDev: false,
     previewUrls: false,
     // Unknown addresses get the nearest 404.html with status 404: pt/404.html under /pt/, 404.html elsewhere.
