@@ -79,11 +79,9 @@ simulated R2 in `.cloudflare/state`; `tests/cv.spec.ts` puts small fake PDFs the
 
 ## Deploy
 
-Nobody deploys by hand. `.github/workflows/ci.yml` runs lint, type check, build and tests on pull requests and on
-pushes to other branches. A push to `develop-next` builds and deploys to `https://develop.tiagopoli.dev` with the
-Cloudflare `cf` CLI (`cloudflare.config.ts`). For now that push skips lint and tests, so prototypes show up quickly;
-`RUN_CHECKS` in the workflow turns them back on, which must happen before launch. A failed build leaves the current
-site up. The deploy needs the repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CONTACT_EMAIL` and
+Nobody deploys by hand. `.github/workflows/ci.yml` runs lint, type check, build and tests on every push and pull
+request. A push to `develop-next` that passes them all is deployed to `https://develop.tiagopoli.dev` with the
+Cloudflare `cf` CLI (`cloudflare.config.ts`). When anything fails, the current site stays up. The deploy needs the repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CONTACT_EMAIL` and
 `WHATSAPP_NUMBER`.
 
 The optional secret `COUNTERS_GITHUB_TOKEN` goes to the build and, with the deploy, to the Worker as a secret of the
