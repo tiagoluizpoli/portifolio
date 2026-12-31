@@ -25,7 +25,8 @@ const tell = () => {
 function frame(time: number) {
   if (!running) return;
   // A spring that never overshoots, stepped by the time that really passed.
-  const seconds = Math.min((time - last) / 1000, 0.05);
+  // A busy browser can date the first frame before the wheel that asked for it, which would push the page back.
+  const seconds = Math.min(Math.max(0, time - last) / 1000, 0.05);
   last = time;
   const gap = y - target;
   const push = (speed + PULL * gap) * seconds;

@@ -230,20 +230,22 @@ for (const { path, heading, intro, menu, projects, link } of pages) {
       const view = work(page).locator('[data-view]');
       const top = () => view.evaluate((element) => Math.round(element.getBoundingClientRect().top));
       const left = () => project(page, 0).evaluate((stop) => -stop.getBoundingClientRect().left);
-      const settled = async () => {
-        let before = Number.NaN;
-        await expect
-          .poll(
-            async () => {
-              const now = await page.evaluate(() => scrollY);
-              const same = now === before;
-              before = now;
-              return same;
-            },
-            { intervals: [150] },
-          )
-          .toBe(true);
-      };
+      // By frames drawn, not by time: a busy machine can go 150 ms without drawing one.
+      const settled = () =>
+        page.evaluate(
+          () =>
+            new Promise<void>((resolve) => {
+              let before = scrollY;
+              let same = 0;
+              const look = () => {
+                same = scrollY === before ? same + 1 : 0;
+                before = scrollY;
+                if (same < 20) requestAnimationFrame(look);
+                else resolve();
+              };
+              requestAnimationFrame(look);
+            }),
+        );
       await expect.poll(top).toBe(0);
       await settled();
       expect(await left()).toBeCloseTo(0);
