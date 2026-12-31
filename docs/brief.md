@@ -45,7 +45,7 @@ Hero, Work, What I can do for you, How I work, Experience, Contact, Footer. No f
 
 ## Copy
 
-Use the [working copy](https://github.com/tiagoluizpoli/portifolio/blob/prototype/homepage-copy/docs/content/homepage-copy.md) in both languages, with two additions:
+Use the [working copy](https://github.com/tiagoluizpoli/portifolio/blob/357428824c88cf585c993e7953157c2c5daccc83/docs/content/homepage-copy.md) in both languages, with two additions:
 
 - **Counters:** building software since 2015, **all-time** GitHub contributions, days active in the last year. This replaces "contributions in the last year" in the copy file.
 - **Illustration labels:** the table below. The Portuguese must sound like Brazilian speech, not a translation, and gets another pass during polish. The same goes for the section titles "O que posso fazer por você" and "Como trabalho".
@@ -70,7 +70,7 @@ Use the [working copy](https://github.com/tiagoluizpoli/portifolio/blob/prototyp
 
 A dark page that grows out of Tiago's portrait: Hanken Grotesk, full-width bands in black, charcoal and light stone, projects side by side, offers shown with working illustrations. No tan below the hero. The hero stays as approved, and his face is never altered.
 
-Reference: [the chosen prototype](https://github.com/tiagoluizpoli/portifolio/tree/prototype/homepage-look/prototype/homepage-look). Detail: [visual direction](https://github.com/tiagoluizpoli/portifolio/issues/57).
+Reference: [the chosen prototype](https://github.com/tiagoluizpoli/portifolio/tree/cb4a85ba250a3a2fd55dad2e9a85262651041fb3/prototype/homepage-look). Detail: [visual direction](https://github.com/tiagoluizpoli/portifolio/issues/57).
 
 ## Technology
 
