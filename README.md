@@ -26,7 +26,7 @@ export CONTACT_STAND_INS=allow               # only with the stand-ins above
 
 Stand-ins (an `@example.com` address or an all-zero number) are refused unless `CONTACT_STAND_INS=allow`, so the
 deployed build can only use the real values. CI uses stand-ins on pull requests and other branches, and the
-repository secrets `CONTACT_EMAIL` and `WHATSAPP_NUMBER` on pushes to `develop-next`. Tests compare the links with
+repository secrets `CONTACT_EMAIL` and `WHATSAPP_NUMBER` on pushes to `develop` and `master`. Tests compare the links with
 these settings without printing them.
 
 ### GitHub counters
@@ -80,9 +80,10 @@ simulated R2 in `.cloudflare/state`; `tests/cv.spec.ts` puts small fake PDFs the
 ## Deploy
 
 Nobody deploys by hand. `.github/workflows/ci.yml` runs lint, type check, build and tests on every push and pull
-request. A push to `develop-next` that passes them all is deployed to `https://develop.tiagopoli.dev` with the
-Cloudflare `cf` CLI (`cloudflare.config.ts`). When anything fails, the current site stays up. The deploy needs the repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CONTACT_EMAIL` and
-`WHATSAPP_NUMBER`.
+request. A push that passes them all is then deployed with the Cloudflare `cf` CLI (`cloudflare.config.ts`): `develop`
+to the test address, `https://develop.tiagopoli.dev`, and `master` to the live site, `https://tiagopoli.dev`. Each has
+its own Worker. When anything fails, the current site stays up. The deploy needs the repository secrets
+`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CONTACT_EMAIL` and `WHATSAPP_NUMBER`.
 
 The optional secret `COUNTERS_GITHUB_TOKEN` goes to the build and, with the deploy, to the Worker as a secret of the
 same name, never printed. While it is absent the build uses the saved numbers and the deploy keeps the Worker's

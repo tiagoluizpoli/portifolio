@@ -1,11 +1,14 @@
 import { bindings, defineConfig } from 'cf/config';
+import { isNoindex, siteFor } from './src/site.ts';
 
-// shortcut: only the test Worker exists; #75 adds the production Worker and its domain.
+// One Worker per environment, chosen by SITE_ENV at build time like the site's address.
+const site = siteFor(process.env.SITE_ENV);
+
 export default defineConfig({
   worker: {
-    name: 'portfolio-test',
+    name: isNoindex(site) ? 'portfolio-test' : 'portfolio-live',
     compatibilityDate: '2026-12-01',
-    domains: ['develop.tiagopoli.dev'],
+    domains: [new URL(site).hostname],
     workersDev: false,
     previewUrls: false,
     // Unknown addresses get the nearest 404.html with status 404: pt/404.html under /pt/, 404.html elsewhere.
