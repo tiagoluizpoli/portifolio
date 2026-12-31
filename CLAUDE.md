@@ -2,7 +2,7 @@
 
 ## Branches
 
-Create every branch from `develop` and merge back into it: a push there deploys the test address. `master` is the live site, https://tiagopoli.dev: move `develop` into it only when Tiago says so. `spec/v2` is a frozen reference. The old site (v1) is gone; its code is in the history up to `68ced24b`.
+Create every branch from `develop` and merge back into it: a push there deploys the test address. `master` is the live site, https://tiagopoli.dev: move `develop` into it only when Tiago says so. The old site (v1) is gone; its code is in the history up to `68ced24b`.
 
 ## Agent skills
 

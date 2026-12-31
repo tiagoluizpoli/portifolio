@@ -23,7 +23,7 @@ Detail: [positioning](https://github.com/tiagoluizpoli/portifolio/issues/50).
 | **Rework** | Message, projects, contact, GitHub counters |
 | **Drop** | The whole look, every image, the database, the admin page |
 
-Small pieces are copied by hand from the frozen `spec/v2` branch, which is never merged. Detail: [audit](https://github.com/tiagoluizpoli/portifolio/issues/49).
+Small pieces are copied by hand from the second attempt (`spec/v2`, since deleted; last commit `83c45270`). Detail: [audit](https://github.com/tiagoluizpoli/portifolio/issues/49).
 
 ## What each example proves
 
